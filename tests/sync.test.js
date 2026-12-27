@@ -1,0 +1,86 @@
+const { chromium } = require('playwright');
+const store = {}; let writes = 0;
+function stable(o){if(Array.isArray(o))return o.map(stable);if(o&&typeof o==='object'){const r={};Object.keys(o).sort().forEach(k=>r[k]=stable(o[k]));return r;}return o;}
+const MOCK = `
+(function(){
+  function mk(){
+    var subs=[];
+    function poll(){subs.forEach(function(s){window.__dbAll().then(function(all){s.tick(all);});});}
+    setInterval(poll,200);
+    function docSnap(id,d){return {id:id,exists:d!==undefined,data:function(){return d;},metadata:{fromCache:false,hasPendingWrites:false}};}
+    var db={
+      doc:function(path){return {path:path,
+        set:function(b){return window.__dbSet(path,JSON.stringify(b)).then(function(){poll();});},
+        delete:function(){return window.__dbDel(path).then(function(){poll();});},
+        get:function(){return window.__dbAll().then(function(all){return docSnap(path.split('/').pop(),all[path]);});},
+        onSnapshot:function(next){var last;subs.push({tick:function(all){var s=JSON.stringify(all[path]);if(s!==last){last=s;next(docSnap(path.split('/').pop(),all[path]));}}});return function(){};}};},
+      collection:function(cp){return {onSnapshot:function(next){var prev=null;subs.push({tick:function(all){
+        var cur={};Object.keys(all).forEach(function(k){if(k.indexOf(cp+'/')===0&&k.split('/').length===2)cur[k.split('/')[1]]=all[k];});
+        var sig=JSON.stringify(cur);if(prev!==null&&sig===prev.sig)return;
+        var changes=[];var old=prev?prev.cur:{};
+        Object.keys(cur).forEach(function(id){if(!(id in old))changes.push({type:'added',doc:docSnap(id,cur[id])});else if(JSON.stringify(old[id])!==JSON.stringify(cur[id]))changes.push({type:'modified',doc:docSnap(id,cur[id])});});
+        Object.keys(old).forEach(function(id){if(!(id in cur))changes.push({type:'removed',doc:docSnap(id,old[id])});});
+        prev={sig:sig,cur:cur};
+        var docs=Object.keys(cur).sort().map(function(id){return docSnap(id,cur[id]);});
+        next({docs:docs,size:docs.length,empty:!docs.length,docChanges:function(){return changes;},metadata:{fromCache:false,hasPendingWrites:false}});}});return function(){};}};}
+    };return db;}
+  var db=mk();
+  window.claude={use:function(n){return Promise.resolve(n==='db'?db:null);}};
+})();`;
+async function device(b, ls, withDb=true) {
+  const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } });
+  await ctx.exposeFunction('__dbSet', (p, j) => { writes++; store[p] = stable(JSON.parse(j)); });
+  await ctx.exposeFunction('__dbDel', (p) => { writes++; delete store[p]; });
+  await ctx.exposeFunction('__dbAll', () => JSON.parse(JSON.stringify(store)));
+  if (withDb) await ctx.addInitScript(MOCK);
+  if (ls) await ctx.addInitScript((s) => { if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', s); }, JSON.stringify(ls));
+  const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
+  pg.errs = errs; return pg;
+}
+const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer');
+const ok = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
+(async () => {
+  const b = await chromium.launch();
+  const d1 = await device(b, { profiles: [{ name: 'Paolo', level: 2, stars: 37, missions: 5, stats: {addition:{ok:9,tot:10}}, history: [{d:1,level:2,ok:9,n:10}] }, { name: 'Luca', level: 1, stars: 3, missions: 1, stats: {}, history: [] }], cur: 0, settings: { qcount: 5, sound: false, autoread: false, types: ty } });
+  await wait(2500);
+  ok(store['profiles/paolo'] && store['profiles/luca'] && store['settings/famille'], 'A upload');
+  console.log('A store keys', Object.keys(store).sort().join(','), 'paolo stars', store['profiles/paolo']?.stars, '| d1 sync:', await d1.$eval('.syncLine', e => e.textContent));
+  const d2 = await device(b, null);
+  await wait(2500);
+  console.log('B d2 profiles', await names(d2), 'qcount', await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.qcount));
+  // d2 plays mission as Paolo
+  await d2.click('#screen .prof:has-text("Paolo")'); await wait(200); await d2.click('#go');
+  for (let i = 0; i < 5; i++) {
+    await wait(300);
+    const q = await d2.evaluate(() => { const M = window.__mn.state(); const q = M.qs[M.i]; return { blanks: q.blanks }; });
+    for (const v of q.blanks) { for (const c of String(v)) await d2.click('.pad button[data-d="' + c + '"]'); await d2.click('.pad .okb'); }
+    await d2.click('#go2');
+  }
+  await wait(2500);
+  ok(store['profiles/paolo'].stars === 42, 'C stars synced');
+  console.log('C store paolo stars', store['profiles/paolo'].stars, 'missions', store['profiles/paolo'].missions, '| d1 home text:', await d1.$eval('.rank', e => e.textContent));
+  const w0 = writes; await wait(3000); ok(writes === w0, 'D no write loop'); console.log('D idle writes', writes - w0);
+  // rename Luca -> Lucas on d1
+  await d1.focus('#parentBtn'); await d1.keyboard.press('Enter');
+  await wait(300);
+  const opened = await d1.$('#parentModal.show [data-n="1"]');
+  if (opened) { await opened.fill('Lucas'); await opened.dispatchEvent('change'); }
+  await d1.click('#pclose'); await wait(2500);
+  ok(store['profiles/lucas'] && !store['profiles/luca'], 'E rename');
+  console.log('E store', Object.keys(store).sort().join(','), '| d2 profiles', await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.map(p=>p.name)));
+  // device3 with pre-sync Paolo data
+  const d3 = await device(b, { profiles: [{ name: 'paolo', level: 3, stars: 90, missions: 2, stats: {}, history: [{d:2,level:3,ok:5,n:5}] }], cur: 0, settings: { qcount: 10, sound: false, autoread: false, types: ty } });
+  await wait(2500);
+  ok(store['profiles/paolo'].stars === 90 && store['profiles/paolo'].history.length === 3, 'F merge');
+  console.log('F store paolo', JSON.stringify({s:store['profiles/paolo'].stars,m:store['profiles/paolo'].missions,l:store['profiles/paolo'].level,h:store['profiles/paolo'].history.length,name:store['profiles/paolo'].name}), 'd3 profiles', await names(d3));
+  const w1 = writes; await wait(3000); console.log('F idle writes', writes - w1);
+  const d4 = await device(b, null, false); await wait(5600);
+  console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
+  ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');
+  await b.close();
+  console.log(process.exitCode ? 'sync: FAIL' : 'sync: OK');
+})();
