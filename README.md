@@ -14,6 +14,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/sync.test.js` | Simule la base partagée avec 4 appareils : envoi, récupération, renommage, fusion |
 | `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
 | `tests/mission-du-jour.test.js` | Joue la mission du jour sur plusieurs jours simulés |
+| `tests/portrait.test.js` | Compose un portrait, vérifie les temps de réponse |
 | `tests/revisions.test.js` | Joue les écrans à écouter, les mots à ne pas confondre et le rattrapage |
 | `tests/francais.test.js` | Joue les exercices de français et les explications de calcul |
 | `tests/run.js` | Lance tous les tests en même temps |
@@ -26,6 +27,8 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
 - **Mission du jour** : 15 questions enchaînées (erreurs à revoir, mots outils, calcul), à refaire autant de fois qu'on veut. Les acquis reviennent après 1, 3, 7, 14 puis 30 jours.
 - **Exercices libres** : accès direct à chaque exercice et aux fiches.
+- **Mon ninja** : chaque enfant compose son portrait.
+- **Temps de réponse** (espace parent) : par exercice, et mots encore hésitants.
 - **Journal** (espace parent) : dates des nouveaux mots, des acquis et des changements de période.
 - **Toucher et écouter** : alphabet en trois écritures, nombres de 1 à 100, mots outils. Non noté.
 - **Mission rattrapage** : les questions ratées reviennent jusqu'à être réussies du premier coup.

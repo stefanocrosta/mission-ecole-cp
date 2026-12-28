@@ -43,7 +43,7 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
   ok(JSON.stringify(JSON.parse(out).profiles.map(p => [p.name, p.stars, p.level])) === '[["Paolo",42,2],["Élodie",3,1]]', 'contenu exporté');
   const pg2 = await open(true);
   await choose(pg2, out); await pg2.click('#bkYes');
-  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history, p.revoir || [], p.suivi || {}, p.journal || []]));
+  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history, p.revoir || [], p.suivi || {}, p.journal || [], p.look || null, p.temps || {}]));
   ok(strip(await state(pg2)) === strip(s), 'aller-retour identique');
   await pg2.click('#bkSave');
   const saved = await pg2.evaluate(() => window.__saved);
@@ -51,13 +51,14 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
 
   // fichier incomplet, abîmé ou venant d'une version qui a ajouté des champs
   await choose(pg2, JSON.stringify({ app: 'mission-ecole-cp', format: 1, nouveau: 1, settings: { mots: ['toujours', 'les', 7, '<b>'], ecriture: 'gothique', motsLe: { 'm:toujours': '2027-01-05', 'm:<b>': 'hier', 'm:autre': '2027-01-05' } }, profiles: [
-    { name: '<img src=x onerror=window.__xss=1>', level: 99, stars: '7', stats: { 'fr-syllabes': { ok: 2, tot: 3 }, addition: 'x' }, history: [{ d: 1, level: 42, ok: 1, n: 1 }, null], suivi: { 't:ma': [2, 5], 'l:ma': [9, 5], 'x2:addition': [1, 99999999], 'x2:constructor': [1, 5], 'z:ma': [1, 5], 't:la': 3 }, revoir: [{ t: 'fr-montrer', w: 'ma' }, { t: 'addition', l: 2, n: 5 }, { t: 'addition', l: 9, n: 5 }, { t: 'fr-lettre', w: 'les' }, { t: 'fr-lire', w: 'ma' }, { t: 'constructor' }, 3] }, { stars: 4 }, null, { name: 'Paolo' }] }));
+    { name: '<img src=x onerror=window.__xss=1>', level: 99, stars: '7', stats: { 'fr-syllabes': { ok: 2, tot: 3 }, addition: 'x' }, history: [{ d: 1, level: 42, ok: 1, n: 1 }, null], look: { h: 'long', c: 'fluo' }, temps: { addition: [4, 'x', 999, 7], inconnu: [3] }, suivi: { 't:ma': [2, 5, 9], 'l:ma': [9, 5], 'x2:addition': [1, 99999999], 'x2:constructor': [1, 5], 'z:ma': [1, 5], 't:la': 3 }, revoir: [{ t: 'fr-montrer', w: 'ma' }, { t: 'addition', l: 2, n: 5 }, { t: 'addition', l: 9, n: 5 }, { t: 'fr-lettre', w: 'les' }, { t: 'fr-lire', w: 'ma' }, { t: 'constructor' }, 3] }, { stars: 4 }, null, { name: 'Paolo' }] }));
   await pg2.click('#bkYes');
   s = await state(pg2); const odd = s.profiles.find(p => p.stars === 7);
   ok(odd && odd.level >= 1 && odd.level <= 5 && odd.stats['fr-syllabes'].tot === 3 && !odd.stats.addition && odd.history.length === 0, 'données réparées, matière inconnue gardée');
   ok(JSON.stringify(odd.revoir) === '[{"t":"fr-montrer","w":"ma"},{"t":"addition","l":2,"n":5}]', 'erreurs à revoir nettoyées');
   ok(Object.keys(odd.suivi).join() === 't:ma,x2:addition' && odd.suivi['x2:addition'][1] < 99999, 'acquis nettoyés');
   ok(JSON.stringify(s.settings.motsLe) === '{"m:toujours":"2027-01-05"}', 'dates des mots nettoyées');
+  ok(odd.look.h === 'long' && odd.look.c === 'marine' && JSON.stringify(odd.temps) === '{"addition":[4,7]}' && odd.suivi['t:ma'][2] === 9, 'portrait et temps nettoyés');
   ok(!s.settings.ecriture, 'écriture inconnue ignorée');
   ok(JSON.stringify(s.settings.mots) === '["toujours","<b>"]', 'mots ajoutés importés et nettoyés');
   ok(s.profiles.length === 3 && s.profiles.some(p => p.name === 'Élodie' && p.stars === 3), 'profil absent du fichier inchangé');

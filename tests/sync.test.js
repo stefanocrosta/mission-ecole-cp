@@ -105,6 +105,8 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   await d1.click('#pno'); await d1.click('#pyes'); await d1.click('#quit'); await wait(2500);
   ok(store['profiles/paolo'].revoir.length === 1 && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').revoir.length) === 1, 'K erreur à revoir partagée');
   ok(Object.keys(store['profiles/paolo'].suivi).some(k => k.startsWith('l:')), 'K acquis partagés');
+  await d1.click('#meBtn'); await d1.click('[data-k="t"][data-v="cape"]'); await d1.click('#meOk'); await wait(2500);
+  ok(store['profiles/paolo'].look.t === 'cape' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').look.t) === 'cape', 'K portrait partagé');
   const w2 = writes; await wait(1500); ok(writes === w2, 'K pas de boucle');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));

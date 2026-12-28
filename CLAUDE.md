@@ -27,7 +27,7 @@
 ## Données
 - Local : `localStorage['mathsNinja.v1']` = `{profiles[], cur, settings{qcount, sound, autoread, types, updated}}`. Ne pas casser ce format (données existantes sur les tablettes) : ajouter des champs, ne pas renommer.
 - Base de l'artifact (synchronisation, dernier écrit gagne) :
-  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, updated}` (champs listés dans `PFIELDS`).
+  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, look, temps, updated}` (champs listés dans `PFIELDS`).
   - `settings/famille` : `{qcount, types, mots, motsLe, ecriture, updated}`. Son et voix restent par appareil.
 - Comparaisons avec `stable()` (JSON à clés triées), sinon boucle d'écritures. Une écriture à la fois par document (`SY.inflight`, `SY.again`).
 - La base livre des objets **gelés** : les copier avec `clone()` avant de les garder dans `S`, sinon la première réponse enregistrée plante.
@@ -55,6 +55,8 @@
 - Titre : « Mission École » + matière (`title()`).
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `settings.motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
+- « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
+- Temps de réponse (`clock`) : `p.temps = {type: 10 derniers temps en s}` et `p.suivi[clé][2]`. Montrés dans l'espace parent seulement, jamais à l'enfant ; sans effet sur les acquis.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
 
 ## Français
