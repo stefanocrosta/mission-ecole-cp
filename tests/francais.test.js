@@ -153,7 +153,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // pendant une question : l'aide utilise un autre calcul, l'explication après erreur utilise le vrai
   await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.keys(s.settings.types).forEach(k => s.settings.types[k] = k === 'addposee'); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); });
-  await pg.reload(); await pg.click('#freeBtn'); await pg.click('#go');
+  await pg.waitForTimeout(400); await pg.reload(); await pg.click('#freeBtn'); await pg.click('#go');
   const c = await pg.evaluate(() => { const M = window.__mn.state(); return M.qs[0].calc.slice(0, 3); });
   const real = c[1] + ' ' + c[0] + ' ' + c[2];
   await pg.click('#explain');

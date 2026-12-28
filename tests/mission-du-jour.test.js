@@ -33,7 +33,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   const shot = async n => { if (SHOTS) { await pg.evaluate(() => document.fonts.ready); await pg.screenshot({ path: n + '.png', fullPage: true }); } };
   const text = s => pg.$eval(s, e => e.textContent);
   const prof = () => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles[0]);
-  const nextDay = async n => { await pg.evaluate(n => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.values(s.profiles[0].suivi).forEach(x => x[1] -= n); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, n); await pg.reload(); };
+  const nextDay = async n => { await pg.evaluate(n => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.values(s.profiles[0].suivi).forEach(x => x[1] -= n); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, n); await pg.waitForTimeout(400); await pg.reload(); };
 
   // accueil : la mission du jour d'abord, les exercices libres repliés
   ok(await pg.$('#day') && !(await pg.$('#go')) && /0 sur 33/.test(await text('.prog2')), 'accueil');
@@ -93,7 +93,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
 
   // rangs sans fin ; seulement du français ou seulement des maths
   ok(await pg.evaluate(() => [49, 299, 300, 450, 3000].map(x => window.__mn.rank(x) + ' ' + window.__mn.nextRank(x)).join()) === 'Apprenti ninja 50,Chûnin 300,Jônin 450,Jônin 2e dan 600,Jônin 19e dan 3150', 'rangs');
-  for (const fr of [true, false]) { await pg.evaluate(fr => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.keys(s.settings.types).forEach(k => s.settings.types[k] = k.startsWith('fr-') === fr); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, fr); await pg.reload(); await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length >= 12 && r.qs.every(q => q.type.startsWith('fr-') === fr), 'une seule matière ' + r.qs.length); }
+  for (const fr of [true, false]) { await pg.evaluate(fr => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.keys(s.settings.types).forEach(k => s.settings.types[k] = k.startsWith('fr-') === fr); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, fr); await pg.waitForTimeout(400); await pg.reload(); await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length >= 12 && r.qs.every(q => q.type.startsWith('fr-') === fr), 'une seule matière ' + r.qs.length); }
   await pg.click('#home2'); await pg.setViewportSize({ width: 375, height: 700 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'téléphone');
   ok(!errs.length, 'erreurs de page ' + errs);
   await b.close();
