@@ -43,7 +43,7 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
   ok(JSON.stringify(JSON.parse(out).profiles.map(p => [p.name, p.stars, p.level])) === '[["Paolo",42,2],["Élodie",3,1]]', 'contenu exporté');
   const pg2 = await open(true);
   await choose(pg2, out); await pg2.click('#bkYes');
-  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history]));
+  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history, p.revoir || []]));
   ok(strip(await state(pg2)) === strip(s), 'aller-retour identique');
   await pg2.click('#bkSave');
   const saved = await pg2.evaluate(() => window.__saved);
@@ -51,10 +51,11 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
 
   // fichier incomplet, abîmé ou venant d'une version qui a ajouté des champs
   await choose(pg2, JSON.stringify({ app: 'mission-ecole-cp', format: 1, nouveau: 1, settings: { mots: ['toujours', 'les', 7, '<b>'], ecriture: 'gothique' }, profiles: [
-    { name: '<img src=x onerror=window.__xss=1>', level: 99, stars: '7', stats: { 'fr-syllabes': { ok: 2, tot: 3 }, addition: 'x' }, history: [{ d: 1, level: 42, ok: 1, n: 1 }, null] }, { stars: 4 }, null, { name: 'Paolo' }] }));
+    { name: '<img src=x onerror=window.__xss=1>', level: 99, stars: '7', stats: { 'fr-syllabes': { ok: 2, tot: 3 }, addition: 'x' }, history: [{ d: 1, level: 42, ok: 1, n: 1 }, null], revoir: [{ t: 'fr-montrer', w: 'ma' }, { t: 'addition', l: 2, n: 5 }, { t: 'addition', l: 9, n: 5 }, { t: 'fr-lettre', w: 'les' }, { t: 'fr-lire', w: 'ma' }, { t: 'constructor' }, 3] }, { stars: 4 }, null, { name: 'Paolo' }] }));
   await pg2.click('#bkYes');
   s = await state(pg2); const odd = s.profiles.find(p => p.stars === 7);
   ok(odd && odd.level >= 1 && odd.level <= 5 && odd.stats['fr-syllabes'].tot === 3 && !odd.stats.addition && odd.history.length === 0, 'données réparées, matière inconnue gardée');
+  ok(JSON.stringify(odd.revoir) === '[{"t":"fr-montrer","w":"ma"},{"t":"addition","l":2,"n":5}]', 'erreurs à revoir nettoyées');
   ok(!s.settings.ecriture, 'écriture inconnue ignorée');
   ok(JSON.stringify(s.settings.mots) === '["toujours","<b>"]', 'mots ajoutés importés et nettoyés');
   ok(s.profiles.length === 3 && s.profiles.some(p => p.name === 'Élodie' && p.stars === 3), 'profil absent du fichier inchangé');

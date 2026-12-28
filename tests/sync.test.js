@@ -99,6 +99,11 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   ok(await d2.evaluate(() => window.__mn.mots().includes('il était')), 'I mots ajoutés reçus');
   await d1.click('[data-e="mixte"]'); await wait(2500);
   ok(store['settings/famille'].ecriture === 'mixte' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.ecriture) === 'mixte', 'J écriture des cartes partagée');
+  // une erreur à revoir passe d'un appareil à l'autre, en gardant les données d'une version plus ancienne
+  await d1.click('#pclose'); await d1.click('#screen .prof:has-text("Paolo")'); await d1.click('[data-s="fr"]'); await d1.click('[data-only="fr-montrer"]');
+  await d1.click('#pno'); await d1.click('#pyes'); await d1.click('#quit'); await wait(2500);
+  ok(store['profiles/paolo'].revoir.length === 1 && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').revoir.length) === 1, 'K erreur à revoir partagée');
+  const w2 = writes; await wait(1500); ok(writes === w2, 'K pas de boucle');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
   ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');

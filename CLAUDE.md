@@ -25,7 +25,7 @@
 ## Données
 - Local : `localStorage['mathsNinja.v1']` = `{profiles[], cur, settings{qcount, sound, autoread, types, updated}}`. Ne pas casser ce format (données existantes sur les tablettes) : ajouter des champs, ne pas renommer.
 - Base de l'artifact (synchronisation, dernier écrit gagne) :
-  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, updated}`.
+  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, updated}` (champs listés dans `PFIELDS`).
   - `settings/famille` : `{qcount, types, updated}`. Son et voix restent par appareil.
 - Comparaisons avec `stable()` (JSON à clés triées), sinon boucle d'écritures. Une écriture à la fois par document (`SY.inflight`, `SY.again`).
 - La base livre des objets **gelés** : les copier avec `clone()` avant de les garder dans `S`, sinon la première réponse enregistrée plante.
@@ -49,8 +49,12 @@
 - Choix Maths / Français à l'accueil (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
-- Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
+- Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), à l'écran « Toucher et écouter », au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
 - « Entraînement complet » (`startMission(null,true)`) : `FULL_EACH` questions de chaque exercice activé, dans l'ordre de `TYPES` ; ne dépend pas de `qcount`.
+- « Toucher et écouter » (`POSTERS`, `renderPoster`) : alphabet, nombres, mots. Jamais noté. Invite à toucher 5 cases avant de continuer, sans bloquer. Sert aussi d'échauffement (`after`) à l'entraînement complet et aux séances ciblées.
+- « Mots à ne pas confondre » (`FOCUS`, `startFocus`) : 10 questions avec les seules cartes du groupe. `fr-lettre` (p ou q) est un type `focus:true`, absent des missions ordinaires et des cases à cocher.
+- Rattrapage : `p.revoir` = `{t, w}` (français) ou `{t, l, n}` (maths : période et graine, la question revient à l'identique tant que son générateur ne change pas). Ajouté si la question n'est pas juste du premier coup, retiré si elle l'est en rattrapage ; 40 au plus ; sans « dessin ». Missions marquées `r:1`, ignorées par la proposition de changer de période.
+- Un type de français sur un mot se définit dans `ASK` (`(mot, cartes)`).
 - Texte lu : jamais de point juste après un mot outil (« ma. » est lu « mardi »).
 - Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).
 - Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, compléter une phrase.

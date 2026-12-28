@@ -119,7 +119,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.click('#go2'); await pg.click('#pyes'); ok(/Bravo|Super|Parfait|Excellent|Mission|Bien/.test(await fbText()), 'lecture validée'); await pg.click('#quit');
 
   // entraînement complet : 3 questions de chaque exercice, dans l'ordre, puis fin
-  await shot('fr-home2'); await pg.click('#fullBtn');
+  await shot('fr-home2'); await pg.click('#fullBtn'); await pg.click('#pnext'); await pg.click('#pnext');
   ok(await pg.evaluate(() => window.__mn.state().qs.map(x => x.type).join()) === ['fr-trouver', 'fr-montrer', 'fr-lire', 'fr-ecrire'].flatMap(t => [t, t, t]).join(), 'complet : 4 x 3');
   for (let i = 0; i < 12; i++) {
     const x = await q();

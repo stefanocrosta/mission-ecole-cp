@@ -13,6 +13,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/mission.test.js` | Joue une mission complète de 15 questions dans Chromium |
 | `tests/sync.test.js` | Simule la base partagée avec 4 appareils : envoi, récupération, renommage, fusion |
 | `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
+| `tests/revisions.test.js` | Joue les écrans à écouter, les mots à ne pas confondre et le rattrapage |
 | `tests/francais.test.js` | Joue les exercices de français et les explications de calcul |
 | `tests/run.js` | Lance tous les tests en même temps |
 | `tests/backup.test.js` | Exporte, importe, et relit la sauvegarde de référence `tests/fixtures/sauvegarde-v1.json` |
@@ -22,7 +23,9 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 
 - **Mission (tablette)** : pavé numérique, choix multiples, placer des shurikens, dessin validé par un parent ; consigne lue à voix haute ; étoiles et rangs.
 - **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
-- **Français** : trouver le mot entendu, lire le mot montré, retourner une carte et la lire, écrire le mot entendu ; ou « Entraînement complet » (3 questions de chaque). 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
+- **Toucher et écouter** : alphabet en trois écritures, nombres de 1 à 100, mots outils. Non noté.
+- **Mission rattrapage** : les questions ratées reviennent jusqu'à être réussies du premier coup.
+- **Français** : trouver le mot entendu, lire le mot montré, retourner une carte et la lire, écrire le mot entendu ; ou « Entraînement complet » (3 questions de chaque). Séances « Mots à ne pas confondre » (p et q ; le, la, les, des ; etc.). 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
 - **Espace parent** (appui long) : prénoms, niveau, exercices inclus, résultats.
