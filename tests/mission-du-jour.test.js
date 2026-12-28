@@ -20,12 +20,14 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
       else if (q.write) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.show) { if (good) el('#pyes').click(); else { el('#pno').click(); el('#pno').click(); } }
       else if (q.draw) { el('#fin').click(); el('#pyes').click(); }
+      else if (q.place && !good) { el('#pok').click(); el('#pok').click(); }
+      else if (q.blanks && !good) for (let k = 0; k < 2; k++) { String(q.blanks[0] === 1 ? 2 : 1).split('').forEach(d => el('.pad [data-d="' + d + '"]').click()); el('.okb').click(); }
       else if (q.place) { const c = all('.pgrid20 .cell'); for (let i = q.place.pre; i < q.place.n; i++) c[i].click(); el('#pok').click(); }
       else q.blanks.forEach(v => { String(v).split('').forEach(d => el('.pad [data-d="' + d + '"]').click()); el('.okb').click(); });
       return { type: q.type, key: q.key, level: q.level };
     };
     window.__warm = () => { const w = all('.board [data-x]').map(x => x.textContent); if (el('#pnext')) { el('#pnext').click(); if (el('#pnext')) el('#pnext').click(); } return w; };
-    window.__round = () => { const words = window.__warm(), qs = [], steps = []; while (window.__mn.state()) { steps.push(el('.step').textContent); qs.push(window.__play(true)); el('#go2').click(); } return { words, qs, steps }; };
+    window.__round = () => { const words = [], qs = [], steps = []; while (window.__mn.state()) { if (el('#pnext')) { words.push(...window.__warm()); continue; } steps.push(el('.step').textContent); qs.push(window.__play(true)); el('#go2').click(); } return { words, qs, steps }; };
   });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(5000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -50,7 +52,8 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   // une erreur : phrase dite, question à revoir dans la mission suivante
   const bad = await pg.evaluate(() => window.__play(false)); await pg.waitForTimeout(50);
   ok(await pg.evaluate(() => window.__mn.phrases.missed.includes(window.__said.at(-1))), 'phrase après une erreur');
-  await pg.click('#go2'); await pg.evaluate(() => { while (window.__mn.state()) { window.__play(true); document.querySelector('#go2').click(); } });
+  await pg.click('#go2'); await pg.evaluate(() => { while (window.__mn.state()) { if (document.querySelector('#pnext')) { window.__numbers = !!document.querySelector('.pgrid.nums'); window.__warm(); continue; } window.__play(true); document.querySelector('#go2').click(); } });
+  ok(await pg.evaluate(() => window.__numbers), 'tableau des nombres avant le calcul, à la première mission du jour');
   ok(/Mission du jour terminée/.test(await text('.end')) && await text('#again2') === 'Encore une !' && !(await pg.$('#fix2')), 'fin'); await shot('j-fin');
   await pg.click('#again2'); let r = await pg.evaluate(() => window.__round());
   ok(r.qs[0].key === bad.key && r.qs[0].type === bad.type && /à revoir/.test(r.steps[0]), 'l’erreur revient en premier');
@@ -83,8 +86,17 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   ok(!(await sugg('2026-12-28T12:00', 3)), 'pas de période 3 en décembre'); ok(!(await sugg('2027-01-15T12:00', 2)), 'pas si un calcul n’est pas maîtrisé'); ok(await sugg('2027-01-15T12:00', 3), 'proposée en janvier si tout est maîtrisé');
   await pg.click('#pclose');
 
+  // plusieurs erreurs : petite pause avec les mots ou les nombres concernés, puis la mission reprend au même endroit
+  await pg.click('#day');
+  const rc = await pg.evaluate(() => { const el = s => document.querySelector(s), out = []; let last = [];
+    while (window.__mn.state()) { if (el('#pnext')) { const M = window.__mn.state(); out.push({ i: M.i, t: el('.step').textContent, words: [...document.querySelectorAll('.board [data-x]')].map(x => x.textContent), marks: [...document.querySelectorAll('.mark')].length, last: last.slice() }); window.__warm(); if (window.__mn.state().i !== M.i || el('#pnext')) out.push('bloqué'); continue; }
+      const p = window.__play(false); last.push(p.key); el('#go2').click(); } return out; });
+  const fr = rc.filter(x => /réécoute/.test(x.t)), ma = rc.filter(x => /Petite pause : touche/.test(x.t));
+  ok(fr.length && fr[0].i === 2 && fr[0].last.every(k => fr[0].words.includes(k)) && fr[0].words.length <= 8, 'pause sur les mots ratés ' + JSON.stringify(fr[0])); ok(ma.length && ma.some(x => x.marks), 'pause sur les nombres'); ok(!rc.includes('bloqué'), 'reprise');
+  await pg.click('#home2'); await pg.click('#day'); await pg.evaluate(() => { const el = s => document.querySelector(s); while (!(el('#pnext') && el('.mark'))) { if (el('#pnext')) window.__warm(); else { window.__play(false); el('#go2').click(); } } }); await shot('j-pause'); await pg.click('#quit');
+
   // deux secondes au moins, et jamais avant la fin de la phrase
-  await pg.click('#day'); await pg.evaluate(() => { window.__warm(); window.__play(true); });
+  await pg.click('#day'); await pg.evaluate(() => { while (document.querySelector('#pnext')) window.__warm(); window.__play(true); });
   await pg.waitForTimeout(2500); ok(await pg.evaluate(() => window.__mn.state().i) === 0, 'attend la fin de la phrase');
   await pg.evaluate(() => window.__u.onend()); ok(await pg.evaluate(() => window.__mn.state().i) === 1, 'puis passe à la suite');
   await pg.evaluate(() => { window.__play(true); window.__u.onend(); }); await pg.waitForTimeout(1500); ok(await pg.evaluate(() => window.__mn.state().i) === 1, 'deux secondes pleines');

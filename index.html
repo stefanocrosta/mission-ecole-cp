@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maths CP avec Naruto</title>
+<title>Mission École</title>
 <meta name="claude:search" content="Application d’exercices de maths et de français pour le CP, sur tablette ou en fiche imprimable. Les additions et soustractions sont expliquées pas à pas, en ligne et en colonnes, et des cartes de mots outils sont à écouter, lire et écrire. L’enfant répond avec un pavé numérique, des boutons de choix, en plaçant des shurikens ou en dessinant, avec des animations de ninja et des étoiles. Cinq niveaux suivent les périodes de l’année, et les valeurs sont tirées au hasard à chaque mission ou fiche.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Bangers&family=Playwrite+FR+Trad&display=swap" rel="stylesheet">
@@ -237,6 +237,8 @@ canvas.draw{width:100%;height:280px;border:3px solid var(--navy);border-radius:1
 .fgroup{display:block;width:100%;margin-bottom:12px;padding:12px 16px;text-align:left}
 .fgroup{font-size:23px}
 .fgroup small{font-size:16px}
+.bar h1 small{font-size:.62em;color:var(--navy);white-space:nowrap}
+.pgrid.nums button.mark{background:var(--band);outline:3px solid var(--orange);outline-offset:-3px}
 .prog2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 24px;margin:0 0 14px;color:var(--muted);font-size:16px}
 .prog2 .rbar{max-width:none;margin-top:4px;background:#fff}
 .go small{display:block;font:700 16px Andika,sans-serif;letter-spacing:0}
@@ -382,7 +384,7 @@ table.st td,table.st th{border-bottom:1px solid #e3e7ec;padding:6px;text-align:l
 <div id="app" class="wrap">
   <header class="bar">
     <svg class="mini" id="headMascot" viewBox="0 0 80 96" style="color:#F07F1D"><use href="#ninja"/></svg>
-    <h1 id="headTitle">Mission maths</h1>
+    <h1 id="headTitle">Mission École</h1>
     <span class="chip" id="headStars"></span>
   </header>
   <main id="screen"></main>
@@ -818,7 +820,7 @@ var POSTER_BTN='<button class="sec" id="posterBtn">Toucher et écouter<small>alp
 /* ---------- home ---------- */
 function renderHome(){M=null;CUR='home';document.getElementById('printzone').classList.remove('show');
   var p=P(),L=LEVELS[p.level],nr=nextRank(p.stars),pr=prevRank(p.stars),pct=Math.round(100*(p.stars-pr)/(nr-pr));
-  var fr=S.subject==='fr',done1=dayCount();title(!FREE?'Mission école':fr?'Mission français':'Mission maths');
+  var fr=S.subject==='fr',done1=dayCount();title(!FREE?'':fr?'français':'maths');
   screen.innerHTML='<div class="card hero enter">'+mascotSvg('#F07F1D')+'<div style="flex:1">'+
     '<p class="hello">Bonjour, '+esc(p.name)+' !</p>'+
     '<p class="rank">Rang : <b>'+rank(p.stars)+'</b>, '+etoiles(p.stars)+'</p>'+
@@ -851,7 +853,7 @@ function renderHome(){M=null;CUR='home';document.getElementById('printzone').cla
   screen.querySelectorAll('[data-only]').forEach(function(b){b.onclick=function(){startMission([b.dataset.only]);};});
   holdButton(document.getElementById('parentBtn'),openParent);}
 var FREE=false;/* « Exercices libres » open or closed */
-function title(t){document.getElementById('headTitle').textContent=t;}
+function title(t){document.getElementById('headTitle').innerHTML='Mission École'+(t?' <small>'+t+'</small>':'');}
 
 function holdButton(btn,cb){var t=null,start=0,fill=btn.querySelector('.fill');
   function down(e){e.preventDefault();up();start=Date.now();t=setInterval(function(){var k=Math.min(1,(Date.now()-start)/1200);fill.style.width=(k*100)+'%';if(k>=1){up();cb();}},30);}
@@ -868,7 +870,23 @@ function newRng(){rng=mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0)
 function seeded(k,L,seed){var keep=rng,n=seed===undefined?Math.floor(rng()*1e9):seed;rng=mulberry32(n);var q=gen(k,L);rng=keep;q.seed=n;q.level=L.id;return q;}
 function ask(k,w,pool){var q=ASK[k](w,pool);q.type=k;return q;}
 function runMission(qs,o){M={qs:qs,i:0,res:[],stars:0,tries:0,level:P().level,fr:!o.day&&S.subject==='fr',steps:o.parts||(o.steps?stepLabels(qs):null),fix:o.fix,catchUp:!!o.catchUp,day:!!o.day,again:o.again,won:[]};
-  title(o.day?'Mission du jour':M.fr?'Mission français':'Mission maths');renderQ();}
+  M.before=o.before||{};M.slips={};nextStep();}
+/* what comes next: a recap to touch and listen to (planned, or after several mistakes), a question, or the end */
+function nextStep(){if(M.i>=M.qs.length){renderEnd();return;}
+  var b=M.before[M.i];if(b){delete M.before[M.i];recap(b.id,b);return;}
+  var f=['fr','maths'].filter(function(x){return M.slips[x]&&M.slips[x].n>=SLIPS;})[0];
+  if(f){var qs=M.slips[f].qs;delete M.slips[f];recap(f==='fr'?'mots':'nombres',f==='fr'?wordRecap(qs):numberRecap(qs));return;}
+  renderQ();}
+function recap(id,o){var m=M;o.mission=m;o.after=function(){M=m;renderQ();};renderPoster(id,o);}
+/* right at the second try counts for 1, a missed question for 2; a recap comes from SLIPS on, for French and maths separately */
+var SLIPS=3;
+function slip(q,ok){if(ok&&M.tries===0)return;if(q.type==='dessin')return;var f=TYPES[q.type].subj==='fr'?'fr':'maths',s=M.slips[f]=M.slips[f]||{n:0,qs:[]};s.n+=ok?1:2;s.qs.push(q);}
+/* the missed words, with the words they are easily mixed up with */
+function wordRecap(qs){var ws=[],add=function(w){if(w&&ws.indexOf(w)<0&&ws.length<8)ws.push(w);};qs.forEach(function(q){add(q.key);});
+  qs.forEach(function(q){FOCUS.forEach(function(g){if(!g.letter&&g.words.indexOf(q.key)>=0)g.words.forEach(add);});});return {words:ws,title:'Petite pause : réécoute ces mots'};}
+/* the numbers of the missed questions, marked in the table */
+function numberRecap(qs){var a=[];qs.forEach(function(q){var l=q.calc?[q.calc[1],q.calc[0]==='+'?q.calc[1]+q.calc[2]:q.calc[1]-q.calc[2]]:q.blanks||[parseInt(q.key,10)];l.forEach(function(n){if(n>=1&&n<=100&&a.indexOf(n)<0)a.push(n);});});
+  return {mark:a,title:a.length?'Petite pause : touche les nombres entourés':'Petite pause : touche des nombres et écoute'};}
 function stepLabels(qs){var n=0,b=qs.map(function(q,i){if(!i||q.type!==qs[i-1].type)n++;return n;});return qs.map(function(q,i){return 'Exercice '+b[i]+' sur '+n+' : '+TYPES[q.type].label.toLowerCase();});}
 function startMission(list,full){/* full: FULL_EACH questions of each exercise, one exercise after another */
   var L=LEVELS[P().level],fr=S.subject==='fr';list=Array.isArray(list)?list:null;/* list: only these exercises */
@@ -960,17 +978,21 @@ function pickMaths(n){var l=P().level,su=P().suivi||{},d=today(),out=[];if(n<1)r
   if(calc.length&&n-no>=3)cur=[calc[0]].concat(cur.filter(function(x){return x!==calc[0];}));/* always some calculation */
   fill(cur,n-no);fill(old.filter(function(x){return x.k!=='dessin';}),no);
   return out.slice(0,n).map(function(x){return seeded(x.k,LEVELS[x.l]);});}
-function startDay(){newRng();var fix=fixes(true).slice(0,3),noMath=!enabledTypes(P().level,true,'maths').length;
+function startDay(){newRng();var fix=fixes(true).filter(function(x){return S.settings.types[x.t];}).slice(0,3),noMath=!enabledTypes(P().level,true,'maths').length;
   var words=pickWords(noMath?DAY-fix.length:7,fix),maths=pickMaths(DAY-fix.length-words.length),fresh=words.filter(function(x){return x.fresh;}).map(function(x){return x.w;});
   var parts=[];[['à revoir',fix.length],['mots outils',words.length],['calcul',maths.length]].filter(function(x){return x[1];}).forEach(function(x,i,a){for(var j=0;j<x[1];j++)parts.push('Étape '+(i+1)+' sur '+a.length+' : '+x[0]);});
   var qs=fix.map(fixQuestion).concat(words.map(function(x){return ask(x.t,x.w);}),maths);
   if(!qs.length){startMission();return;}
-  var go=function(){runMission(qs,{day:true,fix:fix,parts:parts,again:startDay});};
-  if(fresh.length)renderPoster('mots',{words:fresh,title:fresh.length>1?'De nouveaux mots : touche et écoute':'Un nouveau mot : touche et écoute',after:go});else go();}
+  /* soft start: new words before the words, and on the first mission of the day the number table before the calculations */
+  var before={},first=!dayCount(),w0=fix.length,m0=w0+words.length;
+  if(fresh.length)before[w0]={id:'mots',words:fresh,title:fresh.length>1?'De nouveaux mots : touche et écoute':'Un nouveau mot : touche et écoute'};
+  else if(first&&words.length)before[w0]={id:'alphabet',title:'Échauffement : l’alphabet'};
+  if(first&&maths.length)before[m0]={id:'nombres',title:'Échauffement : les nombres'};
+  runMission(qs,{day:true,fix:fix,parts:parts,before:before,again:startDay});}
 
 /* ---------- touch and listen: alphabet, numbers, words (never scored) ---------- */
-/* names of the letters written out, so that every voice reads them the same way */
-var LETTERS={a:'a',b:'bé',c:'cé',d:'dé',e:'euh',f:'effe',g:'gé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'cu',r:'erre',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède'};
+/* names of the letters written out, so that every voice reads them the same way; « euh » is read as a hesitation, « eux » has the vowel of « deux » */
+var LETTERS={a:'a',b:'bé',c:'cé',d:'dé',e:'eux',f:'effe',g:'gé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'cu',r:'erre',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède'};
 function letterForms(l){var t=l.toUpperCase()+' '+l;return [['',t],['book',t],['att',t]];}
 function dizUnit(n){var d=Math.floor(n/10),u=n%10;return (d?d+' dizaine'+(d>1?'s':''):'')+(d&&u?' et ':'')+(u?u+' unité'+(u>1?'s':''):'');}
 var POSTERS={
@@ -981,14 +1003,14 @@ var POSTERS={
   cell:String,show:function(n){return '<div class="bigword">'+n+'</div><p><b>'+mot(n)+'</b><br>'+dizUnit(n)+'</p>';}},
  mots:{label:'Mots outils',items:allWords,say:function(w){return w;},cls:'board',
   cell:esc,show:function(w){return '<div class="bigword">'+esc(w)+'</div><div class="bigword att">'+esc(w)+'</div>';}}};
-function renderPoster(id,o){o=o||{};M=null;CUR='poster';var T=POSTERS[id],items=o.words||T.items(),seen={},count=0,asked=false;
+function renderPoster(id,o){o=o||{};M=o.mission||null;title(id==='nombres'?'maths':'français');CUR='poster';var T=POSTERS[id],items=o.words||T.items(),seen={},count=0,asked=false;
   var order=!FREE||S.subject==='fr'?['alphabet','mots']:['nombres'],nx=o.after?null:order[order.indexOf(id)+1];if(order.indexOf(id)<0)nx=null;
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button>'+(o.after?'<p class="step" style="margin:0">'+(o.title||'Touche et écoute avant de commencer')+'</p>':'<div class="seg">'+Object.keys(POSTERS).map(function(k){return '<button data-o="'+k+'"'+(k===id?' class="on"':'')+'>'+POSTERS[k].label+'</button>';}).join('')+'</div>')+'</div>'+
     '<div class="card pshow" id="pshow" aria-live="polite"><p>Touche une case pour l’écouter.</p></div>'+
-    '<div class="'+T.cls+(id==='mots'&&items.length<11?' few':'')+'">'+items.map(function(x,i){var c=id==='mots'?'opt '+cardStyle():id==='nombres'&&x%10===0?'ten':'';return '<button class="'+c+'" data-x="'+i+'"'+(id==='mots'?' style="'+tilt()+'"':'')+(id==='alphabet'?' aria-label="Lettre '+x+'"':'')+'>'+T.cell(x)+'</button>';}).join('')+'</div>'+
-    '<p class="step" id="pcount" style="margin:14px 0 6px">0 sur '+items.length+'</p><div class="actions"><button class="big alt" id="pnext">'+(nx?'Suite : '+POSTERS[nx].label.toLowerCase():'Commencer la mission')+'</button></div>';
-  headStars();document.getElementById('quit').onclick=renderHome;
-  var need=Math.min(5,items.length),msg=document.getElementById('pcount'),next=document.getElementById('pnext');
+    '<div class="'+T.cls+(id==='mots'&&items.length<11?' few':'')+'">'+items.map(function(x,i){var c=id==='mots'?'opt '+cardStyle():id==='nombres'?((x%10===0?'ten':'')+(o.mark&&o.mark.indexOf(x)>=0?' mark':'')):'';return '<button class="'+c+'" data-x="'+i+'"'+(id==='mots'?' style="'+tilt()+'"':'')+(id==='alphabet'?' aria-label="Lettre '+x+'"':'')+'>'+T.cell(x)+'</button>';}).join('')+'</div>'+
+    '<p class="step" id="pcount" style="margin:14px 0 6px">'+(o.after&&!o.words?'Touches-en quelques-uns, puis continue.':'0 sur '+items.length)+'</p><div class="actions"><button class="big alt" id="pnext">'+(nx?'Suite : '+POSTERS[nx].label.toLowerCase():o.mission&&o.mission.i>0?'Continuer la mission':'Commencer la mission')+'</button></div>';
+  headStars();document.getElementById('quit').onclick=function(){if(M&&M.stars){P().stars+=M.stars;save();}renderHome();};
+  var need=o.mark&&o.mark.length?Math.min(3,o.mark.length):Math.min(5,items.length),msg=document.getElementById('pcount'),next=document.getElementById('pnext');
   screen.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){renderPoster(b.dataset.o);};});
   screen.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=items[+b.dataset.x];say(T.say(x),true);
     var old=screen.querySelector('.now');if(old)old.classList.remove('now');b.classList.add('now','seen');if(!seen[x]){seen[x]=1;count++;}
@@ -1006,7 +1028,7 @@ var said={};/* no phrase comes back before the others of its list */
 function phrase(id,list){if(!said[id]||!said[id].length)said[id]=list.map(function(x){return [Math.random(),x];}).sort(function(a,b){return a[0]-b[0];}).map(function(x){return x[1];});return said[id].pop();}
 var PAUSE=2000;/* after a right answer: at least two seconds, and never before the end of the phrase */
 
-function renderQ(){CUR='q';var q=M.qs[M.i];M.tries=0;M.lock=false;
+function renderQ(){CUR='q';var q=M.qs[M.i];title(TYPES[q.type].subj==='fr'?'français':'maths');M.tries=0;M.lock=false;
   var mode=q.choices?'choice':q.flip?'flip':q.show?'show':q.write?'write':q.place?'place':q.draw?'draw':'pad';
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><div class="prog">'+
     M.qs.map(function(x,i){return '<span class="pdot'+(i<M.i?(M.res[i]?' ok':' ko'):i===M.i?' cur':'')+'">'+ic('shuriken')+'</span>';}).join('')+
@@ -1105,14 +1127,14 @@ function setupWrite(q,inp){inp.innerHTML='<div class="actions"><button class="bi
 /* spoken only when « Sons et voix » is on */
 function wrong(){var m=M;clearTimeout(M.sayT);M.tries++;tone('bad');M.phrase=phrase('retry',RETRY);M.sayT=setTimeout(function(){if(M===m)say(m.phrase);},0);}
 function done(ok,keepFb,quiet){clearTimeout(M.sayT);if(!ok&&!quiet)say(phrase('missed',MISSED));var spoken=false,waiting=false;M.lock=true;M.res[M.i]=ok;var q=M.qs[M.i];var p=P();
-  var st=p.stats[q.type]||(p.stats[q.type]={ok:0,tot:0});st.tot++;if(ok)st.ok++;trackFix(q,ok&&M.tries===0);track(q,ok&&M.tries===0);
+  var st=p.stats[q.type]||(p.stats[q.type]={ok:0,tot:0});st.tot++;if(ok)st.ok++;slip(q,ok);trackFix(q,ok&&M.tries===0);track(q,ok&&M.tries===0);
   if(ok&&M.tries===0){M.stars++;}
   save();headStars();
   if(ok){tone('good');throwShuriken();jumpMascot();var pr=phrase('praise',PRAISE);say(pr,false,function(){spoken=true;if(waiting)go();});fb(pr+(M.tries===0?' +1 étoile':''),'good');}
   else if(!keepFb)fb('La bonne réponse est affichée en '+(q.choices?'vert':'orange')+'.','bad');
   var nx=document.getElementById('next');nx.innerHTML='<button class="big" id="go2">'+(M.i+1<M.qs.length?'Suivant':'Voir le résultat')+'</button>'+(!ok&&q.calc?' <button class="big alt" id="why" style="margin-left:10px">Voir l’explication</button>':'');
   var wy=document.getElementById('why');if(wy)wy.onclick=function(){openLesson({op:q.calc[0],how:q.how||'ligne',real:q.calc});};
-  var m=M,at=M.i;var go=function(){if(M!==m||m.i!==at)return;clearTimeout(M.timer);M.i++;if(M.i<M.qs.length)renderQ();else renderEnd();};
+  var m=M,at=M.i;var go=function(){if(M!==m||m.i!==at)return;clearTimeout(M.timer);M.i++;nextStep();};
   document.getElementById('go2').onclick=go;
   var inp=document.getElementById('input');if(inp&&!q.draw&&!q.board)inp.style.opacity='.4';
   if(q.board||q.flip||q.show)document.getElementById('go2').scrollIntoView({block:'center'});

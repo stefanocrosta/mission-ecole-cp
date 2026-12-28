@@ -24,7 +24,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const fbText = () => pg.$eval('#fb', e => e.textContent);
 
   await pg.click('#freeBtn'); await pg.click('[data-s="fr"]');
-  ok(await pg.$eval('#headTitle', e => e.textContent) === 'Mission français' && !(await pg.$('#sheetBtn')), 'accueil français');
+  ok(await pg.$eval('#headTitle', e => e.textContent) === 'Mission École français' && !(await pg.$('#sheetBtn')), 'accueil français');
   await shot('fr-home');
 
   // voix : la meilleure par défaut, ou celle choisie par le parent

@@ -51,6 +51,8 @@
 - Trois notions séparées : **étoiles et rang** (effort, sans fin : un « dan » tous les 150 après Jônin), **acquis** (`p.suivi`), **période** (programme scolaire, décidée par le parent).
 - `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
 - `startDay()` : 15 questions = 3 erreurs au plus, 7 mots (`pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
+- Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
+- Titre : « Mission École » + matière (`title()`).
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `settings.motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
