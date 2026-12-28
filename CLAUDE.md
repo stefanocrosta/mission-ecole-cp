@@ -27,8 +27,8 @@
 ## Données
 - Local : `localStorage['mathsNinja.v1']` = `{profiles[], cur, settings{qcount, sound, autoread, types, updated}}`. Ne pas casser ce format (données existantes sur les tablettes) : ajouter des champs, ne pas renommer.
 - Base de l'artifact (synchronisation, dernier écrit gagne) :
-  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, updated}` (champs listés dans `PFIELDS`).
-  - `settings/famille` : `{qcount, types, updated}`. Son et voix restent par appareil.
+  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, updated}` (champs listés dans `PFIELDS`).
+  - `settings/famille` : `{qcount, types, mots, motsLe, ecriture, updated}`. Son et voix restent par appareil.
 - Comparaisons avec `stable()` (JSON à clés triées), sinon boucle d'écritures. Une écriture à la fois par document (`SY.inflight`, `SY.again`).
 - La base livre des objets **gelés** : les copier avec `clone()` avant de les garder dans `S`, sinon la première réponse enregistrée plante.
 - Les instantanés `fromCache: true` sont partiels : ils sont ignorés (`partial()`). Rien n'est envoyé avant un premier instantané complet (`SY.ready` pour les profils, `SY.setReady` pour les réglages).
@@ -47,8 +47,16 @@
 ## Tests
 - `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
+## Mission du jour et acquis
+- Trois notions séparées : **étoiles et rang** (effort, sans fin : un « dan » tous les 150 après Jônin), **acquis** (`p.suivi`), **période** (programme scolaire, décidée par le parent).
+- `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
+- `startDay()` : 15 questions = 3 erreurs au plus, 7 mots (`pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
+- Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
+- `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `settings.motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
+- À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
+
 ## Français
-- Choix Maths / Français à l'accueil (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
+- Choix Maths / Français dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
 - Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), à l'écran « Toucher et écouter », au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
@@ -57,7 +65,7 @@
 - « Mots à ne pas confondre » (`FOCUS`, `startFocus`) : 10 questions avec les seules cartes du groupe. `fr-lettre` (p ou q) est un type `focus:true`, absent des missions ordinaires et des cases à cocher.
 - Rattrapage : `p.revoir` = `{t, w}` (français) ou `{t, l, n}` (maths : période et graine, la question revient à l'identique tant que son générateur ne change pas). Ajouté si la question n'est pas juste du premier coup, retiré si elle l'est en rattrapage ; 40 au plus ; sans « dessin ». Missions marquées `r:1`, ignorées par la proposition de changer de période.
 - Un type de français sur un mot se définit dans `ASK` (`(mot, cartes)`).
-- Après une réponse : la félicitation affichée est dite, ou « Pas encore. » (`wrong()`), seulement si « Sons et voix » est coché.
+- Après une réponse : phrase tirée de `PRAISE`, `RETRY` (peut réessayer) ou `MISSED` (réponse montrée), dite si « Sons et voix » est coché. Suite automatique après `PAUSE` (2 s) et jamais avant la fin de la phrase.
 - Consigne de `fr-lettre` : ne doit contenir aucun mot du groupe p/q.
 - Texte lu : jamais de point juste après un mot outil (« ma. » est lu « mardi »).
 - Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).

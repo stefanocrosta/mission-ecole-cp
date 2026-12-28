@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   await pg.waitForTimeout(400);
   if (process.env.SHOTS) await pg.screenshot({ path: 'home.png' });
-  await pg.click('#go');
+  await pg.click('#freeBtn'); await pg.click('#go');
   const seen = {};
   for (let i = 0; i < 15; i++) {
     await pg.waitForTimeout(400);

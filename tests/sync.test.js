@@ -61,7 +61,7 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   ok(writes === w, 'B ouvrir un appareil n’écrit rien');
   console.log('B d2 profiles', await names(d2), 'qcount', await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.qcount));
   // d2 plays mission as Paolo
-  await d2.click('#screen .prof:has-text("Paolo")'); await wait(200); await d2.click('#go');
+  await d2.click('#screen .prof:has-text("Paolo")'); await wait(200); await d2.click('#freeBtn'); await d2.click('#go');
   for (let i = 0; i < 5; i++) {
     await wait(300);
     const q = await d2.evaluate(() => { const M = window.__mn.state(); const q = M.qs[M.i]; return { blanks: q.blanks }; });
@@ -96,13 +96,15 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   await d1.evaluate(() => { const e = document.getElementById('mots'); e.value = ' toujours, les, il était,toujours '; e.dispatchEvent(new Event('change')); });
   await wait(2500);
   ok(JSON.stringify(store['settings/famille'].mots) === '["toujours","il était"]', 'I mots ajoutés envoyés, sans doublon');
+  ok(Object.keys(store['settings/famille'].motsLe).join() === 'm:toujours,m:il était' || Object.keys(store['settings/famille'].motsLe).sort().join() === 'm:il était,m:toujours', 'I date d’ajout partagée');
   ok(await d2.evaluate(() => window.__mn.mots().includes('il était')), 'I mots ajoutés reçus');
   await d1.click('[data-e="mixte"]'); await wait(2500);
   ok(store['settings/famille'].ecriture === 'mixte' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.ecriture) === 'mixte', 'J écriture des cartes partagée');
   // une erreur à revoir passe d'un appareil à l'autre, en gardant les données d'une version plus ancienne
-  await d1.click('#pclose'); await d1.click('#screen .prof:has-text("Paolo")'); await d1.click('[data-s="fr"]'); await d1.click('[data-only="fr-montrer"]');
+  await d1.click('#pclose'); await d1.click('#screen .prof:has-text("Paolo")'); await d1.click('#freeBtn'); await d1.click('[data-s="fr"]'); await d1.click('[data-only="fr-montrer"]');
   await d1.click('#pno'); await d1.click('#pyes'); await d1.click('#quit'); await wait(2500);
   ok(store['profiles/paolo'].revoir.length === 1 && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').revoir.length) === 1, 'K erreur à revoir partagée');
+  ok(Object.keys(store['profiles/paolo'].suivi).some(k => k.startsWith('l:')), 'K acquis partagés');
   const w2 = writes; await wait(1500); ok(writes === w2, 'K pas de boucle');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));

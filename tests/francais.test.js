@@ -23,7 +23,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const prof = () => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles[0]);
   const fbText = () => pg.$eval('#fb', e => e.textContent);
 
-  await pg.click('[data-s="fr"]');
+  await pg.click('#freeBtn'); await pg.click('[data-s="fr"]');
   ok(await pg.$eval('#headTitle', e => e.textContent) === 'Mission français' && !(await pg.$('#sheetBtn')), 'accueil français');
   await shot('fr-home');
 
@@ -116,7 +116,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await wait(400); await shot('fr-montrer');
   await pg.click('#pno'); await pg.click('#pno');
   ok((await pg.evaluate(() => window.__said.at(-1))) === 'Pas encore. Écoute : ' + await sh() && await pg.$('#go2'), 'mot dit après deux erreurs');
-  await pg.click('#go2'); await pg.click('#pno'); ok((await pg.evaluate(() => window.__said.at(-1))) === 'Pas encore.', '« pas encore » dit'); await pg.click('#pyes'); ok((await fbText()).startsWith(await pg.evaluate(() => window.__said.at(-1))), 'félicitation dite'); ok(/Bravo|Super|Parfait|Excellent|Mission|Bien/.test(await fbText()), 'lecture validée'); await pg.click('#quit');
+  await pg.click('#go2'); await pg.click('#pno'); await wait(60); ok(await pg.evaluate(() => window.__mn.phrases.retry.includes(window.__said.at(-1))), 'encouragement dit'); await pg.click('#pyes'); ok((await fbText()).startsWith(await pg.evaluate(() => window.__said.at(-1))), 'félicitation dite');  await pg.click('#quit');
 
   // entraînement complet : 3 questions de chaque exercice, dans l'ordre, puis fin
   await shot('fr-home2'); await pg.click('#fullBtn'); await pg.click('#pnext'); await pg.click('#pnext');
@@ -153,7 +153,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // pendant une question : l'aide utilise un autre calcul, l'explication après erreur utilise le vrai
   await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.keys(s.settings.types).forEach(k => s.settings.types[k] = k === 'addposee'); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); });
-  await pg.reload(); await pg.click('#go');
+  await pg.reload(); await pg.click('#freeBtn'); await pg.click('#go');
   const c = await pg.evaluate(() => { const M = window.__mn.state(); return M.qs[0].calc.slice(0, 3); });
   const real = c[1] + ' ' + c[0] + ' ' + c[2];
   await pg.click('#explain');

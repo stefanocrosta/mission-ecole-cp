@@ -16,6 +16,7 @@ async function open(ls) {
   pg.errs = [];
   pg.on('pageerror', e => pg.errs.push(e.message));
   await pg.goto(URL_APP);
+  await pg.click('#freeBtn');
   return pg;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));

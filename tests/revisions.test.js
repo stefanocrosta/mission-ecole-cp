@@ -24,6 +24,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   const text = s => pg.$eval(s, e => e.textContent);
   const type = async v => { for (const d of String(v)) await pg.click('.pad [data-d="' + d + '"]'); await pg.click('.okb'); };
 
+  await pg.click('#freeBtn');
   // nombres : 100 cases, lues au toucher ; suggestion, sans blocage, avant de continuer
   await pg.click('#posterBtn');
   ok(await pg.$$eval('.pgrid.nums button', e => e.length === 100 && e[99].textContent === '100'), 'tableau 1 à 100');
@@ -88,7 +89,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.click('#go'); const m = await q(); const bad = m.blanks[0] === 1 ? 2 : 1;
   await type(bad); await pg.waitForTimeout(500); await type(m.blanks[0]);
   ok((await prof()).revoir.length === 2, 'juste au deuxième essai : à revoir');
-  await pg.reload(); await pg.click('#fixBtn'); const r = await q();
+  await pg.reload(); await pg.click('#freeBtn'); await pg.click('#fixBtn'); const r = await q();
   ok(r.vis === m.vis && r.key === m.key && r.type === m.type, 'même calcul');
   await type(r.blanks[0]); await pg.click('#go2');
   const p = await prof(); ok(p.revoir.length === 1 && p.revoir[0].w === lu && p.history.at(-1).r === 1, 'calcul corrigé, mot de français gardé');
