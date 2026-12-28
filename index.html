@@ -161,8 +161,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (min-width:900px) and (orientation:landscape){.qmain.side{grid-template-columns:1fr 340px;align-items:start}}
 .qcard{font-size:clamp(17px,2.4vw,22px)}
 .qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.who{display:inline-flex;align-items:center;gap:6px;background:var(--sky);border-radius:999px;padding:4px 12px 4px 4px;font-weight:700;color:var(--navy);flex:none}
-.who svg{width:34px;height:40px}
+.who{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:var(--sky);border-radius:18px;padding:6px 12px 4px;min-width:92px;font-weight:700;color:var(--navy);flex:none}
+.who svg{width:76px;height:98px}
 .qtext{margin:0;flex:1;font-size:1.05em;line-height:1.35}
 .speak{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center}
 .speak svg{width:28px;height:28px}
@@ -299,7 +299,7 @@ table.st td,table.st th{border-bottom:1px solid #e3e7ec;padding:6px;text-align:l
 
 /* fx */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
-.flying{position:absolute;width:70px;height:70px;left:-80px;bottom:10%;animation:throw 1.1s cubic-bezier(.3,.6,.4,1) forwards}
+.flying{position:absolute;width:min(190px,38vw);height:min(190px,38vw);left:-200px;bottom:10%;animation:throw 1.1s cubic-bezier(.3,.6,.4,1) forwards}
 .petal{position:absolute;top:-30px;width:14px;height:10px;border-radius:60% 0 60% 0;background:#f7a8c4;animation:fall linear forwards}
 .jump{animation:jump .6s ease-out}
 .shake{animation:shake .4s}
@@ -468,9 +468,34 @@ function allWords(){return MOTS.concat(cleanWords(S.settings.mots));}
 
 var NINJAS=[['Naruto','il','#F07F1D'],['Sasuke','il','#3a7bd5'],['Sakura','elle','#e05a8a'],['Kakashi','il','#8e99a6'],
  ['Hinata','elle','#9b6fd0'],['Rock Lee','il','#2e9b5f'],['Gaara','il','#C8282E'],['Shikamaru','il','#4d6b3c'],
- ['Choji','il','#b8860b'],['Ino','elle','#c9a227'],['Neji','il','#6d7a89'],['Iruka','il','#2b4a8a']];
+ ['Choji','il','#b8860b'],['Ino','elle','#c9a227'],['Neji','il','#159a9c'],['Iruka','il','#2b4a8a']];
 var OBJ=[{id:'shuriken',s:'shuriken',p:'shurikens'},{id:'kunai',s:'kunai',p:'kunais'},{id:'onigiri',s:'onigiri',p:'onigiri'},
  {id:'ramen',s:'bol de ramen',p:'bols de ramen'},{id:'fleur',s:'fleur',p:'fleurs'}];
+/* Original figures, one build and one accessory each: never the look of the characters of the series.
+   Build: leg length, body height, half width of the body, head half width, head half height. */
+var LOOKS=[[20,30,15,20,18,'scarf'],[33,34,11,15,17,'sword'],[27,27,11,17,17,'tails'],[36,36,13,15,17,'cape'],[17,27,14,21,19,'bow'],[38,30,9,16,17,'sash'],
+ [13,26,17,22,18,'hat'],[35,37,10,14,17,'star'],[22,32,17,18,18,'cape'],[30,29,10,18,18,'sash'],[28,38,14,16,16,'hat'],[21,33,22,19,17,'sword']];
+function ninjaSvg(who){var k=LOOKS[NINJAS.indexOf(who)]||LOOKS[0],c=who[2],l=k[0],t=k[1],w=k[2],rx=k[3],ry=k[4],a=k[5],X=50,hip=124-l,neck=hip-t,hy=neck-ry+5,D='#1E2F5C',b='',f='';
+  var path=function(d,fill,x){return '<path d="'+d+'" fill="'+fill+'"'+(x||'')+'/>';},line=function(d,col,sw){return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>';};
+  if(a==='cape')b+=path('M'+(X-w+2)+' '+(neck+3)+'L'+(X-w-13)+' '+(hip+l*.6)+'Q'+X+' '+(hip+l*.6+9)+' '+(X+w+13)+' '+(hip+l*.6)+'L'+(X+w-2)+' '+(neck+3)+'Z',D);
+  if(a==='sword')b+=line('M'+(X-w-12)+' '+(hip+4)+'L'+(X+w+12)+' '+(neck-8),'#6d7a89',5)+line('M'+(X+w+5)+' '+(neck-3)+'L'+(X+w+15)+' '+(neck-11),D,7);
+  if(a==='tails')b+=line('M'+(X+rx-3)+' '+(hy-5)+'q12 2 15 14M'+(X+rx-3)+' '+(hy-5)+'q14 -4 21 5',D,5);
+  if(a==='bow')b+=path('M'+X+' '+(hy-ry+3)+'l-15 -11v17zM'+X+' '+(hy-ry+3)+'l15 -11v17z',D);
+  /* legs, arms, body */
+  f+=line('M'+(X-w*.5)+' '+(hip-3)+'V120M'+(X+w*.5)+' '+(hip-3)+'V120',c,Math.max(8,w*.75))+line('M'+(X-w*.5-3)+' 123h5M'+(X+w*.5-2)+' 123h5',D,6);
+  f+=line('M'+(X-w+3)+' '+(neck+8)+'L'+(X-w-8)+' '+(neck+t*.75)+'M'+(X+w-3)+' '+(neck+8)+'L'+(X+w+8)+' '+(neck+t*.75),c,8);
+  f+='<circle cx="'+(X-w-8)+'" cy="'+(neck+t*.8)+'" r="4.5" fill="#F6D7B8"/><circle cx="'+(X+w+8)+'" cy="'+(neck+t*.8)+'" r="4.5" fill="#F6D7B8"/>';
+  f+='<rect x="'+(X-w)+'" y="'+neck+'" width="'+2*w+'" height="'+(t+2)+'" rx="'+Math.min(10,w*.8)+'" fill="'+c+'"/>'+line('M'+(X-w*.55)+' '+(neck+4)+'L'+X+' '+(neck+t*.45)+'L'+(X+w*.55)+' '+(neck+4),D,2.5);
+  f+='<rect x="'+(X-w)+'" y="'+(hip-8)+'" width="'+2*w+'" height="6" fill="'+D+'"/>';
+  if(a==='sash')f+=line('M'+(X+w-2)+' '+(hip-5)+'q12 4 9 20M'+(X+w-2)+' '+(hip-5)+'q18 -1 18 12',D,4.5);
+  /* head */
+  f+='<ellipse cx="'+X+'" cy="'+hy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/><rect x="'+(X-rx*.8)+'" y="'+(hy-2)+'" width="'+rx*1.6+'" height="11" rx="5.5" fill="#F6D7B8"/>';
+  f+='<circle cx="'+(X-rx*.38)+'" cy="'+(hy+3.5)+'" r="2.7" fill="#1d1d1f"/><circle cx="'+(X+rx*.38)+'" cy="'+(hy+3.5)+'" r="2.7" fill="#1d1d1f"/>';
+  if(a==='hat')f+=path('M'+(X-rx-11)+' '+(hy-2)+'Q'+X+' '+(hy-ry*2-6)+' '+(X+rx+11)+' '+(hy-2)+'Q'+X+' '+(hy-9)+' '+(X-rx-11)+' '+(hy-2)+'Z','#d9b46a',' stroke="#a8803a" stroke-width="1.5"');
+  else f+='<path d="M'+(X-rx+1.5)+' '+(hy-6)+'Q'+X+' '+(hy-11)+' '+(X+rx-1.5)+' '+(hy-6)+'" fill="none" stroke="'+D+'" stroke-width="6"/>';
+  if(a==='scarf')f+=line('M'+(X-w+1)+' '+(neck+4)+'Q'+X+' '+(neck+11)+' '+(X+w-1)+' '+(neck+4),D,8)+line('M'+(X+w-2)+' '+(neck+5)+'q14 2 20 14',D,7);
+  if(a==='star')f+='<svg x="'+(X+w-3)+'" y="'+(neck+t*.8-11)+'" width="22" height="22" viewBox="0 0 40 40"><use href="#shuriken"/></svg>';
+  return '<svg viewBox="8 6 84 122" aria-hidden="true">'+b+f+'</svg>';}
 function ninja(not){var n;do{n=pick(NINJAS);}while(not&&n[0]===not[0]);return n;}
 function pl(o,n){return n>1?o.p:o.s;}
 function de(w){return /^[aeiouyéèh]/i.test(w)?'d’'+w:'de '+w;}
@@ -639,7 +664,7 @@ var ASK={
     choices:cards(w,pool).map(function(c){return {v:c.w,h:esc(c.w),css:c.css,cls:c.cls};})};},
  'fr-montrer':function(w,pool){var t='Lis à voix haute le mot entouré en orange.';return {who:ninja(),text:t,speak:t,vis:'',show:w,cards:cards(w,pool),key:w};},
  'fr-ecrire':function(w){return {who:ninja(),text:'Écoute, puis écris le mot sur ta feuille.',speak:'Écris le mot : '+w,vis:'',write:w,listen:true,key:w};},
- 'fr-lettre':function(w){var i=w.search(/[pq]/),c=cardStyle();return {who:ninja(),text:'Écoute le mot, puis touche la lettre qui manque.',speak:'Complète le mot : '+w,listen:true,ans:w[i],key:w,
+ 'fr-lettre':function(w){var i=w.search(/[pq]/),c=cardStyle();return {who:ninja(),text:'Écoute le mot. Choisis la bonne lettre.',speak:'Complète le mot : '+w,listen:true,ans:w[i],key:w,
     vis:'<div class="bigword '+c+'">'+esc(w.slice(0,i))+'<span class="gap" data-sign>&nbsp;</span>'+esc(w.slice(i+1))+'</div>',
     choices:['p','q'].map(function(x){return {v:x,h:x,cls:c};})};}};
 ['fr-trouver','fr-montrer','fr-ecrire'].forEach(function(t){GEN[t]=function(){return ASK[t](nextWord());};});
@@ -896,7 +921,7 @@ function renderQ(){CUR='q';var q=M.qs[M.i];M.tries=0;M.lock=false;
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><div class="prog">'+
     M.qs.map(function(x,i){return '<span class="pdot'+(i<M.i?(M.res[i]?' ok':' ko'):i===M.i?' cur':'')+'">'+ic('shuriken')+'</span>';}).join('')+
     '</div>'+(q.calc?'<button class="ghost" id="explain">Explique-moi</button>':'')+'</div>'+(M.steps?'<p class="step">'+M.steps[M.i]+'</p>':'')+'<div class="qmain'+(mode==='pad'||(mode==='choice'&&!q.board)?' side':'')+'"><div class="card qcard enter">'+
-    '<div class="qhead"><span class="who"><svg viewBox="0 0 80 96" style="color:'+q.who[2]+'"><use href="#ninja"/></svg>'+esc(q.who[0])+'</span>'+
+    '<div class="qhead"><span class="who">'+ninjaSvg(q.who)+esc(q.who[0])+'</span>'+
     '<p class="qtext">'+esc(q.text)+'</p><button class="speak" id="speak" aria-label="Écouter la consigne">'+ic('spk')+'</button></div>'+
     (q.vis||q.write?'<div class="vis">'+q.vis+'</div>':'')+(q.listen&&!('speechSynthesis' in window)?'<p class="fb bad">La voix n’est pas disponible sur cet appareil.</p>':'')+'<div class="fb" id="fb" aria-live="polite"></div><div class="next" id="next"></div></div>'+
     '<div id="input"></div></div>';
@@ -918,7 +943,7 @@ function setupPad(q,inp){var cb=0,buf='';
   function ok(){if(M.lock)return;var el=blankEl(cb);if(buf===''){shake(el);return;}
     if(parseInt(buf,10)===q.blanks[cb]){el.classList.add('good');el.classList.remove('cur');buf='';cb++;
       if(cb<q.blanks.length){cur();tone('good');}else done(true);}
-    else{M.tries++;tone('bad');shake(el);
+    else{wrong();shake(el);
       if(M.tries>=2){for(var i=cb;i<q.blanks.length;i++){var e=blankEl(i);e.textContent=q.blanks[i];e.classList.add('reveal');e.classList.remove('cur');}done(false);}
       else{fb('Pas tout à fait. Réessaie !','bad');buf='';setTimeout(function(){if(!M.lock&&blankEl(cb)===el&&!buf)el.textContent='';},450);}}}
   inp.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.dataset.d!==undefined)press(b.dataset.d);else if(b.dataset.k==='back')back();else ok();};});
@@ -931,7 +956,7 @@ function setupChoice(q,inp){inp.innerHTML='<div class="opts'+(q.board?' board'+(
   var ag=document.getElementById('again');if(ag)ag.onclick=function(){say(q.speak,true);};
   inp.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(M.lock||b.classList.contains('wrong'))return;var c=q.choices[+b.dataset.i];
     if(c.v===q.ans){b.classList.add('right');var s=screen.querySelector('[data-sign]');if(s)s.innerHTML=c.h;done(true);}
-    else{M.tries++;tone('bad');b.classList.add('wrong');shake(b);
+    else{wrong();b.classList.add('wrong');shake(b);
       if(M.tries>=2||q.choices.length-M.tries<=1){inp.querySelectorAll('.opt').forEach(function(x){if(q.choices[+x.dataset.i].v===q.ans)x.classList.add('right');});
         var s2=screen.querySelector('[data-sign]');if(s2)s2.innerHTML=esc(q.ans);done(false);}
       else fb('Essaie encore !','bad');}};});}
@@ -942,7 +967,7 @@ function setupPlace(q,inp){var g=screen.querySelector('.pgrid20');
     if(c.dataset.on){c.innerHTML='';delete c.dataset.on;c.classList.remove('add');}else{c.innerHTML=ic('shuriken');c.dataset.on='1';c.classList.add('add');}};});
   function count(){return g.querySelectorAll('.cell[data-fixed],.cell[data-on]').length;}
   document.getElementById('pok').onclick=function(){if(M.lock)return;if(count()===q.place.n)done(true);
-    else{M.tries++;tone('bad');shake(g);
+    else{wrong();shake(g);
       if(M.tries>=2){var cells=g.querySelectorAll('.cell');for(var i=0;i<cells.length;i++){var c=cells[i];
           if(i<q.place.n){if(!c.dataset.fixed&&!c.dataset.on){c.innerHTML=ic('shuriken');c.classList.add('reveal');}}
           else if(c.dataset.on){c.innerHTML='';}}
@@ -960,14 +985,14 @@ function setupDraw(q,inp){var cv=screen.querySelector('canvas.draw');var ctx=cv.
     document.getElementById('fin').onclick=function(){inp.innerHTML='<div class="parentrow"><b>Parent :</b> y a-t-il bien '+q.draw.n+' dessins ?'+
       '<button class="big" id="pyes">✓ C’est juste</button><button class="big no" id="pno">✗ Pas encore</button></div>';
       document.getElementById('pyes').onclick=function(){done(true);};
-      document.getElementById('pno').onclick=function(){M.tries++;tone('bad');if(M.tries>=2){fb('On réessaiera une autre fois.','bad');done(false,true);}else{fb('Recompte et complète ton dessin !','bad');base();}};};}
+      document.getElementById('pno').onclick=function(){wrong();if(M.tries>=2){fb('On réessaiera une autre fois.','bad');done(false,true);}else{fb('Recompte et complète ton dessin !','bad');base();}};};}
   base();}
 
 /* the board is kept for the whole mission: cards already read stay face up */
 /* reading aloud: a parent says whether the word was read correctly */
 var READ_ROW='<div class="parentrow"><b>Parent :</b> le mot est-il bien lu ?<button class="big" id="pyes">✓ C’est juste</button><button class="big no" id="pno">✗ Pas encore</button></div>';
 function readCheck(w){document.getElementById('pyes').onclick=function(){if(!M.lock)done(true);};
-  document.getElementById('pno').onclick=function(){if(M.lock)return;M.tries++;tone('bad');if(M.tries>=2){fb('Écoute le mot, puis répète-le.','bad');say(w,true);done(false,true);}else fb('Regarde bien les lettres et réessaie.','bad');};}
+  document.getElementById('pno').onclick=function(){if(M.lock)return;wrong();if(M.tries>=2){fb('Écoute le mot, puis répète-le.','bad');say('Pas encore. Écoute : '+w,true);done(false,true);}else fb('Regarde bien les lettres et réessaie.','bad');};}
 function setupShow(q,inp){inp.innerHTML='<div class="board'+(q.cards.length<11?' few':'')+'">'+q.cards.map(function(c){var on=c.w===q.show;return '<span class="opt '+(on?'show ':'dim ')+c.cls+'" style="'+c.css+'"'+(on?'':' aria-hidden="true"')+'>'+esc(c.w)+'</span>';}).join('')+'</div>'+READ_ROW;
   readCheck(q.show);var el=inp.querySelector('.show');if(el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'center'});}
 function setupFlip(q,inp){if(!M.board)M.board=shuffle(allWords()).map(function(w){return {w:w,css:tilt(),cls:cardStyle(),read:false};});
@@ -985,13 +1010,15 @@ function setupWrite(q,inp){inp.innerHTML='<div class="actions"><button class="bi
   document.getElementById('fin').onclick=function(){screen.querySelector('.vis').innerHTML='<div class="both"><div class="bigword">'+esc(q.write)+'</div><div class="bigword att">'+esc(q.write)+'</div></div>';
     inp.innerHTML='<div class="parentrow"><b>Parent :</b> le mot est-il bien écrit ?<button class="big" id="pyes">✓ C’est juste</button><button class="big no" id="pno">✗ Pas encore</button></div>';
     document.getElementById('pyes').onclick=function(){if(!M.lock)done(true);};
-    document.getElementById('pno').onclick=function(){if(M.lock)return;M.tries++;tone('bad');fb('Recopie le mot en regardant bien chaque lettre.','bad');done(false,true);};};}
+    document.getElementById('pno').onclick=function(){if(M.lock)return;wrong();fb('Recopie le mot en regardant bien chaque lettre.','bad');done(false,true);};};}
 
+/* spoken only when « Sons et voix » is on */
+function wrong(){M.tries++;tone('bad');say('Pas encore.');}
 function done(ok,keepFb){M.lock=true;M.res[M.i]=ok;var q=M.qs[M.i];var p=P();
   var st=p.stats[q.type]||(p.stats[q.type]={ok:0,tot:0});st.tot++;if(ok)st.ok++;trackFix(q,ok&&M.tries===0);
   if(ok&&M.tries===0){M.stars++;}
   save();headStars();
-  if(ok){tone('good');throwShuriken();jumpMascot();fb(pick(PRAISE)+(M.tries===0?' +1 étoile':''),'good');}
+  if(ok){tone('good');throwShuriken();jumpMascot();var pr=pick(PRAISE);say(pr);fb(pr+(M.tries===0?' +1 étoile':''),'good');}
   else if(!keepFb)fb('La bonne réponse est affichée en '+(q.choices?'vert':'orange')+'.','bad');
   var nx=document.getElementById('next');nx.innerHTML='<button class="big" id="go2">'+(M.i+1<M.qs.length?'Suivant':'Voir le résultat')+'</button>'+(!ok&&q.calc?' <button class="big alt" id="why" style="margin-left:10px">Voir l’explication</button>':'');
   var wy=document.getElementById('why');if(wy)wy.onclick=function(){openLesson({op:q.calc[0],how:q.how||'ligne',real:q.calc});};
@@ -1264,7 +1291,7 @@ function renderParent(){var p=P(),st=S.settings;var pan=document.getElementById(
 document.getElementById('parentModal').addEventListener('click',function(e){if(e.target.id==='parentModal'){e.currentTarget.classList.remove('show');renderHome();}});
 
 /* test hook */
-window.__mn={lineSteps:lineSteps,colSteps:colSteps,mots:allWords,gen:function(t,l,seed){rng=mulberry32(seed);return gen(t,LEVELS[l]);},buildSheet:buildSheet,mot:mot,LEVELS:LEVELS,TYPES:TYPES,state:function(){return M;}};
+window.__mn={ninjas:function(){return NINJAS.map(function(n){return [n[0],ninjaSvg(n)];});},lineSteps:lineSteps,colSteps:colSteps,mots:allWords,gen:function(t,l,seed){rng=mulberry32(seed);return gen(t,LEVELS[l]);},buildSheet:buildSheet,mot:mot,LEVELS:LEVELS,TYPES:TYPES,state:function(){return M;}};
 
 renderHome();
 startSync();

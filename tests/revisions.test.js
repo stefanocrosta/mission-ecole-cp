@@ -54,6 +54,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   let x = await q();
   ok(x.key.includes(x.ans) && !(await text('.vis')).includes(x.ans + x.key.slice(1)) && !(await text('.qcard')).includes(x.key), 'lettre cachée');
   await shot('f-lettre');
+  ok(await pg.evaluate(() => { const seen = new Set(); for (let i = 0; i < 200; i++) { const y = window.__mn.gen('fr-lettre', 1, i); seen.add(y.key); if (y.text.toLowerCase().split(/[^a-zà-ÿ]+/).includes(y.key)) return false; } return seen.size === 9; }), 'la consigne ne montre aucun des mots');
   const wrongWord = x.key;
   await pg.click('.opt[data-i="' + (x.ans === 'p' ? 1 : 0) + '"]'); // une erreur : la réponse est montrée
   ok(await text('[data-sign]') === x.ans, 'bonne lettre montrée');

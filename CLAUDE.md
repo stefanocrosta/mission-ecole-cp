@@ -13,6 +13,8 @@
 - Nombres en lettres : orthographe rectifiée (traits d'union partout), fonction `mot()`.
 - Titres et libellés simples et descriptifs, sans formules décoratives.
 
+- Ninjas des exercices (`LOOKS`, `ninjaSvg`) : silhouettes originales, une corpulence et un accessoire par prénom. Ne jamais reprendre la coiffure, les marques ou la tenue des personnages de la série.
+
 ## Architecture de `index.html`
 - `<style id="sheetcss">` : composants visuels partagés par l'appli et la fiche imprimable (la fiche téléchargée embarque ce CSS).
 - `<svg id="defs">` : symboles (ninja, shuriken, kunai, onigiri, ramen, fleur, étoile, haut-parleur).
@@ -55,6 +57,8 @@
 - « Mots à ne pas confondre » (`FOCUS`, `startFocus`) : 10 questions avec les seules cartes du groupe. `fr-lettre` (p ou q) est un type `focus:true`, absent des missions ordinaires et des cases à cocher.
 - Rattrapage : `p.revoir` = `{t, w}` (français) ou `{t, l, n}` (maths : période et graine, la question revient à l'identique tant que son générateur ne change pas). Ajouté si la question n'est pas juste du premier coup, retiré si elle l'est en rattrapage ; 40 au plus ; sans « dessin ». Missions marquées `r:1`, ignorées par la proposition de changer de période.
 - Un type de français sur un mot se définit dans `ASK` (`(mot, cartes)`).
+- Après une réponse : la félicitation affichée est dite, ou « Pas encore. » (`wrong()`), seulement si « Sons et voix » est coché.
+- Consigne de `fr-lettre` : ne doit contenir aucun mot du groupe p/q.
 - Texte lu : jamais de point juste après un mot outil (« ma. » est lu « mardi »).
 - Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).
 - Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, compléter une phrase.

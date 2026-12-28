@@ -115,8 +115,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.click('#speak'); ok((await pg.evaluate(() => window.__said.join())) === 'Lis à voix haute le mot entouré en orange.', 'le mot montré n’est pas dit');
   await wait(400); await shot('fr-montrer');
   await pg.click('#pno'); await pg.click('#pno');
-  ok((await pg.evaluate(() => window.__said.at(-1))) === await sh() && await pg.$('#go2'), 'mot dit après deux erreurs');
-  await pg.click('#go2'); await pg.click('#pyes'); ok(/Bravo|Super|Parfait|Excellent|Mission|Bien/.test(await fbText()), 'lecture validée'); await pg.click('#quit');
+  ok((await pg.evaluate(() => window.__said.at(-1))) === 'Pas encore. Écoute : ' + await sh() && await pg.$('#go2'), 'mot dit après deux erreurs');
+  await pg.click('#go2'); await pg.click('#pno'); ok((await pg.evaluate(() => window.__said.at(-1))) === 'Pas encore.', '« pas encore » dit'); await pg.click('#pyes'); ok((await fbText()).startsWith(await pg.evaluate(() => window.__said.at(-1))), 'félicitation dite'); ok(/Bravo|Super|Parfait|Excellent|Mission|Bien/.test(await fbText()), 'lecture validée'); await pg.click('#quit');
 
   // entraînement complet : 3 questions de chaque exercice, dans l'ordre, puis fin
   await shot('fr-home2'); await pg.click('#fullBtn'); await pg.click('#pnext'); await pg.click('#pnext');
@@ -131,6 +131,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
   ok(/12 bonnes réponses sur 12/.test(await pg.$eval('.end', e => e.textContent)), 'complet terminé');
   await pg.click('#again2'); ok(await pg.$('.step') && await pg.evaluate(() => window.__mn.state().qs.length) === 12, 'on peut recommencer le complet'); await pg.click('#quit');
+
+  // un ninja différent par prénom
+  ok(await pg.evaluate(() => { const n = window.__mn.ninjas(); return n.length === 12 && new Set(n.map(x => x[1].replace(/#\w{6}/g, ''))).size === 12; }), '12 silhouettes différentes');
 
   // mission mélangée : seulement du français
   await pg.click('#go');
