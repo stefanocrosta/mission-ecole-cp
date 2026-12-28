@@ -12,7 +12,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
     window.__said = [];
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, getVoices: () => [], speak(u) { window.__said.push(u.text); } } });
-    if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: [{ name: 'Paolo', level: 2, stars: 0, missions: 0, stats: {}, history: [] }, { name: 'Luca', level: 1, stars: 0, missions: 0, stats: {}, history: [] }], cur: 0, settings: { qcount: 5, sound: true, autoread: false, types: { compter: false, placer: false, lire: false, ecouter: false, mot: false, suite: false, avantapres: false, dizaines: false, soustraction: false, addposee: false, souposee: false, doubles: false, moities: false, comparer: false, enigme: false, dessin: false } } }));
+    if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: [{ name: 'Paolo', level: 2, stars: 0, missions: 0, stats: {}, history: [] }, { name: 'Luca', level: 1, stars: 0, missions: 0, stats: {}, history: [] }], cur: 0, settings: { qcount: 5, sound: true, autoread: false, types: { compter: false, placer: false, lire: false, ecouter: false, mot: false, suite: false, avantapres: false, dizaines: false, soustraction: false, manque: false, decomposer: false, trois: false, egal: false, addposee: false, souposee: false, doubles: false, moities: false, comparer: false, enigme: false, dessin: false } } }));
   });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(5000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));

@@ -20,6 +20,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
       else if (q.write) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.show) { if (good) el('#pyes').click(); else { el('#pno').click(); el('#pno').click(); } }
       else if (q.draw) { el('#fin').click(); el('#pyes').click(); }
+      else if (q.split) { if (!good) { el('#stuck').click(); el('#stuck').click(); } else for (let k = 0; k < q.split.goal; k++) { el('.part button').click(); el('#sok').click(); } }
       else if (q.place && !good) { el('#pok').click(); el('#pok').click(); }
       else if (q.blanks && !good) for (let k = 0; k < 2; k++) { String(q.blanks[0] === 1 ? 2 : 1).split('').forEach(d => el('.pad [data-d="' + d + '"]').click()); el('.okb').click(); }
       else if (q.place) { const c = all('.pgrid20 .cell'); for (let i = q.place.pre; i < q.place.n; i++) c[i].click(); el('#pok').click(); }
@@ -35,7 +36,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   const shot = async n => { if (SHOTS) { await pg.evaluate(() => document.fonts.ready); await pg.screenshot({ path: n + '.png', fullPage: true }); } };
   const text = s => pg.$eval(s, e => e.textContent);
   const prof = () => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles[0]);
-  const nextDay = async n => { await pg.evaluate(n => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.values(s.profiles[0].suivi).forEach(x => x[1] -= n); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, n); await pg.waitForTimeout(400); await pg.reload(); };
+  const nextDay = async n => { await pg.waitForTimeout(400); /* enregistrement en attente */ await pg.evaluate(n => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.values(s.profiles[0].suivi).forEach(x => x[1] -= n); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, n); await pg.waitForTimeout(400); await pg.reload(); };
 
   // accueil : la mission du jour d'abord, les exercices libres repliés
   ok(await pg.$('#day') && !(await pg.$('#go')) && /0 sur 33/.test(await text('.prog2')), 'accueil');
@@ -48,7 +49,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   const first = await pg.evaluate(() => { const M = window.__mn.state(); return { types: M.qs.map(q => q.type), steps: M.steps, lv: M.qs.filter(q => q.level).map(q => q.level) }; });
   ok(first.types.length === 15 && first.types.slice(0, 7).every(t => t === 'fr-trouver') && first.types.slice(7).every(t => !t.startsWith('fr-')), 'première mission ' + first.types);
   ok(first.steps[0] === 'Étape 1 sur 2 : mots outils' && first.steps[14] === 'Étape 2 sur 2 : calcul', 'étapes');
-  ok(first.types.some(t => t === 'addition' || t === 'soustraction') && first.lv.includes(1) && first.lv.filter(l => l === 2).length >= 5 && Math.max(...first.lv) === 2, 'période en cours surtout, un peu de la précédente');
+  ok(first.types.some(t => ['addition', 'soustraction', 'manque'].includes(t)) && first.lv.includes(1) && first.lv.filter(l => l === 2).length >= 5 && Math.max(...first.lv) === 2, 'période en cours surtout, un peu de la précédente');
   // une erreur : phrase dite, question à revoir dans la mission suivante
   const bad = await pg.evaluate(() => window.__play(false)); await pg.waitForTimeout(50);
   ok(await pg.evaluate(() => window.__mn.phrases.missed.includes(window.__said.at(-1))), 'phrase après une erreur');

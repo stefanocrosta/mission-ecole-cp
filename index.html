@@ -28,6 +28,7 @@
 .frame{--s:.55em;display:inline-grid;grid-template-columns:repeat(5,var(--s));grid-auto-rows:var(--s);gap:.08em;padding:.12em;border:.08em solid var(--navy);border-radius:.15em;background:#fff;vertical-align:middle}
 .frame svg{width:var(--s);height:var(--s);display:block}
 .sg{font:700 1.5em/1 Arial,Helvetica,sans-serif}.sign .sg{font-size:1em}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em 1.6em}
 .cmpq.sums{font-size:1.6em;flex-wrap:wrap}
 .fillv .lf span{display:grid;place-items:center;border-radius:50%}.fillv .lf .e{border:1px dashed #8e99a6}
 .frame.todo{border-style:dashed;border-color:var(--stone-d)}
@@ -183,6 +184,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .vis .plate{font-size:2.6em}
 .vis .pgrid20{max-width:640px;width:100%}
 .vis .pgrid20 .cell{cursor:pointer}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:620px;margin:0 auto 14px}
+.part{display:grid;grid-template-columns:repeat(auto-fill,44px);justify-content:center;align-content:start;gap:4px;min-height:148px;padding:10px 6px;border:3px solid var(--navy);border-radius:14px;background:var(--sky)}
+.part+.part{border-color:var(--orange);background:var(--band)}
+.part button{width:44px;height:44px;padding:4px;border:0;background:none;cursor:pointer}.part button .ic{width:36px;height:36px;display:block}
+.vis .ways{font-size:.8em}
 .vis .pgrid20 .cell.add svg{animation:pop .25s ease-out}
 .vis .pgrid20 .cell.reveal{outline:3px solid var(--orange);outline-offset:-3px}
 .fb{min-height:1.6em;text-align:center;font-weight:700;font-size:1.1em;margin-top:6px}
@@ -459,10 +465,10 @@ function mot(n){
 /* ---------- levels: 5 périodes du CP ---------- */
 var LEVELS=[null,
  {id:1,label:'Période 1',months:'septembre – octobre',max:20,read:15,steps:[1,-1],
-  desc:'Nombres jusqu’à 20, compter, additions jusqu’à 10, doubles jusqu’à 5 + 5, compléter 5 (3 + … = 5).',
+  desc:'Nombres jusqu’à 20, compter, additions jusqu’à 10, doubles jusqu’à 5 + 5, compléter 5 (3 + … = 5), décomposer 5 à 8.',
   fr:'Lettres et sons simples, premières syllabes, tout premiers mots outils.'},
  {id:2,label:'Période 2',months:'novembre – décembre',max:59,read:30,steps:[1,2,3,4,5,6,7,8,9,-1,-2,-3,-4,-5,-6,-7,-8,-9],
-  desc:'Nombres jusqu’à 59, calculs surtout jusqu’à 20 (8 + 5, 14 − 6), compléter 10 (6 + … = 10), décomposer 11 à 14, ajouter trois nombres, égal ou pas égal, doubles jusqu’à 10 + 10, colonnes sans retenue.',
+  desc:'Nombres jusqu’à 59, calculs surtout jusqu’à 20 (8 + 5, 14 − 6), compléter 10 (6 + … = 10), décomposer 9 à 14, ajouter trois nombres, égal ou pas égal, doubles jusqu’à 10 + 10, colonnes sans retenue.',
   fr:'Syllabes et mots simples, mots outils lus et écrits, premières phrases courtes.'},
  {id:3,label:'Période 3',months:'janvier – février',max:100,read:69,steps:[2,3,4,5,6,7,8,9,10,-2,-3,-4,-5,-6,-7,-8,-9,-10],
   desc:'Nombres jusqu’à 100, décomposer 14 à 20, tables d’addition, ajouter ou retirer 10, compléter la dizaine (56 + … = 60).',
@@ -487,6 +493,7 @@ var TYPES={
  addition:{label:'Additions',mode:'pad',min:1,instr:'Calcule.',cols:3,n:9},
  soustraction:{label:'Soustractions',mode:'pad',min:2,instr:'Calcule.',cols:3,n:6},
  manque:{label:'Trouver le nombre qui manque',mode:'pad',min:1,instr:'Écris le nombre qui manque.',cols:3,n:9},
+ decomposer:{label:'Décomposer un nombre',mode:'split',min:1,instr:'Trouve plusieurs façons de faire deux parties.',cols:2,n:2},
  trois:{label:'Ajouter trois nombres',mode:'pad',min:2,instr:'Cherche deux nombres qui font 10, puis ajoute le troisième.',cols:3,n:6},
  egal:{label:'Égal ou pas égal',mode:'choice',min:2,instr:'Écris = si les deux côtés valent autant, ≠ sinon.',cols:2,n:6},
  addposee:{label:'Additions en colonnes',mode:'pad',min:2,instr:'Calcule d’abord les unités, puis les dizaines.',cols:3,n:3},
@@ -694,6 +701,10 @@ GEN.manque=function(L){var P=ninja(),v=rng(),a,b,s,min=0,pic=false;
     blanks:[f===1?(min===2?b:a):b],key:f===1?(min===2?B:A):B,calc:s<100?['+',a,b]:null};};
 /* boxes of 10 with s places, k already filled */
 function fillVis(k,s){var h='';for(var i=0;i<Math.ceil(s/10)*10;i++){if(i%10===0)h+=(i?'</span>':'')+'<span class="frame lf">';h+='<span class="'+(i<k?'a':i<s?'e':'')+'">'+(i<k?ic('shuriken'):'')+'</span>';}return '<div class="objs fillv">'+h+'</span></div>';}
+/* find several ways to cut n in two parts; 3 + 5 and 5 + 3 are the same way */
+GEN.decomposer=function(L){var P=ninja(),n=L.id===1?R(5,8):L.id===2?R(9,14):L.id===3?R(14,20):R(11,20),all=[],i;for(i=1;i<=n/2;i++)all.push(i+' + '+(n-i));
+  var goal=Math.min(5,all.length),t='Trouve '+goal+' façons de faire '+n+' avec deux parties.',rows='';for(i=0;i<goal;i++)rows+='<span class="eq" data-way>'+n+' '+opS('=')+' '+blank(0)+' '+opS('+')+' '+blank(1)+'</span>';
+  return {who:P,text:t,speak:t+' Touche un shuriken pour le changer de côté.',vis:'<div class="ways">'+rows+'</div>',split:{n:n,goal:goal},key:n+' = '+all.join(' ou '),ptext:'Dessine '+n+' ronds et coupe-les en deux parties.'};};
 GEN.trois=function(L){var P=ninja(),a=R(1,9),c=R(1,9),big=L.id>=4&&rng()<0.5?R(1,7)*10:0;if(c===10-a)c=c%9+1;
   var n=shuffle([a,10-a,c]);if(big)n[n.indexOf(c)]=c=c+big;var s=10+c;
   return {who:P,text:'Cherche deux nombres qui font 10.',speak:'Combien font '+n.join(' plus ')+' ? Cherche d’abord deux nombres qui font dix.',vis:eq([String(n[0]),opS('+'),String(n[1]),opS('+'),String(n[2]),opS('='),blank(0)]),blanks:[s],key:String(s)};};
@@ -706,8 +717,10 @@ GEN.egal=function(L){var P=ninja(),same=rng()<0.5,s=L.id===2?R(5,10):R(8,18),t=s
 GEN.addposee=function(L){return posee('+',L);};
 GEN.souposee=function(L){return posee('−',L);};
 GEN.doubles=function(L){var P=ninja(),n=L.id===1?R(1,5):L.id<=3||rng()<0.25?R(2,10):L.id===4?(rng()<0.6?R(11,15):R(1,5)*10):R(11,50),o=pick(OBJ);
-  var row=function(){return '<div class="objs">'+(n<=10?groups(o.id,n):mat(n))+'</div>';},t='Quel est le double de '+n+' ?';
-  if(L.id>=2&&rng()<0.25){t='Le double de quel nombre fait '+2*n+' ?';return {who:P,text:t,speak:t,vis:(n<=10?pairs(o.id,2*n):'')+'<div class="eq"><span>double de</span> '+blank(0)+' '+opS('=')+' '+2*n+'</div>',blanks:[n],key:String(n),ptext:t};}
+  var row=function(){return '<div class="objs">'+(n<=10?groups(o.id,n):mat(n))+'</div>';},t='Quel est le double de '+n+' ?',f=pick([0,1,2]);
+  /* f: 0 « 6 + 6 = … », 1 « double de 6 = … », 2 « double de … = 12 » */
+  if(f===1)return {who:P,text:t,speak:t,vis:row()+'<div class="eq"><span>double de '+n+'</span> '+opS('=')+' '+blank(0)+'</div>',blanks:[2*n],key:String(2*n),calc:2*n<100?['+',n,n]:null};
+  if(f===2){t='Le double de quel nombre fait '+2*n+' ?';return {who:P,text:t,speak:t,vis:(n<=10?pairs(o.id,2*n):'')+'<div class="eq"><span>double de</span> '+blank(0)+' '+opS('=')+' '+2*n+'</div>',blanks:[n],key:String(n)};}
   return {who:P,text:t,speak:t+' C’est '+n+' plus '+n+'.',vis:row()+row()+eq([String(n),opS('+'),String(n),opS('='),blank(0)]),blanks:[2*n],key:String(2*n),ptext:'Le double de '+n,calc:2*n<100?['+',n,n]:null};};
 GEN.moities=function(L){var P=ninja(),h=L.id<=2||rng()<0.5?R(1,10):L.id===3?R(1,5)*10:L.id===4?R(1,4)*10+R(0,4):R(11,50),n=2*h,o=pick(OBJ);
   var t='Quelle est la moitié de '+n+' ?';
@@ -1243,7 +1256,7 @@ function phrase(id,list){if(!said[id]||!said[id].length)said[id]=list.map(functi
 var PAUSE=2000;/* after a right answer: at least two seconds, and never before the end of the phrase */
 
 function renderQ(){CUR='q';var q=M.qs[M.i];title(TYPES[q.type].subj==='fr'?'français':'maths');M.tries=0;M.lock=false;M.t0=Date.now();
-  var mode=q.choices?'choice':q.flip?'flip':q.show?'show':q.write?'write':q.place?'place':q.draw?'draw':'pad';
+  var mode=q.choices?'choice':q.flip?'flip':q.show?'show':q.write?'write':q.place?'place':q.split?'split':q.draw?'draw':'pad';
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><div class="prog">'+
     M.qs.map(function(x,i){return '<span class="pdot'+(i<M.i?(M.res[i]?' ok':' ko'):i===M.i?' cur':'')+'">'+ic('shuriken')+'</span>';}).join('')+
     '</div>'+(q.calc?'<button class="ghost" id="explain">Explique-moi</button>':'')+'</div>'+(M.steps?'<p class="step">'+M.steps[M.i]+'</p>':'')+'<div class="qmain'+(mode==='pad'||(mode==='choice'&&!q.board)?' side':'')+'"><div class="card qcard enter">'+
@@ -1257,7 +1270,7 @@ function renderQ(){CUR='q';var q=M.qs[M.i];title(TYPES[q.type].subj==='fr'?'fran
   var ex=document.getElementById('explain');if(ex)ex.onclick=function(){M.t0=null;openLesson({op:q.calc[0],how:q.how||'ligne',not:q.calc,real:M.lock?q.calc:null});};
   var cm=M,ci=M.i;if(S.settings.autoread||q.listen)setTimeout(function(){if(M===cm&&M.i===ci&&!M.lock)say(q.speak);},250);
   var inp=document.getElementById('input');
-  if(mode==='pad')setupPad(q,inp);else if(mode==='choice')setupChoice(q,inp);else if(mode==='place')setupPlace(q,inp);else if(mode==='flip')setupFlip(q,inp);else if(mode==='show')setupShow(q,inp);else if(mode==='write')setupWrite(q,inp);else setupDraw(q,inp);}
+  if(mode==='pad')setupPad(q,inp);else if(mode==='choice')setupChoice(q,inp);else if(mode==='place')setupPlace(q,inp);else if(mode==='split')setupSplit(q,inp);else if(mode==='flip')setupFlip(q,inp);else if(mode==='show')setupShow(q,inp);else if(mode==='write')setupWrite(q,inp);else setupDraw(q,inp);}
 
 function setupPad(q,inp){var cb=0,buf='';
   inp.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button data-d="'+d+'">'+d+'</button>';}).join('')+
@@ -1299,6 +1312,27 @@ function setupPlace(q,inp){var g=screen.querySelector('.pgrid20');
           else if(c.dataset.on){c.innerHTML='';}}
         fb('Il en fallait '+q.place.n+'. Regarde !','bad');done(false,true);}
       else fb(count()<q.place.n?'Il en manque encore. Compte bien !':'Il y en a trop. Compte bien !','bad');}};}
+
+function setupSplit(q,inp){var n=q.split.n,right=0,found={},count=0,asked=false,vis=screen.querySelector('.vis'),ways=vis.querySelectorAll('[data-way]');
+  vis.insertAdjacentHTML('afterbegin','<div class="split"><div class="part"></div><div class="part"></div></div>');
+  inp.innerHTML='<div class="actions"><button class="big alt" id="stuck">Je ne trouve plus</button><button class="big" id="sok">J’ai trouvé</button></div>';
+  var parts=vis.querySelectorAll('.part');
+  function draw(){[n-right,right].forEach(function(k,p){var h='';for(var i=0;i<k;i++)h+='<button type="button" aria-label="Changer ce shuriken de côté">'+ic('shuriken')+'</button>';parts[p].innerHTML=h;
+    parts[p].setAttribute('role','group');parts[p].setAttribute('aria-label',(p?'Deuxième':'Première')+' partie : '+k);
+    parts[p].querySelectorAll('button').forEach(function(b){b.onclick=function(){if(M.lock)return;right+=p?-1:1;draw();};});});}
+  function write(i,a,cls){ways[i].querySelectorAll('.blank').forEach(function(e,j){e.textContent=j?n-a:a;e.classList.add(cls);});}
+  draw();
+  document.getElementById('sok').onclick=function(){if(M.lock)return;var a=n-right,m=Math.min(a,right);
+    if(!m){shake(parts[a?1:0]);fb('Il faut des shurikens des deux côtés. Touche un shuriken pour le changer de côté.','bad');return;}
+    if(found[m]){fb((found[m]===a?'Tu as déjà trouvé ':'C’est la même façon, dans l’autre sens : ')+found[m]+' + '+(n-found[m])+'. Cherche une autre façon !','');return;}
+    found[m]=a;write(count++,a,'good');
+    if(count===q.split.goal){done(true);return;}
+    tone('good');say(n+', c’est '+a+' plus '+right,false);fb('Oui, '+n+' = '+a+' + '+right+' ! Encore '+(q.split.goal-count)+'.','good');};
+  /* first a hint, at no cost; then the answers */
+  document.getElementById('stuck').onclick=function(){if(M.lock)return;
+    if(!asked){asked=true;fb('Change un seul shuriken de côté, puis compte les deux parties. Pour voir les réponses, touche encore le bouton.','');return;}
+    for(var i=1;i<=n/2&&count<q.split.goal;i++)if(!found[i]){found[i]=i;write(count++,i,'reveal');}
+    fb('Voici d’autres façons de faire '+n+'. Regarde bien !','bad');done(false,true);};}
 
 function setupDraw(q,inp){var cv=screen.querySelector('canvas.draw');var ctx=cv.getContext('2d');var dpr=window.devicePixelRatio||1;
   function size(){var r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#1E2F5C';}
@@ -1464,7 +1498,7 @@ function table100(){var hideNum={},miss={};var cand=shuffle([2,3,4,6,7,8,9]);can
   return {html:'<div class="legend"><span>'+frame(false)+' = 1 dizaine = 10 shurikens</span><span><i style="background:var(--band)"></i>5 dizaines = 50</span></div><div class="tqty">'+t+'</div>',key:key};}
 
 function buildSheet(level,seed){rng=mulberry32(seed);var L=LEVELS[level];var ts=enabledTypes(level,false);
-  var order=['compter','placer','dizaines','lire','mot','ecouter','suite','avantapres','addition','soustraction','manque','trois','egal','addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'];
+  var order=['compter','placer','dizaines','lire','mot','ecouter','suite','avantapres','addition','soustraction','manque','decomposer','trois','egal','addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'];
   ts=order.filter(function(k){return ts.indexOf(k)>=0;});
   if(level>=3)ts=ts.filter(function(k){return k!=='tableau20';});
   var secs='',keys='',num=0,fulls='';

@@ -42,7 +42,7 @@ async function device(b, ls, withDb=true) {
   await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   pg.errs = errs; return pg;
 }
-const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','manque', 'trois', 'egal', 'addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer'&&k!=='egal');
+const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','manque', 'decomposer', 'trois', 'egal', 'addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer'&&k!=='egal'&&k!=='decomposer');
 const ok = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));

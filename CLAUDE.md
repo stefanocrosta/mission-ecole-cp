@@ -19,7 +19,7 @@
 - `<style id="sheetcss">` : composants visuels partagés par l'appli et la fiche imprimable (la fiche téléchargée embarque ce CSS).
 - `<svg id="defs">` : symboles (ninja, shuriken, kunai, onigiri, ramen, fleur, étoile, haut-parleur).
 - `LEVELS` : 5 périodes du CP (P1 sept–oct … P5 mai–juin), avec `max`, `read`, `steps`.
-- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `draw`), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
+- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `split` | `draw`), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
 - `GEN[type](L)` renvoie une question : `{who, text, speak, vis, blanks | choices+ans | place | draw, key, ptext?}`. `vis` contient des `.blank` avec `data-i` dans l'ordre de `blanks`.
 - Aléatoire à graine (`mulberry32`) : une fiche est reproductible par son numéro (`buildSheet(level, seed)`).
 - Hook de test : `window.__mn` (`gen`, `buildSheet`, `mot`, `LEVELS`, `TYPES`, `state`).
@@ -82,6 +82,8 @@
 ## Explications de calcul
 - `lineSteps(op,a,b)` (passage par la dizaine, droite graduée) et `colSteps(op,a,b)` (retenue ; soustraction par échange d'une dizaine contre dix unités) renvoient des étapes `{t, h}`.
 - Une question avec `calc:[op,a,b]` a le bouton « Explique-moi » : autre exemple avant la réponse, vrai calcul après une erreur.
-- Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
+- Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `decomposer`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
 - Écarts connus avec les textes français (Éduscol) : moitiés en période 5 comme dans le PDF (repères 2019 : période 2 au plus tard) ; colonnes dès la période 2 (repères 2019 : additions posées en période 4 au plus tard, soustractions au CE1).
+- `decomposer` (`setupSplit`) : trouver plusieurs façons de couper un nombre en deux parties (toutes, 5 au plus) ; 3 + 5 et 5 + 3 comptent pour une seule façon ; une répétition n'est pas une erreur. « Je ne trouve plus » : une aide d'abord, puis les réponses.
+- `doubles` : trois formes à parts égales (6 + 6 = …, double de 6 = …, double de … = 12).
 - Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1, résultats surtout jusqu'à 20 (environ 1 calcul sur 15 au-dessus) ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.

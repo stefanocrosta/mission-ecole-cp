@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const report = await pg.evaluate(() => {
     const T = window.__mn; const out = []; const bad = [];
     const types = Object.keys(T.TYPES).filter(k => !T.TYPES[k].print);
-    let calc2 = 0, small2 = 0, add2 = 0, over2 = 0; const eg = { '=': 0, '≠': 0 }, seen2 = {};
+    let calc2 = 0, small2 = 0, add2 = 0, over2 = 0; const eg = { '=': 0, '≠': 0 }, seen2 = {}, forms = { 'n + n': 0, 'double de': 0, trou: 0 };
     for (let l = 1; l <= 5; l++) for (const t of types) {
       if (l < T.TYPES[t].min) continue;
       for (let s = 1; s <= 300; s++) {
@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
         }
         if (t === 'addition') { const m = q.speak.match(/(\d+) plus (\d+)/); if (m && l === 1 && +m[1] + +m[2] > 10) bad.push([t, l, 'sum>10']); }
         if (t === 'soustraction') { q.blanks.forEach(v => { if (v < 0) bad.push([t, l, 'neg']); }); }
-        if (t === 'doubles' && (/quel nombre/.test(q.ptext) ? 2 * q.blanks[0] !== +q.ptext.match(/\d+/)[0] : q.blanks[0] !== 2 * q.ptext.match(/\d+/)[0])) bad.push([t, l, s, 'double']);
+        if (t === 'doubles' && (/quel nombre/.test(q.text) ? 2 * q.blanks[0] !== +q.text.match(/\d+/)[0] : q.blanks[0] !== 2 * q.text.match(/\d+/)[0])) bad.push([t, l, s, 'double']);
         if (t === 'moities' && (q.blanks.length !== 2 || q.blanks[0] * 2 !== +q.ptext.match(/\d+/)[0])) bad.push([t, l, s, 'moitié']);
         if (t === 'addposee' || t === 'souposee') {
           const [op, a, b] = q.calc, r = op === '+' ? a + b : a - b, carry = op === '+' && a % 10 + b % 10 >= 10, broken = op !== '+' && a % 10 < b % 10;
@@ -42,6 +42,9 @@ const { chromium } = require('playwright');
           const [x, y] = e.textContent.replace(/−/g, '-').split('=').map(z => eval(z)); if (x !== y || q.blanks[0] < 1) bad.push([t, l, s, 'égalité', e.textContent]);
           if (t === 'manque') { const n = e.textContent.match(/\d+/g).map(Number), top = Math.max(...n); if (l === 1 && top > 9 || l === 2 && top > 19) bad.push([t, l, s, 'trop grand', e.textContent]); if (l === 2) { seen2[top] = 1; const p = d.querySelectorAll('.fillv .a').length, v = d.querySelectorAll('.fillv .e').length; if (p + v !== top || v !== q.blanks[0]) bad.push([t, l, s, 'image', p, v, e.textContent]); } }
           if (t === 'trois' && l === 2 && (q.blanks[0] < 11 || q.blanks[0] > 19)) bad.push([t, l, s, 'somme', q.blanks[0]]); }
+        if (t === 'doubles') forms[/double de …? ?=|double de  =/.test(q.vis.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')) ? 'trou' : /double de \d+/.test(q.vis) ? 'double de' : 'n + n']++;
+        if (t === 'decomposer') { const { n, goal } = q.split, lim = [0, [5, 8], [9, 14], [14, 20], [11, 20], [11, 20]][l]; if (n < lim[0] || n > lim[1] || goal > Math.floor(n / 2) || goal < 2 || (q.vis.match(/data-way/g) || []).length !== goal) bad.push([t, l, s, n, goal]);
+          const w = q.key.split(' = ')[1].split(' ou '); if (w.length !== Math.floor(n / 2) || w.some(x => eval(x) !== n)) bad.push([t, l, s, q.key]); }
         if (t === 'egal') { const [x, y] = q.key.split(/ [=≠] /).map(z => eval(z)); if ((x === y) !== (q.ans === '=')) bad.push([t, l, s, q.key]); eg[q.ans]++; if (/\b0\b|-/.test(q.key)) bad.push([t, l, s, 'zéro', q.key]); }
         if (l === 2 && t === 'addition') { add2++; if (q.blanks[0] > 20) over2++; }
         if (t === 'suite' && q.blanks.some(v => v > T.LEVELS[l].max)) bad.push([t, l, s, 'suite > max', q.blanks]);
@@ -50,6 +53,7 @@ const { chromium } = require('playwright');
       }
     }
     if (over2 / add2 > .2 || !over2) bad.push(['période 2', 'additions au-dessus de 20', over2 / add2]); if (Math.min(eg['='], eg['≠']) < 450) bad.push(['égal', eg]);
+    if (Math.min(...Object.values(forms)) < 300) bad.push(['doubles', 'formes', forms]);
     for (const n of [9, 10, 11, 12, 13, 14]) if (!seen2[n]) bad.push(['manque', 2, 'jamais', n]);
     if (small2) bad.push(['période 2', small2 + ' calculs de ±1 sur ' + calc2]);
     const steps2 = new Set(T.LEVELS[2].steps); for (let k = 1; k <= 9; k++) if (!steps2.has(k) || !steps2.has(-k)) bad.push(['suite', 2, 'pas manquant', k]);

@@ -13,12 +13,14 @@ const { chromium } = require('playwright');
   const seen = {};
   for (let i = 0; i < 15; i++) {
     await pg.waitForTimeout(400);
-    const q = await pg.evaluate(() => { const M = window.__mn.state(); const q = M.qs[M.i]; return { type: q.type, blanks: q.blanks, ans: q.ans, choices: q.choices && q.choices.map(c => c.v), place: q.place, draw: !!q.draw }; });
+    const q = await pg.evaluate(() => { const M = window.__mn.state(); const q = M.qs[M.i]; return { type: q.type, blanks: q.blanks, ans: q.ans, choices: q.choices && q.choices.map(c => c.v), place: q.place, split: q.split, draw: !!q.draw }; });
     if (!seen[q.type]) { seen[q.type] = 1; if (process.env.SHOTS) await pg.screenshot({ path: 'q-' + q.type + '.png' }); }
     if (q.blanks) {
       for (const v of q.blanks) { for (const d of String(v)) await pg.click('.pad button[data-d="' + d + '"]'); await pg.click('.pad .okb'); }
     } else if (q.choices) {
       const idx = q.choices.indexOf(q.ans); await pg.click('.opt[data-i="' + idx + '"]');
+    } else if (q.split) {
+      for (let k = 0; k < q.split.goal; k++) { await pg.click('.part button'); await pg.click('#sok'); }
     } else if (q.place) {
       const cells = await pg.$$('.pgrid20 .cell');
       for (let c = q.place.pre; c < q.place.n; c++) await cells[c].click();
