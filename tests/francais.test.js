@@ -59,6 +59,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.click('#home2'); await pg.click('[data-only="fr-lire"]');
   ok(await pg.$$eval('.opt.back', e => e.length === 34 && e.every(x => !x.textContent.trim())), 'cartes face cachée');
   await pg.click('.opt[data-i="3"]'); await wait(500);
+  ok(!(await pg.$('.board .att')), 'script par défaut');
   const w = await pg.$eval('.bigword', e => e.textContent);
   ok(w && await pg.$eval('.opt[data-i="3"]', e => e.textContent) === w, 'la carte se retourne');
   await pg.click('.opt[data-i="5"]', { force: true });
@@ -76,8 +77,31 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(!(await pg.$('.bigword')), 'mot caché pendant la dictée');
   await shot('fr-ecrire');
   await pg.click('#fin');
-  ok(await pg.$eval('.bigword', e => e.textContent) === d.write, 'mot montré après « J’ai fini »');
+  ok((await pg.$$eval('.bigword', e => e.map(x => x.textContent + x.classList.contains('att')))).join() === d.write + 'false,' + d.write + 'true', 'mot montré en script et en attaché après « J’ai fini »');
+  await shot('fr-corrige');
   await pg.click('#pno'); ok(/Recopie/.test(await fbText()), 'dictée refusée'); await pg.click('#quit');
+
+  // écriture attachée : cartes seulement, selon le réglage du parent
+  const setStyle = async e => { await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); await pg.click('[data-e="' + e + '"]'); await pg.click('#pclose'); };
+  await setStyle('attache'); await pg.click('[data-only="fr-trouver"]');
+  ok(await pg.$$eval('.board .opt', e => e.length === 34 && e.every(x => x.classList.contains('att'))), 'cartes en attaché');
+  ok(!(await pg.$('.qcard .att')), 'consigne jamais en attaché');
+  await pg.evaluate(() => document.fonts.ready); await wait(300); await shot('fr-attache'); await pg.click('#quit');
+  await pg.click('[data-only="fr-lire"]'); await pg.click('.opt[data-i="2"]');
+  ok(await pg.$('.bigword.att') && await pg.$('.opt.flip.att'), 'carte retournée en attaché'); await pg.click('#quit');
+  await setStyle('mixte'); await pg.click('[data-only="fr-trouver"]');
+  const n = await pg.$$eval('.board .att', e => e.length); ok(n > 3 && n < 31, 'styles mélangés : ' + n); await pg.click('#quit');
+
+  // fiche d'écriture
+  await pg.click('#writeBtn');
+  const sheet = () => pg.$$eval('#printzone .wline', e => e.map(x => x.querySelector('text').textContent));
+  const s1 = await sheet(); ok(s1.length === 7 && await pg.$$eval('#printzone .wline svg', e => e.length) === 14, 'fiche : 7 mots, modèle + ligne vide');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#printzone svg')].every(v => { const t = [...v.querySelectorAll('text')].map(x => x.getBBox()); return t.every((b, i) => b.x + b.width <= (t[i + 1] ? t[i + 1].x : 188)); })), 'fiche : mots sans chevauchement');
+  await pg.click('#regen'); ok((await sheet()).join() !== s1.join(), 'autres mots');
+  if (SHOTS) await pg.pdf({ path: 'ecriture.pdf', preferCSSPageSize: true, printBackground: true });
+  await pg.selectOption('#swords', '999'); ok((await sheet()).length === 34, 'tous les mots');
+  if (SHOTS) await pg.pdf({ path: 'ecriture-tous.pdf', preferCSSPageSize: true, printBackground: true });
+  await pg.click('#back');
 
   // mission mélangée : seulement du français
   await pg.click('#go');

@@ -97,6 +97,8 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   await wait(2500);
   ok(JSON.stringify(store['settings/famille'].mots) === '["toujours","il était"]', 'I mots ajoutés envoyés, sans doublon');
   ok(await d2.evaluate(() => window.__mn.mots().includes('il était')), 'I mots ajoutés reçus');
+  await d1.click('[data-e="mixte"]'); await wait(2500);
+  ok(store['settings/famille'].ecriture === 'mixte' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.ecriture) === 'mixte', 'J écriture des cartes partagée');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
   ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');

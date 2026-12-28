@@ -40,7 +40,7 @@
 ## Contraintes du cadre claude.ai
 - Bloqués dans l'artifact : `window.print`, `alert/confirm/prompt`, téléchargements par `<a download>`. Utiliser la capacité `downloads` (déjà fait pour la fiche).
 - `window.claude.use(name)` peut arriver après le chargement : passer par `withClaude()`.
-- Polices : Google Fonts (Andika, Bangers) seulement.
+- Polices : Google Fonts (Andika, Bangers, Playwrite FR Trad) seulement.
 
 ## Tests
 - `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
@@ -49,6 +49,7 @@
 - Choix Maths / Français à l'accueil (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
+- Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
 - Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).
 - Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, compléter une phrase.
 

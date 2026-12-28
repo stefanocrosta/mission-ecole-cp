@@ -50,11 +50,12 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
   ok(saved && JSON.parse(saved.data).format === 1, 'export par la capacité downloads');
 
   // fichier incomplet, abîmé ou venant d'une version qui a ajouté des champs
-  await choose(pg2, JSON.stringify({ app: 'mission-ecole-cp', format: 1, nouveau: 1, settings: { mots: ['toujours', 'les', 7, '<b>'] }, profiles: [
+  await choose(pg2, JSON.stringify({ app: 'mission-ecole-cp', format: 1, nouveau: 1, settings: { mots: ['toujours', 'les', 7, '<b>'], ecriture: 'gothique' }, profiles: [
     { name: '<img src=x onerror=window.__xss=1>', level: 99, stars: '7', stats: { 'fr-syllabes': { ok: 2, tot: 3 }, addition: 'x' }, history: [{ d: 1, level: 42, ok: 1, n: 1 }, null] }, { stars: 4 }, null, { name: 'Paolo' }] }));
   await pg2.click('#bkYes');
   s = await state(pg2); const odd = s.profiles.find(p => p.stars === 7);
   ok(odd && odd.level >= 1 && odd.level <= 5 && odd.stats['fr-syllabes'].tot === 3 && !odd.stats.addition && odd.history.length === 0, 'données réparées, matière inconnue gardée');
+  ok(!s.settings.ecriture, 'écriture inconnue ignorée');
   ok(JSON.stringify(s.settings.mots) === '["toujours","<b>"]', 'mots ajoutés importés et nettoyés');
   ok(s.profiles.length === 3 && s.profiles.some(p => p.name === 'Élodie' && p.stars === 3), 'profil absent du fichier inchangé');
   await pg2.click('#pclose');
