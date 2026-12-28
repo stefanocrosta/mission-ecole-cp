@@ -14,6 +14,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/sync.test.js` | Simule la base partagée avec 4 appareils : envoi, récupération, renommage, fusion |
 | `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
 | `tests/mission-du-jour.test.js` | Joue la mission du jour sur plusieurs jours simulés |
+| `tests/contraste.test.js` | Vérifie que les textes restent lisibles en mode clair et en mode sombre |
 | `tests/portrait.test.js` | Compose un portrait, vérifie les temps de réponse |
 | `tests/revisions.test.js` | Joue les écrans à écouter, les mots à ne pas confondre et le rattrapage |
 | `tests/francais.test.js` | Joue les exercices de français et les explications de calcul |
