@@ -3,7 +3,7 @@
   "private": true,
   "description": "Exercices CP (maths, bientôt français) pour tablette et impression",
   "scripts": {
-    "test": "node tests/generators.test.js && node tests/mission.test.js && node tests/sync.test.js"
+    "test": "node tests/generators.test.js && node tests/mission.test.js && node tests/sync.test.js && node tests/regressions.test.js && node tests/backup.test.js"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

@@ -1,20 +1,23 @@
 const { chromium } = require('playwright');
 const store = {}; let writes = 0;
 function stable(o){if(Array.isArray(o))return o.map(stable);if(o&&typeof o==='object'){const r={};Object.keys(o).sort().forEach(k=>r[k]=stable(o[k]));return r;}return o;}
+// Le mock suit le contrat réel de la capacité `db` : données livrées gelées, première livraison
+// partielle (fromCache: true), et document de réglages qui arrive après les profils.
 const MOCK = `
 (function(){
+  function freeze(o){if(o&&typeof o==='object'){Object.keys(o).forEach(function(k){freeze(o[k]);});Object.freeze(o);}return o;}
   function mk(){
     var subs=[];
     function poll(){subs.forEach(function(s){window.__dbAll().then(function(all){s.tick(all);});});}
     setInterval(poll,200);
-    function docSnap(id,d){return {id:id,exists:d!==undefined,data:function(){return d;},metadata:{fromCache:false,hasPendingWrites:false}};}
+    function docSnap(id,d){freeze(d);return {id:id,exists:d!==undefined,data:function(){return d;},metadata:{fromCache:false,hasPendingWrites:false}};}
     var db={
       doc:function(path){return {path:path,
         set:function(b){return window.__dbSet(path,JSON.stringify(b)).then(function(){poll();});},
         delete:function(){return window.__dbDel(path).then(function(){poll();});},
         get:function(){return window.__dbAll().then(function(all){return docSnap(path.split('/').pop(),all[path]);});},
-        onSnapshot:function(next){var last;subs.push({tick:function(all){var s=JSON.stringify(all[path]);if(s!==last){last=s;next(docSnap(path.split('/').pop(),all[path]));}}});return function(){};}};},
-      collection:function(cp){return {onSnapshot:function(next){var prev=null;subs.push({tick:function(all){
+        onSnapshot:function(next){var last=null,t0=Date.now();subs.push({tick:function(all){if(Date.now()-t0<1500)return;var s=JSON.stringify(all[path]);if(s!==last){last=s;next(docSnap(path.split('/').pop(),all[path]));}}});return function(){};}};},
+      collection:function(cp){return {onSnapshot:function(next){var prev=null;setTimeout(function(){next({docs:[],size:0,empty:true,docChanges:function(){return [];},metadata:{fromCache:true,hasPendingWrites:false}});},0);subs.push({tick:function(all){
         var cur={};Object.keys(all).forEach(function(k){if(k.indexOf(cp+'/')===0&&k.split('/').length===2)cur[k.split('/')[1]]=all[k];});
         var sig=JSON.stringify(cur);if(prev!==null&&sig===prev.sig)return;
         var changes=[];var old=prev?prev.cur:{};
@@ -46,11 +49,16 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
 (async () => {
   const b = await chromium.launch();
   const d1 = await device(b, { profiles: [{ name: 'Paolo', level: 2, stars: 37, missions: 5, stats: {addition:{ok:9,tot:10}}, history: [{d:1,level:2,ok:9,n:10}] }, { name: 'Luca', level: 1, stars: 3, missions: 1, stats: {}, history: [] }], cur: 0, settings: { qcount: 5, sound: false, autoread: false, types: ty } });
-  await wait(2500);
+  await wait(3500);
   ok(store['profiles/paolo'] && store['profiles/luca'] && store['settings/famille'], 'A upload');
   console.log('A store keys', Object.keys(store).sort().join(','), 'paolo stars', store['profiles/paolo']?.stars, '| d1 sync:', await d1.$eval('.syncLine', e => e.textContent));
+  const w = writes;
   const d2 = await device(b, null);
-  await wait(2500);
+  await wait(3500);
+  ok((await names(d2)).join() === 'Luca,Paolo', 'B profils récupérés, sans Ninja 1/2');
+  ok(!Object.keys(store).some(k => /ninja/.test(k)), 'B pas de profil par défaut envoyé');
+  ok(store['settings/famille'].qcount === 5, 'B réglages de la famille non écrasés');
+  ok(writes === w, 'B ouvrir un appareil n’écrit rien');
   console.log('B d2 profiles', await names(d2), 'qcount', await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.qcount));
   // d2 plays mission as Paolo
   await d2.click('#screen .prof:has-text("Paolo")'); await wait(200); await d2.click('#go');
@@ -78,6 +86,12 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   ok(store['profiles/paolo'].stars === 90 && store['profiles/paolo'].history.length === 3, 'F merge');
   console.log('F store paolo', JSON.stringify({s:store['profiles/paolo'].stars,m:store['profiles/paolo'].missions,l:store['profiles/paolo'].level,h:store['profiles/paolo'].history.length,name:store['profiles/paolo'].name}), 'd3 profiles', await names(d3));
   const w1 = writes; await wait(3000); console.log('F idle writes', writes - w1);
+  // restaurer une sauvegarde : elle l'emporte sur la base et arrive sur les autres appareils
+  await d1.focus('#parentBtn'); await d1.keyboard.press('Enter');
+  await d1.setInputFiles('#bkFile', require('path').join(__dirname, 'fixtures', 'sauvegarde-v1.json'));
+  await d1.click('#bkYes'); await wait(2500);
+  ok(store['profiles/paolo'].stars === 42 && store['profiles/elodie'] && store['profiles/lucas'], 'H import envoyé à la base');
+  ok(await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').stars) === 42, 'H import reçu par un autre appareil');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
   ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');

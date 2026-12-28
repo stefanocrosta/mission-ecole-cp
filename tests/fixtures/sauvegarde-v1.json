@@ -1,0 +1,10 @@
+{
+ "app": "mission-ecole-cp",
+ "format": 1,
+ "exported": "2026-12-28T14:00:00.000Z",
+ "profiles": [
+  { "name": "Paolo", "level": 2, "stars": 42, "missions": 6, "stats": { "addition": { "ok": 9, "tot": 10 } }, "history": [{ "d": 1798376587000, "level": 2, "ok": 9, "n": 10 }] },
+  { "name": "Élodie", "level": 1, "stars": 3, "missions": 1, "stats": {}, "history": [] }
+ ],
+ "settings": { "qcount": 5, "types": { "addition": true, "dessin": false } }
+}

@@ -12,6 +12,8 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/generators.test.js` | Tire 300 questions par type et par niveau, et vérifie bornes, réponses et fiches |
 | `tests/mission.test.js` | Joue une mission complète de 15 questions dans Chromium |
 | `tests/sync.test.js` | Simule la base partagée avec 4 appareils : envoi, récupération, renommage, fusion |
+| `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
+| `tests/backup.test.js` | Exporte, importe, et relit la sauvegarde de référence `tests/fixtures/sauvegarde-v1.json` |
 | `CLAUDE.md` | Notes d'architecture et règles pour Claude Code |
 
 ## Fonctions
@@ -20,17 +22,25 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
 - **Espace parent** (appui long) : prénoms, niveau, exercices inclus, résultats.
+- **Sauvegarde** (espace parent) : export et import d'un fichier JSON, avec un résumé avant remplacement.
 - **Synchronisation** entre appareils par prénom, via la base de l'artifact claude.ai.
 
 ## Lancer en local
 
 Ouvrir `index.html` dans un navigateur. Sans claude.ai, la progression reste dans le navigateur (pas de synchronisation), et le bouton de la fiche imprime directement.
 
+## Mettre en ligne
+
+1. `npm test` doit passer.
+2. Par précaution, exporter les données (espace parent, « Sauvegarde »). La progression survit normalement à une mise à jour.
+3. Republier `index.html` sur l'artifact existant (même lien), depuis claude.ai ou Claude Code. Ne pas créer un nouvel artifact : la progression est dans la base de celui-ci.
+4. Vérifier que les capacités `db` et `downloads` sont toujours déclarées, puis que l'accueil affiche « Progression synchronisée entre vos appareils. »
+
 ## Tests
 
 ```bash
 npm install
-npx playwright install chromium   # si Chromium n'est pas déjà installé
+npx playwright install chromium   # la première fois, et après une mise à jour de Playwright
 npm test
 SHOTS=1 node tests/mission.test.js   # en plus, captures d'écran et PDF de fiche
 ```

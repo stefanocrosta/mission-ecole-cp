@@ -5,7 +5,7 @@
 - Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution). Garder ce format.
 - Déployée comme artifact claude.ai privé : slug `dbf14507-1ddb-4407-9849-c1ab715cfce4`, https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 - Capacités déclarées sur l'artifact : `db` (synchronisation) et `downloads` (téléchargement de fiche). Toute republication doit les garder.
-- Claude Code ne peut pas republier l'artifact lui-même : après une modification, l'utilisateur republie `index.html` depuis claude.ai (en demandant à Claude d'y mettre à jour l'artifact avec ce fichier).
+- Republication : depuis claude.ai, ou depuis Claude Code si le serveur MCP `claude-artifacts` est disponible (`publish_files` avec le `slug` et la `base_version` en ligne ; ne jamais créer un nouvel artifact). Demander l'accord de l'utilisateur avant : les enfants utilisent la version en ligne.
 
 ## Règles de contenu
 - Ne jamais dessiner ni intégrer d'images des personnages de Naruto (droit d'auteur). Le ninja mascotte (`<symbol id="ninja">`) est un personnage original ; les noms des personnages dans les énoncés sont acceptés.
@@ -28,7 +28,14 @@
   - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, updated}`.
   - `settings/famille` : `{qcount, types, updated}`. Son et voix restent par appareil.
 - Comparaisons avec `stable()` (JSON à clés triées), sinon boucle d'écritures. Une écriture à la fois par document (`SY.inflight`, `SY.again`).
+- La base livre des objets **gelés** : les copier avec `clone()` avant de les garder dans `S`, sinon la première réponse enregistrée plante.
+- Les instantanés `fromCache: true` sont partiels : ils sont ignorés (`partial()`). Rien n'est envoyé avant un premier instantané complet (`SY.ready` pour les profils, `SY.setReady` pour les réglages).
 - Profils par défaut vides (« Ninja 1 », « Ninja 2 ») ignorés si la base a déjà des profils. Les données d'avant la synchronisation (sans `updated`) sont fusionnées avec `mergeOld()`.
+- Sauvegarde (fichier JSON) : `{app, format, exported, profiles[], settings{qcount, types}}`, lue par `readBackup()`.
+  - Lecture tolérante : champ inconnu ignoré, champ absent ou invalide remplacé par défaut. Ajouter un champ ne change pas `format`, mais il faut l'ajouter à `profBody()` et à `cleanProfile()`.
+  - Changement incompatible : augmenter `BACKUP.FORMAT`, convertir les anciens formats dans `readBackup()`, ajouter une nouvelle sauvegarde de référence dans `tests/fixtures/`. Ne jamais modifier une référence existante.
+  - **Méthode préférée de l'utilisateur : import manuel par Claude Code** plutôt que par le bouton. Lire la sauvegarde, l'adapter au format actuel si besoin, montrer un résumé avant/après, puis, avec son accord, écrire `profiles/<slug>` et `settings/famille` avec les outils `db_*` du serveur `claude-artifacts`, avec `updated` = heure actuelle en ms (sinon les tablettes gardent leur version).
+  - Avant chaque republication : sauvegarder la base en ligne (`db_list`) dans `sauvegardes/` (ignoré par git : contient les prénoms des enfants).
 
 ## Contraintes du cadre claude.ai
 - Bloqués dans l'artifact : `window.print`, `alert/confirm/prompt`, téléchargements par `<a download>`. Utiliser la capacité `downloads` (déjà fait pour la fiche).
@@ -36,7 +43,7 @@
 - Polices : Google Fonts (Andika, Bangers) seulement.
 
 ## Tests
-- `npm test` doit passer avant chaque livraison. Ajouter un test pour chaque nouveau type ou générateur.
+- `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Prochaine étape : le français
 - Même artifact, même profils et mêmes étoiles : ajouter un choix Maths / Français à l'accueil.
