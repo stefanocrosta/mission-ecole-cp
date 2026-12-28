@@ -1,9 +1,9 @@
 {
   "name": "mission-ecole-cp",
   "private": true,
-  "description": "Exercices CP (maths, bientôt français) pour tablette et impression",
+  "description": "Exercices CP (maths et français) pour tablette et impression",
   "scripts": {
-    "test": "node tests/generators.test.js && node tests/mission.test.js && node tests/sync.test.js && node tests/regressions.test.js && node tests/backup.test.js"
+    "test": "node tests/run.js"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

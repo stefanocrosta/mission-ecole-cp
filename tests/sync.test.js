@@ -42,7 +42,7 @@ async function device(b, ls, withDb=true) {
   await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   pg.errs = errs; return pg;
 }
-const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer');
+const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer');
 const ok = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
@@ -92,6 +92,11 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   await d1.click('#bkYes'); await wait(2500);
   ok(store['profiles/paolo'].stars === 42 && store['profiles/elodie'] && store['profiles/lucas'], 'H import envoyé à la base');
   ok(await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').stars) === 42, 'H import reçu par un autre appareil');
+  // mots ajoutés par un parent : partagés entre appareils
+  await d1.evaluate(() => { const e = document.getElementById('mots'); e.value = ' toujours, les, il était,toujours '; e.dispatchEvent(new Event('change')); });
+  await wait(2500);
+  ok(JSON.stringify(store['settings/famille'].mots) === '["toujours","il était"]', 'I mots ajoutés envoyés, sans doublon');
+  ok(await d2.evaluate(() => window.__mn.mots().includes('il était')), 'I mots ajoutés reçus');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
   ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');

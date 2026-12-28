@@ -1,6 +1,6 @@
 # Mission école CP
 
-Exercices de CP sur le thème des ninjas, pour la tablette et pour l'impression. Aujourd'hui : les maths. Prochaine étape : le français.
+Exercices de CP sur le thème des ninjas, pour la tablette et pour l'impression. Maths et français (mots outils).
 
 Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 
@@ -13,12 +13,16 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/mission.test.js` | Joue une mission complète de 15 questions dans Chromium |
 | `tests/sync.test.js` | Simule la base partagée avec 4 appareils : envoi, récupération, renommage, fusion |
 | `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
+| `tests/francais.test.js` | Joue les exercices de français et les explications de calcul |
+| `tests/run.js` | Lance tous les tests en même temps |
 | `tests/backup.test.js` | Exporte, importe, et relit la sauvegarde de référence `tests/fixtures/sauvegarde-v1.json` |
 | `CLAUDE.md` | Notes d'architecture et règles pour Claude Code |
 
 ## Fonctions
 
 - **Mission (tablette)** : pavé numérique, choix multiples, placer des shurikens, dessin validé par un parent ; consigne lue à voix haute ; étoiles et rangs.
+- **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
+- **Français** : trouver le mot entendu, retourner une carte et la lire, écrire le mot entendu. 33 mots outils, à compléter dans l'espace parent.
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
 - **Espace parent** (appui long) : prénoms, niveau, exercices inclus, résultats.

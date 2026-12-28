@@ -45,7 +45,14 @@
 ## Tests
 - `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
-## Prochaine étape : le français
-- Même artifact, même profils et mêmes étoiles : ajouter un choix Maths / Français à l'accueil.
-- Préfixer les types de français (`fr-…`) pour que `stats` reste lisible, et les rendre réglables dans l'espace parent.
-- Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, dictée de mots par la voix, compléter une phrase.
+## Français
+- Choix Maths / Français à l'accueil (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
+- `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
+- Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
+- Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).
+- Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, compléter une phrase.
+
+## Explications de calcul
+- `lineSteps(op,a,b)` (passage par la dizaine, droite graduée) et `colSteps(op,a,b)` (retenue ; soustraction par échange d'une dizaine contre dix unités) renvoient des étapes `{t, h}`.
+- Une question avec `calc:[op,a,b]` a le bouton « Explique-moi » : autre exemple avant la réponse, vrai calcul après une erreur.
+- Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1 ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.
