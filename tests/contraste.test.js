@@ -13,7 +13,7 @@ const scan = () => {
     const s = getComputedStyle(e); if (s.visibility === 'hidden') return;
     let b = null; for (let x = e; x && !b; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c.length === 3 || c[3] > .5) b = c; }
     const a = lum(rgb(s.color)), z = lum(b || [255, 255, 255]), r = (Math.max(a, z) + .05) / (Math.min(a, z) + .05);
-    if (r < 3 && !e.matches('.bar h1, .op, .big, .big *, .go, .go *')) out[(e.id ? '#' + e.id : e.tagName + '.' + e.className) + ' « ' + t.slice(0, 40) + ' »'] = r.toFixed(1);
+    if (r < 3 && !e.matches('.bar h1, .op, .hu, .big, .big *, .go, .go *')) out[(e.id ? '#' + e.id : e.tagName + '.' + e.className) + ' « ' + t.slice(0, 40) + ' »'] = r.toFixed(1);
   });
   return out;
 };
@@ -24,6 +24,7 @@ const scan = () => {
     const see = async name => { const r = await pg.evaluate(scan); for (const k in r) { failed++; console.error('FAIL ' + mode + ', ' + name + ' : ' + k + ' contraste ' + r[k]); } };
     await pg.goto(URL_APP); await see('accueil');
     await pg.click('#meBtn'); await see('mon ninja'); await pg.click('#quit');
+    await pg.click('#evoBtn'); await see('évolution'); await pg.click('#quit');
     await pg.click('#freeBtn'); await see('exercices libres, maths');
     await pg.click('[data-s="fr"]'); await see('exercices libres, français');
     await pg.click('[data-only="fr-montrer"]'); await see('question de français'); await pg.click('#quit');
@@ -32,6 +33,8 @@ const scan = () => {
       await pg.click('#go'); if (await pg.evaluate(() => window.__mn.state().qs.length && !!document.getElementById('explain'))) break; await pg.click('#quit'); }
     await see('question de maths'); await pg.click('#explain'); await see('explication');
     await pg.waitForTimeout(400); await pg.reload(); await pg.click('#day'); await see('mission du jour'); await pg.waitForTimeout(400); await pg.reload(); await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); await see('espace parent');
+    await pg.click('[data-del="1"]'); await see('suppression'); await pg.fill('[data-pin="0"]', '1234'); await pg.dispatchEvent('[data-pin="0"]', 'change'); await pg.waitForTimeout(400); await pg.reload(); await see('qui joue');
+    await pg.click('[data-who="0"]'); await see('code');
   }));
   await b.close();
   console.log('contraste: ' + (failed ? failed + ' échec(s)' : 'OK'));

@@ -27,8 +27,11 @@
 ## Données
 - Local : `localStorage['mathsNinja.v1']` = `{profiles[], cur, settings{qcount, sound, autoread, types, updated}}`. Ne pas casser ce format (données existantes sur les tablettes) : ajouter des champs, ne pas renommer.
 - Base de l'artifact (synchronisation, dernier écrit gagne) :
-  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, look, temps, updated}` (champs listés dans `PFIELDS`).
-  - `settings/famille` : `{qcount, types, mots, motsLe, ecriture, updated}`. Son et voix restent par appareil.
+  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, look, temps, reglages, pin, updated}` (champs listés dans `PFIELDS`).
+    Profil supprimé ou renommé : le document devient `{supprime: date, updated}` (jamais effacé), pour qu'un appareil éteint ne le renvoie pas. À ignorer dans les sauvegardes manuelles. `S.gone` : suppressions pas encore confirmées par la base.
+  - `settings/famille` : `{qcount, types, mots, motsLe, ecriture, updated}` : anciens réglages communs, plus modifiés par l'appli, valeurs de départ de chaque enfant. Son et voix restent par appareil.
+- Réglages par enfant : `p.reglages` = seulement ce qu'un parent a changé (`qcount`, `types`, `mots`, `motsLe`, `ecriture`) ; toujours lire avec `conf()` et écrire avec `setConf()`, jamais `S.settings` directement.
+- `p.pin` : code de 4 chiffres facultatif contre les erreurs de profil (pas une protection), demandé à l'ouverture et au changement de profil (`renderWho`, `UN`).
 - Comparaisons avec `stable()` (JSON à clés triées), sinon boucle d'écritures. Une écriture à la fois par document (`SY.inflight`, `SY.again`).
 - La base livre des objets **gelés** : les copier avec `clone()` avant de les garder dans `S`, sinon la première réponse enregistrée plante.
 - Les instantanés `fromCache: true` sont partiels : ils sont ignorés (`partial()`). Rien n'est envoyé avant un premier instantané complet (`SY.ready` pour les profils, `SY.setReady` pour les réglages).
@@ -54,16 +57,17 @@
 - Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
 - Titre : « Mission École » + matière (`title()`).
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
-- `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `settings.motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
+- `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `conf().motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
+- « Voir mon évolution » (`renderEvolution`) : une pièce par rang (`rankGear` : sangle, épaulières, bandeau doré, puis une médaille par dan) et une arme par période (`WEAPONS`), dessinées par `robotSvg(look, null, {r, w})`. Chaque étape doit rester visiblement différente.
 - Temps de réponse (`clock`) : `p.temps = {type: 10 derniers temps en s}` et `p.suivi[clé][2]`. Montrés dans l'espace parent seulement, jamais à l'enfant ; sans effet sur les acquis.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
 
 ## Français
 - Choix Maths / Français dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
-- `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
+- `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `conf().mots` (par enfant, synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
-- Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), à l'écran « Toucher et écouter », au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
+- Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`conf().ecriture` : `script`, `attache`, `mixte`), à l'écran « Toucher et écouter », au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
 - « Entraînement complet » (`startMission(null,true)`) : `FULL_EACH` questions de chaque exercice activé, dans l'ordre de `TYPES` ; ne dépend pas de `qcount`.
 - « Toucher et écouter » (`POSTERS`, `renderPoster`) : alphabet, nombres, mots. Jamais noté. Invite à toucher 5 cases avant de continuer, sans bloquer. Sert aussi d'échauffement (`after`) à l'entraînement complet et aux séances ciblées.
 - « Mots à ne pas confondre » (`FOCUS`, `startFocus`) : 10 questions avec les seules cartes du groupe. `fr-lettre` (p ou q) est un type `focus:true`, absent des missions ordinaires et des cases à cocher.

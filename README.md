@@ -15,6 +15,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 | `tests/regressions.test.js` | Rejoue les cas particuliers déjà corrigés (appui long, clavier, reprise de mission…) |
 | `tests/mission-du-jour.test.js` | Joue la mission du jour sur plusieurs jours simulés |
 | `tests/contraste.test.js` | Vérifie que les textes restent lisibles en mode clair et en mode sombre |
+| `tests/profils.test.js` | Code, suppression, réglages par enfant, évolution du ninja |
 | `tests/portrait.test.js` | Compose un portrait, vérifie les temps de réponse |
 | `tests/revisions.test.js` | Joue les écrans à écouter, les mots à ne pas confondre et le rattrapage |
 | `tests/francais.test.js` | Joue les exercices de français et les explications de calcul |
@@ -28,7 +29,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
 - **Mission du jour** : 15 questions enchaînées (erreurs à revoir, mots outils, calcul), à refaire autant de fois qu'on veut. Les acquis reviennent après 1, 3, 7, 14 puis 30 jours.
 - **Exercices libres** : accès direct à chaque exercice et aux fiches.
-- **Mon ninja** : chaque enfant compose son portrait.
+- **Mon ninja** : chaque enfant compose son portrait. « Voir mon évolution » montre la pièce gagnée à chaque rang et l'arme de chaque période.
 - **Temps de réponse** (espace parent) : par exercice, et mots encore hésitants.
 - **Journal** (espace parent) : dates des nouveaux mots, des acquis et des changements de période.
 - **Toucher et écouter** : alphabet en trois écritures, nombres de 1 à 100, mots outils. Non noté.
@@ -36,7 +37,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Français** : trouver le mot entendu, lire le mot montré, retourner une carte et la lire, écrire le mot entendu ; ou « Entraînement complet » (3 questions de chaque). Séances « Mots à ne pas confondre » (p et q ; le, la, les, des ; etc.). 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
-- **Espace parent** (appui long) : prénoms, niveau, exercices inclus, résultats.
+- **Espace parent** (appui long) : profils (ajout, code facultatif, suppression), réglages propres à chaque enfant, résultats.
 - **Sauvegarde** (espace parent) : export et import d'un fichier JSON, avec un résumé avant remplacement.
 - **Synchronisation** entre appareils par prénom, via la base de l'artifact claude.ai.
 

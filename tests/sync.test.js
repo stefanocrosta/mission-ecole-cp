@@ -78,7 +78,7 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   const opened = await d1.$('#parentModal.show [data-n="1"]');
   if (opened) { await opened.fill('Lucas'); await opened.dispatchEvent('change'); }
   await d1.click('#pclose'); await wait(2500);
-  ok(store['profiles/lucas'] && !store['profiles/luca'], 'E rename');
+  ok(store['profiles/lucas'] && store['profiles/luca'].supprime && !store['profiles/luca'].name, 'E rename');
   console.log('E store', Object.keys(store).sort().join(','), '| d2 profiles', await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.map(p=>p.name)));
   // device3 with pre-sync Paolo data
   const d3 = await device(b, { profiles: [{ name: 'paolo', level: 3, stars: 90, missions: 2, stats: {}, history: [{d:2,level:3,ok:5,n:5}] }], cur: 0, settings: { qcount: 10, sound: false, autoread: false, types: ty } });
@@ -95,11 +95,13 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   // mots ajoutés par un parent : partagés entre appareils
   await d1.evaluate(() => { const e = document.getElementById('mots'); e.value = ' toujours, les, il était,toujours '; e.dispatchEvent(new Event('change')); });
   await wait(2500);
-  ok(JSON.stringify(store['settings/famille'].mots) === '["toujours","il était"]', 'I mots ajoutés envoyés, sans doublon');
-  ok(Object.keys(store['settings/famille'].motsLe).join() === 'm:toujours,m:il était' || Object.keys(store['settings/famille'].motsLe).sort().join() === 'm:il était,m:toujours', 'I date d’ajout partagée');
-  ok(await d2.evaluate(() => window.__mn.mots().includes('il était')), 'I mots ajoutés reçus');
+  const who = await d1.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); return s.profiles[s.cur].name; }), whoKey = 'profiles/' + who.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+  ok(JSON.stringify(store[whoKey].reglages.mots) === '["toujours","il était"]' && !store['settings/famille'].mots, 'I mots ajoutés envoyés pour cet enfant seulement, sans doublon');
+  ok(Object.keys(store[whoKey].reglages.motsLe).sort().join() === 'm:il était,m:toujours', 'I date d’ajout partagée');
+  const conf2 = n => d2.evaluate(n => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === n).reglages, n);
+  ok((await conf2(who)).mots.includes('il était'), 'I mots ajoutés reçus');
   await d1.click('[data-e="mixte"]'); await wait(2500);
-  ok(store['settings/famille'].ecriture === 'mixte' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).settings.ecriture) === 'mixte', 'J écriture des cartes partagée');
+  ok((await conf2(who)).ecriture === 'mixte', 'J écriture des cartes partagée');
   // une erreur à revoir passe d'un appareil à l'autre, en gardant les données d'une version plus ancienne
   await d1.click('#pclose'); await d1.click('#screen .prof:has-text("Paolo")'); await d1.click('#freeBtn'); await d1.click('[data-s="fr"]'); await d1.click('[data-only="fr-montrer"]');
   await d1.click('#pno'); await d1.click('#pyes'); await d1.click('#quit'); await wait(2500);
@@ -108,9 +110,21 @@ const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
   await d1.click('#meBtn'); await d1.click('[data-k="t"][data-v="cape"]'); await d1.click('#meOk'); await wait(2500);
   ok(store['profiles/paolo'].look.t === 'cape' && await d2.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.find(p => p.name === 'Paolo').look.t) === 'cape', 'K portrait partagé');
   const w2 = writes; await wait(1500); ok(writes === w2, 'K pas de boucle');
+  const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')).profiles.map(p => p.name));
+  // suppression : un appareil éteint à ce moment-là ne fait pas revenir le profil
+  const off = await d3.evaluate(() => localStorage.getItem('mathsNinja.v1')); ok(/Lucas/.test(off), 'L profil présent avant'); await d3.close();
+  const del = async (pg, name) => { await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); const i = await pg.$$eval('[data-n]', (e, n) => e.findIndex(x => x.value === n), name); await pg.click('[data-del="' + i + '"]'); await pg.fill('#delName', name); await pg.click('#delYes'); await pg.click('#pclose'); };
+  await del(d1, 'Lucas'); await wait(2500);
+  ok(store['profiles/lucas'].supprime && !(await saved(d2)).includes('Lucas'), 'L supprimé des autres appareils');
+  const d5 = await device(b, JSON.parse(off)); await wait(3000);
+  ok(!(await saved(d5)).includes('Lucas') && store['profiles/lucas'].supprime && (await saved(d5)).includes('Paolo'), 'L appareil éteint : le profil ne revient pas');
+  // le même prénom peut être recréé, et arrive partout
+  await d1.focus('#parentBtn'); await d1.keyboard.press('Enter'); await d1.fill('#newName', 'Lucas'); await d1.click('#addName'); await d1.click('#pclose'); await wait(2500);
+  ok(store['profiles/lucas'].name === 'Lucas' && store['profiles/lucas'].stars === 0 && (await saved(d1)).includes('Lucas') && (await saved(d2)).includes('Lucas') && (await saved(d5)).includes('Lucas'), 'L profil recréé');
+  const w3 = writes; await wait(1500); ok(writes === w3, 'L pas de boucle');
   const d4 = await device(b, null, false); await wait(5600);
   console.log('G no db:', await d4.$eval('.syncLine', e => e.textContent));
-  ok(![d1, d2, d3, d4].some(d => d.errs.length), 'page errors');
+  ok(![d1, d2, d3, d4, d5].some(d => d.errs.length), 'page errors');
   await b.close();
   console.log(process.exitCode ? 'sync: FAIL' : 'sync: OK');
 })();

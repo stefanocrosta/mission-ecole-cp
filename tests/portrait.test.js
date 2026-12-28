@@ -25,7 +25,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.click('#quit'); ok(await face() === before && !(await prof(0)).look, 'Accueil : rien n’est changé');
   await pg.click('#meBtn'); await pg.click('[data-k="g"][data-v="fille"]'); await pg.click('[data-k="h"][data-v="couettes"]'); await pg.click('#meOk');
   ok((await prof(0)).look.h === 'couettes' && (await prof(0)).look.g === 'fille' && await face() !== before && await pg.$eval('#headMascot', e => e.innerHTML) === await face(), 'portrait gardé, à l’accueil et dans le titre');
-  await pg.click('.prof[data-p="1"]'); ok(await face() === before && /#ninja/.test(await pg.$eval('#headMascot', e => e.innerHTML)), 'un portrait par enfant');
+  await pg.click('.prof[data-p="1"]'); ok(await face() === before && await pg.$eval('#headMascot', e => e.innerHTML) === before, 'un portrait par enfant');
   await pg.click('#meBtn'); await pg.click('#meRnd'); await pg.click('#meOk'); ok((await prof(1)).look, 'surprise');
   if (SHOTS) await pg.screenshot({ path: 'accueil.png' });
   await pg.click('.prof[data-p="0"]');
