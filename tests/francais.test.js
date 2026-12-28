@@ -103,6 +103,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   if (SHOTS) await pg.pdf({ path: 'ecriture-tous.pdf', preferCSSPageSize: true, printBackground: true });
   await pg.click('#back');
 
+  // « ma. » serait lu « mardi » : aucun point après le mot, pour tous les mots
+  const bad = await pg.evaluate(() => { const r = [], seen = new Set(); for (let i = 0; i < 200; i++) for (const t of ['fr-trouver', 'fr-ecrire']) { const x = window.__mn.gen(t, 1, i); seen.add(x.key); if (!x.speak.endsWith(' : ' + x.key)) r.push(x.speak); } if (!seen.has('ma')) r.push('« ma » jamais tiré'); return r; });
+  ok(!bad.length, 'pas de point après le mot lu : ' + bad[0]);
+
   // mission mélangée : seulement du français
   await pg.click('#go');
   ok(await pg.evaluate(() => window.__mn.state().qs.every(x => x.type.startsWith('fr-'))), 'mission de français');

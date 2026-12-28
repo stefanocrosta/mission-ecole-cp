@@ -599,11 +599,12 @@ GEN.dessin=function(L){var P=ninja();var o=pick(OBJ.filter(function(x){return x.
 var wordBag=[];
 function nextWord(){if(!wordBag.length)wordBag=shuffle(allWords());return wordBag.pop();}
 function tilt(){return 'rotate:'+R(-9,9)+'deg;translate:'+R(-4,4)+'px '+R(-6,6)+'px';}
+/* No full stop after the word: French voices read « ma. » as « mardi ». */
 GEN['fr-trouver']=function(){var P=ninja(),w=nextWord();
-  return {who:P,text:'Écoute, puis touche le mot.',speak:'Touche le mot : '+w+'.',vis:'',board:true,listen:true,ans:w,key:w,
+  return {who:P,text:'Écoute, puis touche le mot.',speak:'Touche le mot : '+w,vis:'',board:true,listen:true,ans:w,key:w,
     choices:shuffle(allWords()).map(function(x){return {v:x,h:esc(x),css:tilt(),cls:cardStyle()};})};};
 GEN['fr-lire']=function(){var t='Choisis une carte, retourne-la et lis le mot à voix haute.';return {who:ninja(),text:t,speak:t,vis:'',flip:true,key:''};};
-GEN['fr-ecrire']=function(){var w=nextWord();return {who:ninja(),text:'Écoute, puis écris le mot sur ta feuille.',speak:'Écris le mot : '+w+'.',vis:'',write:w,listen:true,key:w};};
+GEN['fr-ecrire']=function(){var w=nextWord();return {who:ninja(),text:'Écoute, puis écris le mot sur ta feuille.',speak:'Écris le mot : '+w,vis:'',write:w,listen:true,key:w};};
 
 function gen(type,L){var q=GEN[type](L);q.type=type;return q;}
 

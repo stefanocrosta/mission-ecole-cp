@@ -50,6 +50,7 @@
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `settings.mots` (synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
 - Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`settings.ecriture` : `script`, `attache`, `mixte`), au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
+- Texte lu : jamais de point juste après un mot outil (« ma. » est lu « mardi »).
 - Voix : `frVoices()` classe les voix de l'appareil ; choix du parent dans `settings.voice` (par appareil).
 - Pistes : son ↔ lettre, syllabes, reconstituer un mot, mot ↔ image, compléter une phrase.
 
