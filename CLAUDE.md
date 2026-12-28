@@ -82,4 +82,6 @@
 ## Explications de calcul
 - `lineSteps(op,a,b)` (passage par la dizaine, droite graduée) et `colSteps(op,a,b)` (retenue ; soustraction par échange d'une dizaine contre dix unités) renvoient des étapes `{t, h}`.
 - Une question avec `calc:[op,a,b]` a le bouton « Explique-moi » : autre exemple avant la réponse, vrai calcul après une erreur.
-- Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1 ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.
+- Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
+- Écarts connus avec les textes français (Éduscol) : moitiés en période 5 comme dans le PDF (repères 2019 : période 2 au plus tard) ; colonnes dès la période 2 (repères 2019 : additions posées en période 4 au plus tard, soustractions au CE1).
+- Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1, résultats surtout jusqu'à 20 (environ 1 calcul sur 8 au-dessus) ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.

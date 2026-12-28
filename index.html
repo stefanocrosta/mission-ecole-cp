@@ -27,6 +27,9 @@
 .stone.hot{background:var(--orange);color:#fff;border-bottom-color:#b75a0d}
 .frame{--s:.55em;display:inline-grid;grid-template-columns:repeat(5,var(--s));grid-auto-rows:var(--s);gap:.08em;padding:.12em;border:.08em solid var(--navy);border-radius:.15em;background:#fff;vertical-align:middle}
 .frame svg{width:var(--s);height:var(--s);display:block}
+.sg{font:700 1.5em/1 Arial,Helvetica,sans-serif}.sign .sg{font-size:1em}
+.cmpq.sums{font-size:1.6em;flex-wrap:wrap}
+.fillv .lf span{display:grid;place-items:center;border-radius:50%}.fillv .lf .e{border:1px dashed #8e99a6}
 .frame.todo{border-style:dashed;border-color:var(--stone-d)}
 .frame.todo span{border:1px dotted #b8c0cb;border-radius:50%}
 .riddle{border:2px solid #b8925a;background:#fbf3e2;border-radius:.4em .4em .9em .9em;padding:.5em .8em;font-size:1.05em;line-height:1.4;margin-bottom:.5em}
@@ -174,7 +177,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .blank.good{border-style:solid;border-color:var(--ok);color:var(--ok);background:#eaf7ef;animation:pop .35s ease-out}
 .blank.reveal{border-style:solid;border-color:var(--orange);color:var(--orange)}
 .vis .stones{font-size:1.15em}
-.vis .frame{--s:.9em}
+.vis .frame{--s:.9em}.vis .fillv .frame{--s:1.35em}
 .vis .objs .frame .ic{width:var(--s);height:var(--s)}
 .vis .word{font-size:2.2em}
 .vis .plate{font-size:2.6em}
@@ -456,19 +459,19 @@ function mot(n){
 /* ---------- levels: 5 périodes du CP ---------- */
 var LEVELS=[null,
  {id:1,label:'Période 1',months:'septembre – octobre',max:20,read:15,steps:[1,-1],
-  desc:'Nombres jusqu’à 20, compter, ajouter ou retirer 1, additions jusqu’à 10.',
+  desc:'Nombres jusqu’à 20, compter, additions jusqu’à 10, doubles jusqu’à 5 + 5, compléter 5 (3 + … = 5).',
   fr:'Lettres et sons simples, premières syllabes, tout premiers mots outils.'},
  {id:2,label:'Période 2',months:'novembre – décembre',max:59,read:30,steps:[1,2,3,4,5,6,7,8,9,-1,-2,-3,-4,-5,-6,-7,-8,-9],
-  desc:'Nombres jusqu’à 59, dizaines, ajouter ou retirer jusqu’à 9 (8 + 5, 34 − 6), calcul en colonnes sans retenue, doubles et moitiés.',
+  desc:'Nombres jusqu’à 59, calculs surtout jusqu’à 20 (8 + 5, 14 − 6), compléter 10 (6 + … = 10), décomposer 11 à 14, ajouter trois nombres, égal ou pas égal, doubles jusqu’à 10 + 10, colonnes sans retenue.',
   fr:'Syllabes et mots simples, mots outils lus et écrits, premières phrases courtes.'},
  {id:3,label:'Période 3',months:'janvier – février',max:100,read:69,steps:[2,3,4,5,6,7,8,9,10,-2,-3,-4,-5,-6,-7,-8,-9,-10],
-  desc:'Nombres jusqu’à 100, tables d’addition avec passage de la dizaine, soustractions jusqu’à 20, groupements.',
+  desc:'Nombres jusqu’à 100, décomposer 14 à 20, tables d’addition, ajouter ou retirer 10, compléter la dizaine (56 + … = 60).',
   fr:'Sons à plusieurs lettres (ou, on, ch…), phrases, dictées de mots.'},
  {id:4,label:'Période 4',months:'mars – avril',max:100,read:100,steps:[2,3,4,5,10,-2,-3,-5,-10],
-  desc:'Calculs avec deux chiffres (35 + 4, 70 − 30, 84 − 12), sauts de 5 et de 10.',
+  desc:'Tables de 4 à 7, presque doubles (7 + 8), doubles jusqu’à 15 + 15, ajouter ou retirer des dizaines (43 + 30, 75 − 30).',
   fr:'Sons plus difficiles (oi, eu, ain…), petits textes, dictées de phrases.'},
  {id:5,label:'Période 5',months:'mai – juin',max:100,read:100,steps:[2,3,4,5,6,7,8,9,10,-2,-3,-4,-5,-6,-7,-8,-9,-10],
-  desc:'Révisions, additions avec retenue (37 + 26), soustractions avec passage de la dizaine (43 − 7).',
+  desc:'Tables de 8 et 9, moitiés, ajouter 9, additions avec retenue (37 + 26), soustractions avec passage de la dizaine (43 − 7).',
   fr:'Lecture plus fluide de petits textes, phrases écrites sans modèle.'}
 ];
 
@@ -483,10 +486,13 @@ var TYPES={
  dizaines:{label:'Dizaines et unités',mode:'pad',min:2,instr:'Compte les dizaines, puis les unités.',cols:2,n:4},
  addition:{label:'Additions',mode:'pad',min:1,instr:'Calcule.',cols:3,n:9},
  soustraction:{label:'Soustractions',mode:'pad',min:2,instr:'Calcule.',cols:3,n:6},
+ manque:{label:'Trouver le nombre qui manque',mode:'pad',min:1,instr:'Écris le nombre qui manque.',cols:3,n:9},
+ trois:{label:'Ajouter trois nombres',mode:'pad',min:2,instr:'Cherche deux nombres qui font 10, puis ajoute le troisième.',cols:3,n:6},
+ egal:{label:'Égal ou pas égal',mode:'choice',min:2,instr:'Écris = si les deux côtés valent autant, ≠ sinon.',cols:2,n:6},
  addposee:{label:'Additions en colonnes',mode:'pad',min:2,instr:'Calcule d’abord les unités, puis les dizaines.',cols:3,n:3},
  souposee:{label:'Soustractions en colonnes',mode:'pad',min:2,instr:'Calcule d’abord les unités, puis les dizaines.',cols:3,n:3},
  doubles:{label:'Doubles',mode:'pad',min:1,instr:'Écris le double.',cols:3,n:3},
- moities:{label:'Moitiés',mode:'pad',min:2,instr:'Partage en deux parts égales, puis écris la moitié.',cols:3,n:3},
+ moities:{label:'Moitiés',mode:'pad',min:5,instr:'Partage en deux parts égales, puis écris la moitié.',cols:3,n:3},
  comparer:{label:'Comparer (<, >, =)',mode:'choice',min:1,instr:'Écris <, > ou =. La pointe du kunai montre le plus petit nombre.',cols:3,n:9},
  enigme:{label:'Énigmes',mode:'pad',min:1,instr:'Résous les énigmes.',cols:2,n:4},
  dessin:{label:'Dessiner (validé par un parent)',mode:'draw',min:1,instr:'Dessine.',cols:3,n:3},
@@ -593,21 +599,22 @@ function grid20(n,pre,cells){var h='<div class="pgrid20">';for(var i=0;i<cells;i
   return h+'</div>';}
 
 /* ---------- number pairs per level ---------- */
-function addPair(L){for(var g=0;g<200;g++){var a,b,s;
+function addPair(L){for(var g=0;g<200;g++){var a,b,s,v;
   if(L.id===1){a=R(1,9);b=R(1,10-a);}
-  else if(L.id===2){b=R(2,9);if(rng()<0.5){a=R(3,18);if(a+b>20)continue;}else{a=R(11,50);if(a+b>59||(a%10+b>10&&rng()<0.6))continue;}}
-  else if(L.id===3){if(rng()<0.25){a=R(1,5)*10;b=R(1,10-a/10)*10;}else{a=R(2,10);b=R(2,10);}}
-  else if(L.id===4){var v=R(0,2);if(v===0){a=R(11,89);b=R(1,9);if(a+b>99)continue;}else if(v===1){a=R(1,8)*10;b=R(1,9-a/10)*10;}else{a=R(11,89);b=10;}}
-  else{if(rng()<0.6){a=R(11,79);b=R(11,99-a);}else{a=R(11,89);b=R(2,9);if(a+b>99)continue;}}
+  else if(L.id===2){b=R(2,9);if(rng()<0.88){a=rng()<0.7?R(3,9):R(10,17);if(a+b>20)continue;}else{a=R(21,50);if(a%10+b>10)continue;}}/* mostly within 20 */
+  else if(L.id===3){v=rng();if(v<0.3){a=R(11,89);b=10;}else if(v<0.4){a=R(1,5)*10;b=R(1,10-a/10)*10;}else{a=v<0.7?R(2,3):R(2,10);b=R(2,10);if(rng()<0.5){s=a;a=b;b=s;}}}
+  else if(L.id===4){v=rng();if(v<0.35){a=R(4,7);b=R(2,9);if(rng()<0.5){s=a;a=b;b=s;}}else if(v<0.5){a=R(3,9);b=a+(rng()<0.5&&a>3?-1:1);}/* near doubles */
+    else if(v<0.85){a=R(11,89);b=R(1,8)*10;if(a+b>99)continue;}else{a=R(11,89);b=R(1,9);if(a%10+b>9)continue;}}
+  else{v=rng();if(v<0.15){a=R(8,9);b=R(3,9);}else if(v<0.3){a=R(11,90);b=9;}else if(v<0.65){a=R(11,79);b=R(11,99-a);}else{a=R(11,89);b=R(2,9);if(a+b>99)continue;}}
   return [a,b];}return [2,3];}
 function subPair(L){for(var g=0;g<200;g++){var a,b,v;
   if(L.id===1){a=R(2,10);b=R(1,a-1);}
-  else if(L.id===2){if(rng()<0.5){a=R(5,20);b=R(2,Math.min(9,a-1));}else{a=R(21,59);b=R(2,9);if(a%10<b&&rng()<0.6)continue;}}
-  else if(L.id===3){if(rng()<0.5){a=R(11,19);b=R(2,9);}else{a=R(5,10);b=R(1,a-1);}}
-  else if(L.id===4){v=R(0,2);if(v===0){a=R(21,99);if(a%10===0)continue;b=R(1,a%10);}
-    else if(v===1){a=R(3,9)*10;b=R(1,a/10-1)*10;}
+  else if(L.id===2){if(rng()<0.88){a=R(5,20);b=R(2,Math.min(9,a-1));}else{a=R(21,59);b=R(2,9);if(a%10<b)continue;}}
+  else if(L.id===3){v=rng();if(v<0.3){a=R(21,99);b=10;}else if(v<0.6){b=R(2,3);a=R(b+3,12);}else{a=R(11,19);b=R(2,9);}}
+  else if(L.id===4){v=R(0,3);if(v===3){b=R(4,7);a=b+R(2,9);}else if(v===0){a=R(21,99);if(a%10===0)continue;b=R(1,a%10);}
+    else if(v===1){a=R(3,9)*10+(rng()<0.6?R(1,9):0);b=R(1,Math.floor(a/10)-1)*10;}
     else{a=R(31,99);b=R(1,Math.floor(a/10)-1)*10+R(0,a%10);}}
-  else{v=R(0,1);if(v===0){a=R(21,99);if(a%10===9)continue;b=R(a%10+1,9);}
+  else{v=R(0,3);if(v===3){b=R(8,9);a=b+R(2,9);}else if(v<2){a=R(21,99);if(a%10===9)continue;b=R(a%10+1,9);}
     else{a=R(31,99);b=R(1,Math.floor(a/10)-1)*10+R(0,a%10);}}
   if(b>=a&&L.id>2)continue;return [a,b];}return [5,2];}
 
@@ -672,10 +679,35 @@ function posee(op,L){var P=ninja(),ab=colPair(op,L),a=ab[0],b=ab[1],r=op==='+'?a
   var bl=carry?[r%10,1,Math.floor(r/10)]:[r%10,Math.floor(r/10)];
   return {who:P,text:'Calcule les unités, '+(carry?'écris la retenue, ':'')+'puis les dizaines.',speak:a+(op==='+'?' plus ':' moins ')+b+'. Calcule d’abord les unités'+(carry?', écris la retenue en haut,':',')+' puis les dizaines.'+(broken?' Une dizaine est déjà échangée contre dix unités.':''),
     vis:colHtml(op,a,b,{u:blank(0),ret:carry?blank(1):'',d:blank(carry?2:1),broken:broken}),blanks:bl,key:a+' '+op+' '+b+' = '+r,calc:[op,a,b],how:'colonnes'};}
+/* a missing number. Period 1: make 5, 5 + …, cut 6 to 8. Period 2: make 10, 10 + …, cut 9 and 11 to 14. Period 3: cut 14 to 20, next ten, ±10. Then the addition tables. */
+GEN.manque=function(L){var P=ninja(),v=rng(),a,b,s,min=0,pic=false;
+  if(L.id===1){s=v<0.4?5:v<0.6?R(6,9):R(6,8);a=v<0.4?R(1,4):v<0.6?5:R(1,s-1);pic=true;}
+  else if(L.id===2){pic=true;if(v<0.45){s=10;a=R(1,9);}else if(v<0.6){a=10;s=R(11,19);}else if(v<0.7){s=9;a=R(1,8);}else{s=R(11,14);a=R(2,s-2);}}
+  else if(L.id===3){if(v<0.4){s=R(14,20);a=R(3,s-3);}else if(v<0.7){s=R(3,10)*10;a=s-R(1,9);}else if(v<0.85){a=R(11,80);s=a+10;min=2;}else{a=R(21,99);b=10;min=1;}}
+  else{a=L.id===4?R(4,7):R(8,9);s=a+R(2,9);if(rng()<0.35){a=R(1,8)*10+(L.id===4?0:R(1,8));s=L.id===4?R(a/10+1,10)*10:(Math.floor(a/10)+1)*10;}}
+  if(min===1)return {who:P,text:'Quel nombre manque ?',speak:'Combien moins '+b+' égale '+(a-b)+' ?',vis:eq([blank(0),opS('−'),String(b),opS('='),String(a-b)]),blanks:[a],key:String(a),calc:['−',a,b]};
+  b=s-a;if(min===2){var t=a;a=b;b=t;}/* … + 10 = 45 */
+  var f=min===2?1:pick([0,0,1,2]),A=String(a),B=String(b),Z=String(s);
+  /* f: 0 « 6 + … = 10 », 1 « … + 4 = 10 », 2 « 10 = 6 + … » */
+  return {who:P,text:'Quel nombre manque ?',speak:f===0?A+' plus combien égale '+Z+' ?':f===1?'Combien plus '+(min===2?A:B)+' égale '+Z+' ?':Z+', c’est '+A+' plus combien ?',
+    vis:(pic?fillVis(f===1?b:a,s):'')+eq(f===0?[A,opS('+'),blank(0),opS('='),Z]:f===1?[blank(0),opS('+'),min===2?A:B,opS('='),Z]:[Z,opS('='),A,opS('+'),blank(0)]),
+    blanks:[f===1?(min===2?b:a):b],key:f===1?(min===2?B:A):B,calc:s<100?['+',a,b]:null};};
+/* boxes of 10 with s places, k already filled */
+function fillVis(k,s){var h='';for(var i=0;i<Math.ceil(s/10)*10;i++){if(i%10===0)h+=(i?'</span>':'')+'<span class="frame lf">';h+='<span class="'+(i<k?'a':i<s?'e':'')+'">'+(i<k?ic('shuriken'):'')+'</span>';}return '<div class="objs fillv">'+h+'</span></div>';}
+GEN.trois=function(L){var P=ninja(),a=R(1,9),c=R(1,9),big=L.id>=4&&rng()<0.5?R(1,7)*10:0;if(c===10-a)c=c%9+1;
+  var n=shuffle([a,10-a,c]);if(big)n[n.indexOf(c)]=c=c+big;var s=10+c;
+  return {who:P,text:'Cherche deux nombres qui font 10.',speak:'Combien font '+n.join(' plus ')+' ? Cherche d’abord deux nombres qui font dix.',vis:eq([String(n[0]),opS('+'),String(n[1]),opS('+'),String(n[2]),opS('='),blank(0)]),blanks:[s],key:String(s)};};
+GEN.egal=function(L){var P=ninja(),same=rng()<0.5,s=L.id===2?R(5,10):R(8,18),t=same?s:s+pick([-2,-1,1,2]),lo=function(x){return Math.max(1,x-9);},a=R(lo(s),Math.min(9,s-1)),c=R(lo(t),Math.min(9,t-1));
+  if(same&&rng()<0.4)c=s-a;/* same numbers, other order */else if(same&&c===a)c=c<Math.min(9,s-1)?c+1:Math.max(lo(s),c-1);
+  var x=[a,s-a],y=[c,t-c];if(y[1]>=4&&rng()<0.2){y.push(2);y[1]-=2;}
+  var l=x.join(' + '),m=y.join(' + '),ans=s===t?'=':'≠';
+  return {who:P,text:'Les deux côtés valent-ils autant ? Touche = (égal) ou ≠ (pas égal).',speak:'Est-ce que '+x.join(' plus ')+', c’est égal à '+y.join(' plus ')+' ?',
+    vis:'<div class="cmpq sums"><span>'+l+'</span><span class="sign" data-sign></span><span>'+m+'</span></div>',choices:[{v:'=',h:'<span class="sg">=</span>'},{v:'≠',h:'<span class="sg">≠</span>'}],ans:ans,key:l+' '+ans+' '+m};};
 GEN.addposee=function(L){return posee('+',L);};
 GEN.souposee=function(L){return posee('−',L);};
-GEN.doubles=function(L){var P=ninja(),n=L.id===1?R(1,5):L.id===2||rng()<0.5?R(2,10):L.id===3?R(1,5)*10:L.id===4?R(1,4)*10+R(0,4):R(11,50),o=pick(OBJ);
+GEN.doubles=function(L){var P=ninja(),n=L.id===1?R(1,5):L.id<=3||rng()<0.25?R(2,10):L.id===4?(rng()<0.6?R(11,15):R(1,5)*10):R(11,50),o=pick(OBJ);
   var row=function(){return '<div class="objs">'+(n<=10?groups(o.id,n):mat(n))+'</div>';},t='Quel est le double de '+n+' ?';
+  if(L.id>=2&&rng()<0.25){t='Le double de quel nombre fait '+2*n+' ?';return {who:P,text:t,speak:t,vis:(n<=10?pairs(o.id,2*n):'')+'<div class="eq"><span>double de</span> '+blank(0)+' '+opS('=')+' '+2*n+'</div>',blanks:[n],key:String(n),ptext:t};}
   return {who:P,text:t,speak:t+' C’est '+n+' plus '+n+'.',vis:row()+row()+eq([String(n),opS('+'),String(n),opS('='),blank(0)]),blanks:[2*n],key:String(2*n),ptext:'Le double de '+n,calc:2*n<100?['+',n,n]:null};};
 GEN.moities=function(L){var P=ninja(),h=L.id<=2||rng()<0.5?R(1,10):L.id===3?R(1,5)*10:L.id===4?R(1,4)*10+R(0,4):R(11,50),n=2*h,o=pick(OBJ);
   var t='Quelle est la moitié de '+n+' ?';
@@ -697,8 +729,8 @@ GEN.enigme=function(L){var P=ninja(),Q=ninja(P);var t=[];var M=L.max;
   if(L.id===1){t=near;
   t.push(function(){var k=R(2,L.id===1?5:9);return [P[0]+' fait '+k+' clones. Combien y a-t-il '+de(P[0])+' en tout, avec le vrai ?',k+1];});}
   else{t.push(pick(near));/* one ±1 riddle among many others */
-    t.push(function(){var b=R(2,9),a=R(3,Math.min(50,M-b));return ['Je pense à '+a+'. J’ajoute '+b+'. Quel nombre je trouve ?',a+b];});
-    t.push(function(){var b=R(2,9),a=R(b+2,Math.min(59,M));return ['Je pense à '+a+'. J’enlève '+b+'. Quel nombre je trouve ?',a-b];});
+    t.push(function(){var b=R(2,9),a=R(3,L.id===2?20-b:Math.min(50,M-b));return ['Je pense à '+a+'. J’ajoute '+b+'. Quel nombre je trouve ?',a+b];});
+    t.push(function(){var b=R(2,9),a=R(b+2,L.id===2?20:Math.min(59,M));return ['Je pense à '+a+'. J’enlève '+b+'. Quel nombre je trouve ?',a-b];});
     t.push(function(){var k=R(2,9),j=R(2,9);return [P[0]+' fait '+k+' clones. '+Q[0]+' en fait '+j+'. Combien de clones en tout ?',k+j];});}
   t.push(function(){var lim=L.id===1?10:20;var a=R(1,lim-2),b=R(1,Math.min(9,lim-a));var o=pick(OBJ);
     return [P[0]+' a '+a+' '+pl(o,a)+'. '+Q[0]+' lui en donne '+b+'. Combien en a-t-'+P[1]+' maintenant ?',a+b];});
@@ -1156,7 +1188,7 @@ function pickMaths(n){var l=P().level,su=P().suivi||{},d=today(),out=[];if(n<1)r
     return a.concat(b.sort(function(x,y){return x.b-y.b;}));}
   function fill(list,m){var from=list;while(m>0&&list.length){out.push(list[0]);m--;list=list.slice(1);if(!list.length)list=from.filter(function(x){return x.k!=='dessin';});}}
   var cur=order(l);if(!cur.length)return out;
-  var old=l>1?order(R(1,l-1)):[],no=old.length?Math.max(1,Math.round(n/4)):0,calc=cur.filter(function(x){return x.k==='addition'||x.k==='soustraction';});
+  var old=l>1?order(R(1,l-1)):[],no=old.length?Math.max(1,Math.round(n/4)):0,calc=cur.filter(function(x){return x.k==='addition'||x.k==='soustraction'||x.k==='manque';});
   if(calc.length&&n-no>=3)cur=[calc[0]].concat(cur.filter(function(x){return x!==calc[0];}));/* always some calculation */
   fill(cur,n-no);fill(old.filter(function(x){return x.k!=='dessin';}),no);
   return out.slice(0,n).map(function(x){return seeded(x.k,LEVELS[x.l]);});}
@@ -1432,7 +1464,7 @@ function table100(){var hideNum={},miss={};var cand=shuffle([2,3,4,6,7,8,9]);can
   return {html:'<div class="legend"><span>'+frame(false)+' = 1 dizaine = 10 shurikens</span><span><i style="background:var(--band)"></i>5 dizaines = 50</span></div><div class="tqty">'+t+'</div>',key:key};}
 
 function buildSheet(level,seed){rng=mulberry32(seed);var L=LEVELS[level];var ts=enabledTypes(level,false);
-  var order=['compter','placer','dizaines','lire','mot','ecouter','suite','avantapres','addition','soustraction','addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'];
+  var order=['compter','placer','dizaines','lire','mot','ecouter','suite','avantapres','addition','soustraction','manque','trois','egal','addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'];
   ts=order.filter(function(k){return ts.indexOf(k)>=0;});
   if(level>=3)ts=ts.filter(function(k){return k!=='tableau20';});
   var secs='',keys='',num=0,fulls='';
