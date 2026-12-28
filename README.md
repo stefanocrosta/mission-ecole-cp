@@ -22,7 +22,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 
 - **Mission (tablette)** : pavé numérique, choix multiples, placer des shurikens, dessin validé par un parent ; consigne lue à voix haute ; étoiles et rangs.
 - **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
-- **Français** : trouver le mot entendu, retourner une carte et la lire, écrire le mot entendu. 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
+- **Français** : trouver le mot entendu, lire le mot montré, retourner une carte et la lire, écrire le mot entendu ; ou « Entraînement complet » (3 questions de chaque). 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
 - **Espace parent** (appui long) : prénoms, niveau, exercices inclus, résultats.

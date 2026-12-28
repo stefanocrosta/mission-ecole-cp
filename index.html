@@ -214,6 +214,9 @@ canvas.draw{width:100%;height:280px;border:3px solid var(--navy);border-radius:1
 .board .opt.back{width:112px;color:transparent}
 .board .opt.read{opacity:.45}
 .board .opt.flip{animation:flip .45s ease-out;outline:3px solid var(--orange)}
+.board .opt.show{position:relative;z-index:1;opacity:1;color:var(--navy);outline:5px solid var(--orange);outline-offset:3px;scale:1.35;margin:10px 26px}
+.board .opt.dim{color:var(--muted)}
+.step{margin:0 0 10px;text-align:center;color:var(--muted);font-weight:700}
 .board .opt.att{font-size:22px;line-height:1.9;padding:2px 14px}
 .bigword.att{font-weight:400;font-size:clamp(38px,8vw,64px);line-height:2}
 .both{display:flex;flex-wrap:wrap;gap:6px 60px;justify-content:center;align-items:baseline}
@@ -424,6 +427,7 @@ var TYPES={
  tableau20:{label:'Tableau des quantités 1 à 20',print:true,min:1},
  tableau100:{label:'Tableau des dizaines 10 à 100',print:true,min:2},
  'fr-trouver':{label:'Trouver le mot entendu',subj:'fr',mode:'choice',min:1,hint:'écouter et toucher la carte'},
+ 'fr-montrer':{label:'Lire le mot montré',subj:'fr',mode:'show',min:1,hint:'un parent valide'},
  'fr-lire':{label:'Retourner une carte et la lire',subj:'fr',mode:'flip',min:1,hint:'un parent valide'},
  'fr-ecrire':{label:'Écrire le mot entendu',subj:'fr',mode:'write',min:1,hint:'sur une feuille, un parent valide'}
 };
@@ -603,6 +607,8 @@ function tilt(){return 'rotate:'+R(-9,9)+'deg;translate:'+R(-4,4)+'px '+R(-6,6)+
 GEN['fr-trouver']=function(){var P=ninja(),w=nextWord();
   return {who:P,text:'Écoute, puis touche le mot.',speak:'Touche le mot : '+w,vis:'',board:true,listen:true,ans:w,key:w,
     choices:shuffle(allWords()).map(function(x){return {v:x,h:esc(x),css:tilt(),cls:cardStyle()};})};};
+GEN['fr-montrer']=function(){var w=nextWord(),t='Lis à voix haute le mot entouré en orange.';
+  return {who:ninja(),text:t,speak:t,vis:'',show:w,cards:shuffle(allWords()).map(function(x){return {w:x,css:tilt(),cls:cardStyle()};}),key:w};};
 GEN['fr-lire']=function(){var t='Choisis une carte, retourne-la et lis le mot à voix haute.';return {who:ninja(),text:t,speak:t,vis:'',flip:true,key:''};};
 GEN['fr-ecrire']=function(){var w=nextWord();return {who:ninja(),text:'Écoute, puis écris le mot sur ta feuille.',speak:'Écris le mot : '+w,vis:'',write:w,listen:true,key:w};};
 
@@ -743,7 +749,7 @@ function renderHome(){M=null;CUR='home';document.getElementById('printzone').cla
     '<div class="profiles">'+S.profiles.map(function(x,i){return '<button class="prof'+(i===S.cur?' on':'')+'" data-p="'+i+'">'+esc(x.name)+'</button>';}).join('')+'</div>'+
     (!fr&&suggestUp()?'<div class="banner"><span>Trois missions réussies à plus de 85 % : prêt pour la '+LEVELS[p.level+1].label.toLowerCase()+' ?</span><button id="lvlup">Passer à la '+LEVELS[p.level+1].label.toLowerCase()+'</button></div>':'')+
     '<button class="go" id="go">'+ic('shuriken')+(p.stars>0?' Continuer la mission':' Commencer la mission')+'</button>'+
-    (fr?'<div class="row3">'+Object.keys(TYPES).filter(function(k){return TYPES[k].subj==='fr';}).map(function(k){return '<button class="sec" data-only="'+k+'">'+TYPES[k].label+'<small>'+TYPES[k].hint+'</small></button>';}).join('')+'</div>':'')+
+    (fr?'<button class="sec" id="fullBtn" style="width:100%;margin-bottom:12px">Entraînement complet<small>'+FULL_EACH+' questions de chaque exercice, l’un après l’autre</small></button><div class="row3">'+FR_TYPES.map(function(k){return '<button class="sec" data-only="'+k+'">'+TYPES[k].label+'<small>'+TYPES[k].hint+'</small></button>';}).join('')+'</div>':'')+
     '<div class="row2">'+(fr?'<button class="sec" id="writeBtn">Fiche d’écriture à imprimer<small>mots en attaché à repasser et à copier</small></button>':'<button class="sec" id="learnBtn">Apprendre à calculer<small>additions et soustractions pas à pas</small></button><button class="sec" id="sheetBtn">Fiche à imprimer<small>valeurs nouvelles à chaque fois</small></button>')+
     '<button class="sec" id="parentBtn"><span class="fill"></span>Espace parent<small>garder le doigt appuyé</small></button></div>';
   headStars();
@@ -751,6 +757,7 @@ function renderHome(){M=null;CUR='home';document.getElementById('printzone').cla
   document.getElementById('go').onclick=startMission;
   screen.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){S.subject=b.dataset.s;save();renderHome();};});
   screen.querySelectorAll('[data-only]').forEach(function(b){b.onclick=function(){startMission([b.dataset.only]);};});
+  if(fr)document.getElementById('fullBtn').onclick=function(){startMission(null,true);};
   if(fr)document.getElementById('writeBtn').onclick=function(){renderSheet(true);};
   if(!fr)document.getElementById('learnBtn').onclick=function(){openLesson({free:true,op:'+',how:'ligne'});};
   if(!fr)document.getElementById('sheetBtn').onclick=function(){SHEET.level=null;renderSheet(true);};
@@ -766,24 +773,27 @@ function holdButton(btn,cb){var t=null,start=0,fill=btn.querySelector('.fill');
 /* ---------- mission ---------- */
 function enabledTypes(level,interactive,subj){return Object.keys(TYPES).filter(function(k){var t=TYPES[k];if((t.subj||'maths')!==(subj||'maths'))return false;
   if(!S.settings.types[k]||level<t.min)return false;if(interactive&&t.print)return false;if(!interactive&&k==='dessin')return S.settings.types.dessin;return true;});}
-function startMission(list){var L=LEVELS[P().level],fr=S.subject==='fr';list=Array.isArray(list)?list:null;/* list: only these exercises */
-  var ts=list||enabledTypes(L.id,true,S.subject);if(!ts.length){ts=fr?['fr-trouver','fr-lire','fr-ecrire']:['compter','addition'];}
+var FR_TYPES=Object.keys(TYPES).filter(function(k){return TYPES[k].subj==='fr';}),FULL_EACH=3;
+function startMission(list,full){/* full: FULL_EACH questions of each exercise, one exercise after another */
+  var L=LEVELS[P().level],fr=S.subject==='fr';list=Array.isArray(list)?list:null;/* list: only these exercises */
+  var ts=list||enabledTypes(L.id,true,S.subject);if(!ts.length){ts=fr?FR_TYPES.slice():['compter','addition'];}
   var more=L.id>=2?ts.filter(function(k){return k==='addition'||k==='soustraction';}):[];/* calculation comes up twice as often */
   wordBag=[];
   var n=S.settings.qcount,qs=[],bag=[],usedDraw=false,drawOnly=ts.length===1&&ts[0]==='dessin';/* one drawing per mission, unless nothing else is enabled */
   rng=mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0);
-  while(qs.length<n){if(!bag.length)bag=shuffle(ts.concat(more));var k=bag.pop();if(k==='dessin'&&!drawOnly){if(usedDraw||n<5)continue;usedDraw=true;}qs.push(gen(k,L));}
-  M={qs:qs,i:0,res:[],stars:0,tries:0,level:L.id,fr:fr,list:list};renderQ();}
+  if(full===true)ts.forEach(function(k){for(var i=0;i<FULL_EACH;i++)qs.push(gen(k,L));});
+  else while(qs.length<n){if(!bag.length)bag=shuffle(ts.concat(more));var k=bag.pop();if(k==='dessin'&&!drawOnly){if(usedDraw||n<5)continue;usedDraw=true;}qs.push(gen(k,L));}
+  M={qs:qs,i:0,res:[],stars:0,tries:0,level:L.id,fr:fr,list:list,full:full===true};renderQ();}
 
 function blankEl(i){return screen.querySelector('.vis [data-i="'+i+'"]');}
 function fb(msg,cls){var f=document.getElementById('fb');f.className='fb '+(cls||'');f.textContent=msg;}
 var PRAISE=['Bravo !','Super !','Parfait !','Excellent !','Mission réussie !','Bien joué !'];
 
 function renderQ(){CUR='q';var q=M.qs[M.i];M.tries=0;M.lock=false;
-  var mode=q.choices?'choice':q.flip?'flip':q.write?'write':q.place?'place':q.draw?'draw':'pad';
+  var mode=q.choices?'choice':q.flip?'flip':q.show?'show':q.write?'write':q.place?'place':q.draw?'draw':'pad';
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><div class="prog">'+
     M.qs.map(function(x,i){return '<span class="pdot'+(i<M.i?(M.res[i]?' ok':' ko'):i===M.i?' cur':'')+'">'+ic('shuriken')+'</span>';}).join('')+
-    '</div>'+(q.calc?'<button class="ghost" id="explain">Explique-moi</button>':'')+'</div><div class="qmain'+(mode==='pad'||(mode==='choice'&&!q.board)?' side':'')+'"><div class="card qcard enter">'+
+    '</div>'+(q.calc?'<button class="ghost" id="explain">Explique-moi</button>':'')+'</div>'+(M.full?'<p class="step">Exercice '+(Math.floor(M.i/FULL_EACH)+1)+' sur '+M.qs.length/FULL_EACH+' : '+TYPES[q.type].label.toLowerCase()+'</p>':'')+'<div class="qmain'+(mode==='pad'||(mode==='choice'&&!q.board)?' side':'')+'"><div class="card qcard enter">'+
     '<div class="qhead"><span class="who"><svg viewBox="0 0 80 96" style="color:'+q.who[2]+'"><use href="#ninja"/></svg>'+esc(q.who[0])+'</span>'+
     '<p class="qtext">'+esc(q.text)+'</p><button class="speak" id="speak" aria-label="Écouter la consigne">'+ic('spk')+'</button></div>'+
     (q.vis||q.write?'<div class="vis">'+q.vis+'</div>':'')+(q.listen&&!('speechSynthesis' in window)?'<p class="fb bad">La voix n’est pas disponible sur cet appareil.</p>':'')+'<div class="fb" id="fb" aria-live="polite"></div><div class="next" id="next"></div></div>'+
@@ -794,7 +804,7 @@ function renderQ(){CUR='q';var q=M.qs[M.i];M.tries=0;M.lock=false;
   var ex=document.getElementById('explain');if(ex)ex.onclick=function(){openLesson({op:q.calc[0],how:q.how||'ligne',not:q.calc,real:M.lock?q.calc:null});};
   var cm=M,ci=M.i;if(S.settings.autoread||q.listen)setTimeout(function(){if(M===cm&&M.i===ci)say(q.speak);},250);
   var inp=document.getElementById('input');
-  if(mode==='pad')setupPad(q,inp);else if(mode==='choice')setupChoice(q,inp);else if(mode==='place')setupPlace(q,inp);else if(mode==='flip')setupFlip(q,inp);else if(mode==='write')setupWrite(q,inp);else setupDraw(q,inp);}
+  if(mode==='pad')setupPad(q,inp);else if(mode==='choice')setupChoice(q,inp);else if(mode==='place')setupPlace(q,inp);else if(mode==='flip')setupFlip(q,inp);else if(mode==='show')setupShow(q,inp);else if(mode==='write')setupWrite(q,inp);else setupDraw(q,inp);}
 
 function setupPad(q,inp){var cb=0,buf='';
   inp.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button data-d="'+d+'">'+d+'</button>';}).join('')+
@@ -852,16 +862,21 @@ function setupDraw(q,inp){var cv=screen.querySelector('canvas.draw');var ctx=cv.
   base();}
 
 /* the board is kept for the whole mission: cards already read stay face up */
+/* reading aloud: a parent says whether the word was read correctly */
+var READ_ROW='<div class="parentrow"><b>Parent :</b> le mot est-il bien lu ?<button class="big" id="pyes">✓ C’est juste</button><button class="big no" id="pno">✗ Pas encore</button></div>';
+function readCheck(w){document.getElementById('pyes').onclick=function(){if(!M.lock)done(true);};
+  document.getElementById('pno').onclick=function(){if(M.lock)return;M.tries++;tone('bad');if(M.tries>=2){fb('Écoute le mot, puis répète-le.','bad');say(w,true);done(false,true);}else fb('Regarde bien les lettres et réessaie.','bad');};}
+function setupShow(q,inp){inp.innerHTML='<div class="board">'+q.cards.map(function(c){var on=c.w===q.show;return '<span class="opt '+(on?'show ':'dim ')+c.cls+'" style="'+c.css+'"'+(on?'':' aria-hidden="true"')+'>'+esc(c.w)+'</span>';}).join('')+'</div>'+READ_ROW;
+  readCheck(q.show);var el=inp.querySelector('.show');if(el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'center'});}
 function setupFlip(q,inp){if(!M.board)M.board=shuffle(allWords()).map(function(w){return {w:w,css:tilt(),cls:cardStyle(),read:false};});
   if(M.board.every(function(c){return c.read;}))M.board.forEach(function(c){c.read=false;});
   inp.innerHTML='<div id="ask"></div><div class="board">'+M.board.map(function(c,i){return '<button class="opt '+(c.read?'read '+c.cls:'back')+'" data-i="'+i+'" style="'+c.css+'"'+(c.read?' disabled':' aria-label="Carte cachée"')+'>'+(c.read?esc(c.w):'&nbsp;')+'</button>';}).join('')+'</div>';
   var picked=false,box=document.getElementById('ask');
   inp.querySelectorAll('.opt.back').forEach(function(b){b.onclick=function(){if(picked||M.lock)return;picked=true;var c=M.board[+b.dataset.i];
     c.read=true;b.className='opt flip '+c.cls;b.removeAttribute('aria-label');b.textContent=c.w;
-    box.innerHTML='<div class="card" style="margin-bottom:14px"><div class="bigword '+c.cls+'">'+esc(c.w)+'</div><div class="parentrow"><b>Parent :</b> le mot est-il bien lu ?<button class="big" id="pyes">✓ C’est juste</button><button class="big no" id="pno">✗ Pas encore</button></div></div>';
+    box.innerHTML='<div class="card" style="margin-bottom:14px"><div class="bigword '+c.cls+'">'+esc(c.w)+'</div>'+READ_ROW+'</div>';
     box.scrollIntoView({block:'nearest'});
-    document.getElementById('pyes').onclick=function(){if(!M.lock)done(true);};
-    document.getElementById('pno').onclick=function(){if(M.lock)return;M.tries++;tone('bad');if(M.tries>=2){fb('Écoute le mot, puis répète-le.','bad');say(c.w,true);done(false,true);}else fb('Regarde bien les lettres et réessaie.','bad');};};});}
+    readCheck(c.w);};});}
 
 function setupWrite(q,inp){inp.innerHTML='<div class="actions"><button class="big alt" id="again">'+ic('spk')+' Réécouter</button><button class="big" id="fin">J’ai fini</button></div>';
   document.getElementById('again').onclick=function(){say(q.speak,true);};
@@ -881,12 +896,12 @@ function done(ok,keepFb){M.lock=true;M.res[M.i]=ok;var q=M.qs[M.i];var p=P();
   var m=M,at=M.i;var go=function(){if(M!==m||m.i!==at)return;clearTimeout(M.timer);M.i++;if(M.i<M.qs.length)renderQ();else renderEnd();};
   document.getElementById('go2').onclick=go;
   var inp=document.getElementById('input');if(inp&&!q.draw&&!q.board)inp.style.opacity='.4';
-  if(q.board||q.flip)document.getElementById('go2').scrollIntoView({block:'center'});
+  if(q.board||q.flip||q.show)document.getElementById('go2').scrollIntoView({block:'center'});
   if(ok)M.timer=setTimeout(go,1700);}
 
 function renderEnd(){CUR='end';var p=P();var ok=M.res.filter(Boolean).length,n=M.qs.length;
   p.stars+=M.stars;p.missions++;var h={d:Date.now(),level:M.level,ok:ok,n:n};if(M.fr)h.s='fr';p.history.push(h);if(p.history.length>60)p.history=p.history.slice(-60);save();
-  var earned=M.stars,list=M.list;M=null;headStars();tone('end');petals(ok/n>=0.7?40:15);
+  var earned=M.stars,list=M.list,full=M.full;M=null;headStars();tone('end');petals(ok/n>=0.7?40:15);
   var rows='';for(var i=0;i<earned;i++)rows+='<span style="animation-delay:'+(0.6+i*0.12)+'s;display:inline-block">'+ic('star')+'</span>';
   screen.innerHTML='<div class="card end enter"><div class="scroll-big"><h2>Mission terminée !</h2>'+
     '<p class="score">'+ok+' bonne'+(ok>1?'s':'')+' réponse'+(ok>1?'s':'')+' sur '+n+'</p>'+
@@ -894,7 +909,7 @@ function renderEnd(){CUR='end';var p=P();var ok=M.res.filter(Boolean).length,n=M
     '<div class="stamp">'+(ok/n>=0.8?'Mission<br>accomplie':ok/n>=0.5?'Bon<br>travail':'Courage<br>ninja')+'</div>'+
     '<p class="rank">Rang : <b>'+rank(p.stars)+'</b>, '+etoiles(p.stars)+'</p>'+
     '<div class="actions"><button class="big" id="again2">Nouvelle mission</button><button class="big alt" id="home2">Accueil</button></div></div>';
-  document.getElementById('again2').onclick=function(){startMission(list);};document.getElementById('home2').onclick=renderHome;}
+  document.getElementById('again2').onclick=function(){startMission(list,full);};document.getElementById('home2').onclick=renderHome;}
 
 /* ---------- lesson: additions and subtractions, step by step ---------- */
 var LS=null;

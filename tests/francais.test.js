@@ -107,6 +107,31 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const bad = await pg.evaluate(() => { const r = [], seen = new Set(); for (let i = 0; i < 200; i++) for (const t of ['fr-trouver', 'fr-ecrire']) { const x = window.__mn.gen(t, 1, i); seen.add(x.key); if (!x.speak.endsWith(' : ' + x.key)) r.push(x.speak); } if (!seen.has('ma')) r.push('« ma » jamais tiré'); return r; });
   ok(!bad.length, 'pas de point après le mot lu : ' + bad[0]);
 
+  // lire le mot montré : une seule carte entourée, le mot n'est pas dit
+  await pg.click('[data-only="fr-montrer"]');
+  const sh = () => pg.evaluate(() => { const M = window.__mn.state(); return M.qs[M.i].show; });
+  await pg.evaluate(() => { window.__said = []; });
+  ok(await pg.$$eval('.board .opt', e => e.length) === 34 && (await pg.$$eval('.opt.show', e => e.map(x => x.textContent))).join() === await sh(), 'un seul mot entouré');
+  await pg.click('#speak'); ok((await pg.evaluate(() => window.__said.join())) === 'Lis à voix haute le mot entouré en orange.', 'le mot montré n’est pas dit');
+  await wait(400); await shot('fr-montrer');
+  await pg.click('#pno'); await pg.click('#pno');
+  ok((await pg.evaluate(() => window.__said.at(-1))) === await sh() && await pg.$('#go2'), 'mot dit après deux erreurs');
+  await pg.click('#go2'); await pg.click('#pyes'); ok(/Bravo|Super|Parfait|Excellent|Mission|Bien/.test(await fbText()), 'lecture validée'); await pg.click('#quit');
+
+  // entraînement complet : 3 questions de chaque exercice, dans l'ordre, puis fin
+  await shot('fr-home2'); await pg.click('#fullBtn');
+  ok(await pg.evaluate(() => window.__mn.state().qs.map(x => x.type).join()) === ['fr-trouver', 'fr-montrer', 'fr-lire', 'fr-ecrire'].flatMap(t => [t, t, t]).join(), 'complet : 4 x 3');
+  for (let i = 0; i < 12; i++) {
+    const x = await q();
+    ok((await pg.$eval('.step', e => e.textContent)).startsWith('Exercice ' + (Math.floor(i / 3) + 1) + ' sur 4'), 'étape ' + i);
+    if (i === 3) await shot('fr-complet');
+    if (x.type === 'fr-trouver') await pg.click('.board .opt >> text="' + x.ans + '"');
+    else { if (x.type === 'fr-lire') await pg.click('.opt.back'); if (x.type === 'fr-ecrire') await pg.click('#fin'); await pg.click('#pyes'); }
+    await pg.click('#go2');
+  }
+  ok(/12 bonnes réponses sur 12/.test(await pg.$eval('.end', e => e.textContent)), 'complet terminé');
+  await pg.click('#again2'); ok(await pg.$('.step') && await pg.evaluate(() => window.__mn.state().qs.length) === 12, 'on peut recommencer le complet'); await pg.click('#quit');
+
   // mission mélangée : seulement du français
   await pg.click('#go');
   ok(await pg.evaluate(() => window.__mn.state().qs.every(x => x.type.startsWith('fr-'))), 'mission de français');
