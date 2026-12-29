@@ -43,7 +43,7 @@ const state = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinj
   ok(JSON.stringify(JSON.parse(out).profiles.map(p => [p.name, p.stars, p.level])) === '[["Paolo",42,2],["Élodie",3,1]]', 'contenu exporté');
   const pg2 = await open(true);
   await choose(pg2, out); await pg2.click('#bkYes');
-  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history, p.revoir || [], p.suivi || {}, p.journal || [], p.look || null, p.temps || {}, p.reglages || null, p.pin || null]));
+  const strip = x => JSON.stringify(x.profiles.map(p => [p.name, p.level, p.stars, p.missions, p.stats, p.history, p.revoir || [], p.suivi || {}, p.journal || [], p.look || null, p.temps || {}, p.reglages || null, p.pin || null, p.periodes || null, p.ninjas || []]));
   ok(strip(await state(pg2)) === strip(s), 'aller-retour identique');
   await pg2.click('#bkSave');
   const saved = await pg2.evaluate(() => window.__saved);

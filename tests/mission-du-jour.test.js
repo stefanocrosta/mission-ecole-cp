@@ -104,8 +104,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.waitForTimeout(800); ok(await pg.evaluate(() => window.__mn.state().i) === 2, 'puis suite');
   await pg.click('#quit');
 
-  // rangs sans fin ; seulement du français ou seulement des maths
-  ok(await pg.evaluate(() => [49, 299, 300, 450, 3000].map(x => window.__mn.rank(x) + ' ' + window.__mn.nextRank(x)).join()) === 'Apprenti ninja 50,Chûnin 300,Jônin 450,Jônin 2e dan 600,Jônin 19e dan 3150', 'rangs');
+  // seulement du français ou seulement des maths
   for (const fr of [true, false]) { await pg.evaluate(fr => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); Object.keys(s.settings.types).forEach(k => s.settings.types[k] = k.startsWith('fr-') === fr); localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }, fr); await pg.waitForTimeout(400); await pg.reload(); await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length >= 12 && r.qs.every(q => q.type.startsWith('fr-') === fr), 'une seule matière ' + r.qs.length); }
   await pg.click('#home2'); await pg.setViewportSize({ width: 375, height: 700 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'téléphone');
   ok(!errs.length, 'erreurs de page ' + errs);

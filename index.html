@@ -269,6 +269,12 @@ canvas.draw{width:100%;height:280px;border:3px solid var(--navy);border-radius:1
 .evo small{color:var(--muted);font-size:14px}
 .evo b{color:var(--navy)}
 .evo.now{border-color:var(--orange);background:#fff7ec}.evo.now small{color:var(--ink);font-weight:700}
+.evo.sel{box-shadow:0 0 0 3px var(--navy)}button.evo{cursor:pointer}
+.evoh{margin:18px 0 4px;font-size:19px;color:var(--navy)}
+.evocalc{list-style:none;margin:10px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 24px}.evocalc li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--stone);padding:4px 0}
+.dots3{display:flex;gap:4px;flex:none}.dots3 i{width:14px;height:14px;border-radius:50%;border:2px solid var(--stone-d)}.dots3 i.on{background:var(--ok);border-color:var(--ok)}
+.gal .evo svg{width:84px;height:122px}.gal .evo.later svg{opacity:.4;filter:grayscale(1)}
+.met{margin-bottom:18px}.met div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .evo.later{border-style:dashed}.evo.later .mascot{opacity:.45;filter:grayscale(1)}
 .who2{text-align:center}
 .who2 .evos{justify-content:center;grid-template-columns:repeat(auto-fill,minmax(136px,170px))}
@@ -539,15 +545,21 @@ function cleanReglages(r){var o={};if(!isObj(r))return null;if([5,10,15].indexOf
   if(Array.isArray(r.mots)){o.mots=cleanWords(r.mots);o.motsLe=cleanDates(r.motsLe,o.mots);}return Object.keys(o).length?o:null;}
 function isPin(v){return typeof v==='string'&&/^\d{4}$/.test(v);}
 
-var NINJAS=[['Naruto','il','#F07F1D'],['Sasuke','il','#3a7bd5'],['Sakura','elle','#e05a8a'],['Kakashi','il','#8e99a6'],
- ['Hinata','elle','#9b6fd0'],['Rock Lee','il','#2e9b5f'],['Gaara','il','#C8282E'],['Shikamaru','il','#4d6b3c'],
- ['Choji','il','#b8860b'],['Ino','elle','#c9a227'],['Neji','il','#159a9c'],['Iruka','il','#2b4a8a']];
+/* The ninjas of the exercises: name, il/elle, colour, first period. Harder periods bring older, more expert characters. */
+var NINJAS=[['Naruto','il','#F07F1D',1],['Sasuke','il','#3a7bd5',1],['Sakura','elle','#e05a8a',1],['Kakashi','il','#8e99a6',4],
+ ['Hinata','elle','#9b6fd0',1],['Rock Lee','il','#2e9b5f',2],['Gaara','il','#C8282E',3],['Shikamaru','il','#4d6b3c',1],
+ ['Choji','il','#b8860b',1],['Ino','elle','#c9a227',1],['Neji','il','#159a9c',2],['Iruka','il','#2b4a8a',3],
+ ['Tenten','elle','#b5485d',2],['Kiba','il','#8a5a33',2],['Shino','il','#5b6b4a',2],['Temari','elle','#3f8fa8',3],['Kankuro','il','#6b625c',3],
+ ['Gaï','il','#c2571f',4],['Asuma','il','#6f7f3a',4],['Kurenai','elle','#a04a8a',4],
+ ['Jiraiya','il','#9c3d2e',5],['Tsunade','elle','#3d8f6b',5],['Minato','il','#4f86c6',5],['Itachi','il','#565c75',5]];
 var OBJ=[{id:'shuriken',s:'shuriken',p:'shurikens'},{id:'kunai',s:'kunai',p:'kunais'},{id:'onigiri',s:'onigiri',p:'onigiri'},
  {id:'ramen',s:'bol de ramen',p:'bols de ramen'},{id:'fleur',s:'fleur',p:'fleurs'}];
 /* Original figures, one build and one accessory each: never the look of the characters of the series.
    Build: leg length, body height, half width of the body, head half width, head half height. */
 var LOOKS=[[20,30,15,20,18,'scarf'],[33,34,11,15,17,'sword'],[27,27,11,17,17,'tails'],[36,36,13,15,17,'cape'],[17,27,14,21,19,'bow'],[38,30,9,16,17,'sash'],
- [13,26,17,22,18,'hat'],[35,37,10,14,17,'star'],[22,32,17,18,18,'cape'],[30,29,10,18,18,'sash'],[28,38,14,16,16,'hat'],[21,33,22,19,17,'sword']];
+ [13,26,17,22,18,'hat'],[35,37,10,14,17,'star'],[22,32,17,18,18,'cape'],[30,29,10,18,18,'sash'],[28,38,14,16,16,'hat'],[21,33,22,19,17,'sword'],
+ [31,28,11,17,17,'scarf'],[26,31,14,18,16,'staff'],[36,33,12,15,19,'lantern'],[34,30,11,17,16,'sash'],[27,36,18,17,17,'staff'],
+ [37,37,16,16,16,'cape'],[35,38,17,17,17,'lantern'],[36,34,11,16,17,'robe'],[34,40,20,19,18,'beard'],[33,36,15,17,18,'robe'],[39,36,12,15,17,'sword'],[37,38,11,15,18,'staff']];
 function ninjaSvg(who){var k=LOOKS[NINJAS.indexOf(who)]||LOOKS[0],c=who[2],l=k[0],t=k[1],w=k[2],rx=k[3],ry=k[4],a=k[5],X=50,hip=124-l,neck=hip-t,hy=neck-ry+5,D='#1E2F5C',b='',f='';
   var path=function(d,fill,x){return '<path d="'+d+'" fill="'+fill+'"'+(x||'')+'/>';},line=function(d,col,sw){return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>';};
   if(a==='cape')b+=path('M'+(X-w+2)+' '+(neck+3)+'L'+(X-w-13)+' '+(hip+l*.6)+'Q'+X+' '+(hip+l*.6+9)+' '+(X+w+13)+' '+(hip+l*.6)+'L'+(X+w-2)+' '+(neck+3)+'Z',D);
@@ -567,9 +579,14 @@ function ninjaSvg(who){var k=LOOKS[NINJAS.indexOf(who)]||LOOKS[0],c=who[2],l=k[0
   if(a==='hat')f+=path('M'+(X-rx-11)+' '+(hy-2)+'Q'+X+' '+(hy-ry*2-6)+' '+(X+rx+11)+' '+(hy-2)+'Q'+X+' '+(hy-9)+' '+(X-rx-11)+' '+(hy-2)+'Z','#d9b46a',' stroke="#a8803a" stroke-width="1.5"');
   else f+='<path d="M'+(X-rx+1.5)+' '+(hy-6)+'Q'+X+' '+(hy-11)+' '+(X+rx-1.5)+' '+(hy-6)+'" fill="none" stroke="'+D+'" stroke-width="6"/>';
   if(a==='scarf')f+=line('M'+(X-w+1)+' '+(neck+4)+'Q'+X+' '+(neck+11)+' '+(X+w-1)+' '+(neck+4),D,8)+line('M'+(X+w-2)+' '+(neck+5)+'q14 2 20 14',D,7);
+  if(a==='robe')f+=path('M'+(X-w)+' '+(hip-3)+'L'+(X-w-7)+' 118H'+(X+w+7)+'L'+(X+w)+' '+(hip-3)+'Z',c)+line('M'+X+' '+(hip+2)+'V117',D,2.5);
+  if(a==='beard')f+=path('M'+(X-rx*.55)+' '+(hy+9)+'Q'+X+' '+(hy+14)+' '+(X+rx*.55)+' '+(hy+9)+'Q'+(X+5)+' '+(hy+27)+' '+X+' '+(hy+32)+'Q'+(X-5)+' '+(hy+27)+' '+(X-rx*.55)+' '+(hy+9)+'Z','#dfe4ea');
+  if(a==='staff')f+=line('M'+(X+w+8)+' '+(neck-12)+'V121','#8a5a33',4);
+  if(a==='lantern')f+=line('M'+(X+w+8)+' '+(neck+t*.8)+'v8',D,2.5)+'<ellipse cx="'+(X+w+8)+'" cy="'+(neck+t*.8+16)+'" rx="7" ry="9" fill="#ffd98a" stroke="#a8803a" stroke-width="1.5"/>';
   if(a==='star')f+='<svg x="'+(X+w-3)+'" y="'+(neck+t*.8-11)+'" width="22" height="22" viewBox="0 0 40 40"><use href="#shuriken"/></svg>';
   return '<svg viewBox="8 6 84 122" aria-hidden="true">'+b+f+'</svg>';}
-function ninja(not){var n;do{n=pick(NINJAS);}while(not&&n[0]===not[0]);return n;}
+var LV=1;/* period of the question being made: half of its ninjas or more are the newest ones */
+function ninja(not){var n,ok=NINJAS.filter(function(x){return x[3]<=LV;});ok=ok.concat(ok.filter(function(x){return x[3]===LV;}));if(LV>1)ok=ok.concat(ok.filter(function(x){return x[3]===LV;}));do{n=pick(ok);}while(not&&n[0]===not[0]);return n;}
 function pl(o,n){return n>1?o.p:o.s;}
 function de(w){return /^[aeiouyéèh]/i.test(w)?'d’'+w:'de '+w;}
 
@@ -777,7 +794,7 @@ var ASK={
 GEN['fr-lettre']=function(){return ASK['fr-lettre'](pick(FOCUS[0].words));};
 GEN['fr-lire']=function(){var t='Choisis une carte, retourne-la et lis le mot à voix haute.';return {who:ninja(),text:t,speak:t,vis:'',flip:true,key:''};};
 
-function gen(type,L){var q=GEN[type](L);q.type=type;return q;}
+function gen(type,L){LV=L.id;var q=GEN[type](L);q.type=type;return q;}
 
 /* ---------- storage (per device) ---------- */
 var KEY='mathsNinja.v1';
@@ -798,8 +815,8 @@ var SY={db:null,state:'connecting',ready:false,last:{},inflight:{},again:{},time
 function clone(o){return JSON.parse(JSON.stringify(o));}/* the db delivers frozen objects: always copy before keeping them */
 function partial(snap){return !!(snap.metadata&&snap.metadata.fromCache);}/* not the full state yet: a complete snapshot follows */
 function stable(o){if(Array.isArray(o))return '['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+stable(o[k]);}).join(',')+'}';return JSON.stringify(o===undefined?null:o);}
-function profBody(p){return stable({name:p.name,level:p.level,stars:p.stars,missions:p.missions,stats:p.stats,history:p.history||[],revoir:p.revoir||[],suivi:p.suivi||{},journal:p.journal||[],look:p.look||null,temps:p.temps||{},reglages:p.reglages||null,pin:p.pin||null});}
-var PFIELDS=['name','level','stars','missions','stats','history','revoir','suivi','journal','look','temps','reglages','pin'];
+function profBody(p){return stable({name:p.name,level:p.level,stars:p.stars,missions:p.missions,stats:p.stats,history:p.history||[],revoir:p.revoir||[],suivi:p.suivi||{},journal:p.journal||[],look:p.look||null,temps:p.temps||{},reglages:p.reglages||null,pin:p.pin||null,periodes:p.periodes||null,ninjas:p.ninjas||[]});}
+var PFIELDS=['name','level','stars','missions','stats','history','revoir','suivi','journal','look','temps','reglages','pin','periodes','ninjas'];
 function setBody(){return stable({qcount:S.settings.qcount,types:S.settings.types,mots:S.settings.mots,ecriture:S.settings.ecriture,motsLe:S.settings.motsLe||{}});}
 function schedulePush(){if(!SY.db||!SY.ready)return;clearTimeout(SY.timer);SY.timer=setTimeout(flush,900);}
 function flush(){if(!SY.db||!SY.ready)return;
@@ -818,7 +835,7 @@ function writeProfile(sl,p){SY.inflight[sl]=true;var body=JSON.parse(profBody(p)
 function mergeOld(local,rem){/* local data from before sync (no timestamp): keep the best of both */
   var r=clone(rem);r.stars=Math.max(r.stars||0,local.stars||0);r.missions=Math.max(r.missions||0,local.missions||0);r.level=Math.max(r.level||1,local.level||1);
   var seen={};r.history=(r.history||[]).concat(local.history||[]).filter(function(x){if(seen[x.d])return false;seen[x.d]=1;return true;}).sort(function(a,b){return a.d-b.d;}).slice(-60);
-  r.revoir=r.revoir||local.revoir||[];r.suivi=r.suivi||local.suivi||{};r.journal=r.journal||local.journal||[];r.look=r.look||local.look||null;r.temps=r.temps||local.temps||{};r.reglages=r.reglages||local.reglages||null;r.pin=r.pin||local.pin||null;r.stats=r.stats||{};Object.keys(local.stats||{}).forEach(function(k){var a=r.stats[k],b=local.stats[k];if(!a||b.tot>a.tot)r.stats[k]=b;});
+  r.revoir=r.revoir||local.revoir||[];r.suivi=r.suivi||local.suivi||{};r.journal=r.journal||local.journal||[];r.look=r.look||local.look||null;r.temps=r.temps||local.temps||{};r.reglages=r.reglages||local.reglages||null;r.pin=r.pin||local.pin||null;r.periodes=r.periodes||local.periodes||null;r.ninjas=r.ninjas||local.ninjas||[];r.stats=r.stats||{};Object.keys(local.stats||{}).forEach(function(k){var a=r.stats[k],b=local.stats[k];if(!a||b.tot>a.tot)r.stats[k]=b;});
   return r;}
 function applyRemote(snap){if(partial(snap))return;var first=!SY.ready;var remote={};snap.docs.forEach(function(d){remote[d.id]=clone(d.data());});
   var dead={},send=[];Object.keys(remote).forEach(function(sl){if(remote[sl].supprime){dead[sl]=remote[sl].supprime;delete remote[sl];}});
@@ -826,7 +843,7 @@ function applyRemote(snap){if(partial(snap))return;var first=!SY.ready;var remot
   var curSlug=slugify(P().name);var changed=false;
   if(first&&snap.docs.length){var keep=S.profiles.filter(function(p){return !isPristine(p)||remote[slugify(p.name)];});if(keep.length!==S.profiles.length){S.profiles=keep;changed=true;}}
   Object.keys(remote).forEach(function(sl){var rd=remote[sl];var loc=S.profiles.filter(function(p){return slugify(p.name)===sl;})[0];
-    if(!loc){var np={name:rd.name,level:rd.level,stars:rd.stars,missions:rd.missions,stats:rd.stats||{},history:rd.history||[],revoir:rd.revoir||[],suivi:rd.suivi||{},journal:rd.journal||[],look:rd.look||null,temps:rd.temps||{},reglages:rd.reglages||null,pin:rd.pin||null,updated:rd.updated};
+    if(!loc){var np={name:rd.name,level:rd.level,stars:rd.stars,missions:rd.missions,stats:rd.stats||{},history:rd.history||[],revoir:rd.revoir||[],suivi:rd.suivi||{},journal:rd.journal||[],look:rd.look||null,temps:rd.temps||{},reglages:rd.reglages||null,pin:rd.pin||null,periodes:rd.periodes||null,ninjas:rd.ninjas||[],updated:rd.updated};
       S.profiles.push(np);SY.last[sl]=profBody(np);changed=true;return;}
     if(loc.updated===undefined){var m=mergeOld(loc,rd);PFIELDS.forEach(function(k){loc[k]=m[k];});loc.updated=rd.updated||0;
       SY.last[sl]=JSON.stringify({x:1});changed=true;return;}
@@ -896,11 +913,29 @@ function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidt
 /* ---------- app state ---------- */
 var screen=document.getElementById('screen');
 var M=null;
-/* ranks never run out: after Jônin, one « dan » every 150 stars */
-function rank(st){var d=Math.floor((st-300)/150)+1;return st>=300?'Jônin'+(d>1?' '+d+'e dan':''):st>=150?'Chûnin':st>=50?'Genin':'Apprenti ninja';}
+/* Ranks start again in each period. p.periodes = {period: {e: stars, j: day it was finished}}; p.stars stays the total.
+   Jônin = 300 stars of the period and all its calculations mastered; it finishes the period, and is never lost. One « dan » per finished period. */
+var RANKS=['Apprenti ninja','Genin','Chûnin','Jônin'],STEPS=[0,50,150,300];
 function etoiles(n){return n+' étoile'+(n>1?'s':'');}
-function nextRank(st){return st>=150?150*(Math.floor(st/150)+1):st>=50?150:50;}
-function prevRank(st){return st>=150?150*Math.floor(st/150):st>=50?50:0;}
+/* stars by period. Stars without a period (won before this was recorded, or on a device not up to date): shared after the missions done, the rest in the current period */
+function perStars(p){var o={},sum=0,w=0;LEVELS.slice(1).forEach(function(L){var x=(p.periodes||{})[L.id];o[L.id]=x?x.e||0:0;sum+=o[L.id];});
+  var miss=p.stars-sum;if(miss<0){Object.keys(o).forEach(function(k){o[k]=0;});miss=p.stars;}
+  if(miss>0){var left=miss;if(!p.periodes){var by={};(p.history||[]).forEach(function(h){if(o[h.level]!==undefined&&h.ok){by[h.level]=(by[h.level]||0)+h.ok;w+=h.ok;}});
+      Object.keys(by).forEach(function(k){var n=Math.floor(miss*by[k]/w);o[k]+=n;left-=n;});}
+    o[p.level]+=left;}
+  return o;}
+function finished(p,l){return !!(p.periodes&&p.periodes[l]&&p.periodes[l].j);}
+function dans(p){return LEVELS.slice(1).filter(function(L){return finished(p,L.id);}).length;}
+function danName(n){return n+(n===1?'er':'e')+' dan';}
+function rankIn(p,l,e){e=e===undefined?perStars(p)[l]:e;return finished(p,l)?3:e>=150?2:e>=50?1:0;}
+function bestRank(p){var o=perStars(p);return Math.max.apply(null,LEVELS.slice(1).map(function(L){return rankIn(p,L.id,o[L.id]);}));}
+/* adds the stars of the mission to the total and to the periods of its questions */
+function gain(p){if(!M||!M.stars)return;var o=perStars(p),old=p.periodes||{};p.stars+=M.stars;Object.keys(M.per).forEach(function(k){o[k]+=M.per[k];});
+  p.periodes={};Object.keys(o).forEach(function(k){var x={e:o[k]};if(old[k]&&old[k].j)x.j=old[k].j;if(x.e||x.j)p.periodes[k]=x;});}
+function finishPeriods(p){var o=perStars(p);LEVELS.slice(1).forEach(function(L){var m;if(finished(p,L.id)||o[L.id]<STEPS[3])return;m=mathMastery(L.id);if(m.all&&m.done===m.all){p.periodes=p.periodes||{};p.periodes[L.id]={e:o[L.id],j:dayStr()};}});}
+/* what is left before the next rank of a period */
+function toNext(p,l){var i=rankIn(p,l),e=perStars(p)[l],m;if(i===3)return '';if(i<2)return 'Encore '+etoiles(STEPS[i+1]-e)+' pour devenir '+RANKS[i+1]+'.';
+  m=mathMastery(l);var c=m.all-m.done,t=[];if(e<STEPS[3])t.push(etoiles(STEPS[3]-e));if(c>0)t.push(c+' calcul'+(c>1?'s':'')+' à maîtriser');return t.length?'Encore '+t.join(' et ')+' pour devenir Jônin.':'Termine une mission pour devenir Jônin !';}
 /* ---------- « Mon ninja »: a portrait made of parts, saved as p.look = {part: choice} ----------
    Original parts only: no hairstyle, mark, eye or emblem of the characters of the series. */
 var ROBOT=[
@@ -912,7 +947,7 @@ var ROBOT=[
  {k:'ec',label:'Couleur des yeux',c:{noir:'#1d1d1f',brun:'#6b4226',bleu:'#2f6fc4',vert:'#2e8b57',gris:'#6d7a89'}},
  {k:'m',label:'Bas du visage',v:['sourire','masque']},
  {k:'l',label:'Dessin du bandeau',v:['shuriken','etoile','lune','eclair','flamme','vague','montagne','coeur']},
- {k:'b',label:'Couleur du bandeau',c:{bleu:'#2b4a8a',rouge:'#C8282E',vert:'#2e7d4f',violet:'#7a4fb5',orange:'#F07F1D',noir:'#2a2d36'}},
+ {k:'b',label:'Couleur du bandeau et des accessoires',c:{bleu:'#2b4a8a',rouge:'#C8282E',vert:'#2e7d4f',violet:'#7a4fb5',orange:'#F07F1D',noir:'#2a2d36'}},
  {k:'t',label:'Tenue',v:['croisee','veste','armure','echarpe','cape','rayures']},
  {k:'c',label:'Couleur de la tenue',c:{marine:'#1E2F5C',orange:'#F07F1D',rouge:'#C8282E',vert:'#2e9b5f',violet:'#9b6fd0',turquoise:'#159a9c',rose:'#e05a8a',gris:'#7d8896'}}];
 var LOOK0={g:'garcon',h:'cagoule',hc:'brun',s:'b',e:'ronds',ec:'noir',m:'sourire',l:'shuriken',b:'bleu',t:'echarpe',c:'marine'};
@@ -921,14 +956,18 @@ function cleanLook(o){var x={};ROBOT.forEach(function(r){x[r.k]=o&&robotKeys(r).
 var LOGOS={shuriken:'<path d="M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z"/>',etoile:'<path d="M0-6 1.6-2 5.8-1.8 2.5.8 3.6 5 0 2.6-3.6 5-2.5.8-5.8-1.8-1.6-2Z"/>',lune:'<path d="M2-5.6A5.8 5.8 0 1 0 5 3.4 5 5 0 0 1 2-5.6Z"/>',
  eclair:'<path d="M2-6-4 1H-.5L-2 6 4-1.4H.6Z"/>',flamme:'<path d="M0-6.2C4-2 4.6 0 4 2.4 3.4 5 1.6 6 0 6-2.6 6-4.4 4-4 1.4-3.8 0-3-1-2.2-2-1.6-.6-1 0-.4 0-.8-2-.8-4 0-6.2Z"/>',
  vague:'<path d="M-8-1Q-5-5-2-1T4-1 8-2M-8 4Q-5 0-2 4T4 4 8 3" fill="none" stroke="#4b5866" stroke-width="2" stroke-linecap="round"/>',montagne:'<path d="M-8 5-2.6-5 .6 1 3-2.4 8 5Z"/>',coeur:'<path d="M0 5.6C-7 .6-6-5-2.8-5-1-5 0-3.4 0-2.6 0-3.4 1-5 2.8-5 6-5 7 .6 0 5.6Z"/>'};
-function robotSvg(look,crop,gear){var o=cleanLook(look),col={};ROBOT.forEach(function(r){if(r.c)col[r.k]=r.c[o[r.k]];});
+/* gear: {r: rank, w: weapon, d: dans}. The pieces of the ranks stand behind or beside the ninja: they never hide what the child chose.
+   The headband comes with the rank of Genin; bare: no headband (close-ups for an apprentice). */
+function robotSvg(look,crop,gear,bare){var band=gear?gear.r>=1:!bare,o=cleanLook(look),col={};ROBOT.forEach(function(r){if(r.c)col[r.k]=r.c[o[r.k]];});
   var H=col.hc,K=col.s,C=col.c,B=col.b,E=col.ec,girl=o.g==='fille',hood=o.h==='cagoule',dark='rgba(0,0,0,.28)',light='rgba(255,255,255,.85)',back='',f='',w=girl?31:36;
   function p(d,fill,x){return '<path d="'+d+'" fill="'+fill+'"'+(x||'')+'/>';}
   function ln(d,c,sw){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>';}
   function ci(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';}
+  if(gear&&gear.r>=3)back+=halo();
   if(gear)back+=weapon(gear.w);
+  if(gear&&gear.r>=2)back+=scroll();
   /* behind: knot of the headband, long hair, cape */
-  back+=p('M74 30L96 22 93 31 77 36Z',B)+p('M74 33L94 40 89 46 74 38Z',B)+p('M74 33L94 40 89 46 74 38Z','rgba(0,0,0,.15)');
+  if(band)back+=p('M74 30L96 22 93 31 77 36Z',B)+p('M74 33L94 40 89 46 74 38Z',B)+p('M74 33L94 40 89 46 74 38Z','rgba(0,0,0,.15)');
   if(o.t==='cape')back+=p('M'+(50-w+4)+' 82Q50 72 '+(50+w-4)+' 82L97 120H3Z',B);
   if(o.h==='long')back+=p('M22 44Q19 12 50 12T78 44L83 90Q72 97 62 92H38Q28 97 17 90Z',H);
   if(o.h==='frange')back+=p('M22 42Q19 12 50 12T78 42V64Q78 71 70 71H30Q22 71 22 64Z',H);
@@ -944,8 +983,6 @@ function robotSvg(look,crop,gear){var o=cleanLook(look),col={};ROBOT.forEach(fun
   if(o.t==='armure')f+=p('M34 88H66L63 116H37Z',B)+ln('M37 97H63M38 106H62','rgba(255,255,255,.55)',2)+p('M'+(50-w-4)+' 101Q'+(50-w-2)+' 82 38 81L35 97Z',B)+p('M'+(50+w+4)+' 101Q'+(50+w+2)+' 82 62 81L65 97Z',B);
   if(o.t==='rayures')f+=ln('M'+(50-w+7)+' 97Q50 104 '+(50+w-7)+' 97M'+(50-w+3)+' 108Q50 115 '+(50+w-3)+' 108',light,4)+ln('M40 80Q50 91 60 80',B,4);
   if(o.t==='cape')f+=ln('M37 81Q50 93 63 81',B,7)+ci(50,87,4,'#c3ccd6');
-  if(gear&&gear.r>=1)f+=ln('M37 83L67 119','#8B5A2B',6)+ln('M37 83L67 119','rgba(255,255,255,.3)',1.2)+'<rect x="40" y="88" width="9" height="8" rx="1.5" transform="rotate(50 44 92)" fill="none" stroke="#e2c27a" stroke-width="2"/>';
-  if(gear&&gear.r>=2)[-1,1].forEach(function(d){var x=50+d*(w-4);f+='<g stroke="#5d6b7a" stroke-width="1.3" fill="#c3ccd6"><path d="M'+(x-d*10)+' 84Q'+(x+d*9)+' 82 '+(x+d*11)+' 104L'+(x-d*7)+' 101Z"/><path d="M'+(x-d*8)+' 92L'+(x+d*10)+' 96" fill="none"/></g>'+ci(x+d*1,90,1.5,'#5d6b7a');});
   /* head */
   if(hood)f+='<ellipse cx="50" cy="44" rx="29" ry="30" fill="'+C+'"/><ellipse cx="50" cy="44" rx="29" ry="30" fill="rgba(0,0,0,.14)"/><rect x="26" y="37" width="48" height="'+(o.m==='masque'?20:30)+'" rx="'+(o.m==='masque'?10:15)+'" fill="'+K+'"/>';
   else{f+=ci(24.5,50,4.5,K)+ci(75.5,50,4.5,K)+'<ellipse cx="50" cy="46" rx="25" ry="26.5" fill="'+K+'"/>'+p('M23 42Q19 13 50 13T77 42L73 35H27Z',H);
@@ -964,19 +1001,21 @@ function robotSvg(look,crop,gear){var o=cleanLook(look),col={};ROBOT.forEach(fun
   else if(o.e!=='decides')f+=ln('M35.5 40.3H44M56 40.3H64.5',hood?'#4a2c1a':H,2.4);
   if(o.m!=='masque')f+=ln('M44 60.5Q50 65.5 56 60.5','#9c4a3c',2.2)+ci(33.5,57,3,'rgba(230,110,100,.28)')+ci(66.5,57,3,'rgba(230,110,100,.28)');
   /* headband, then the fringe over it */
-  f+=p('M'+(hood?21:23.5)+' 27Q50 22 '+(hood?79:76.5)+' 27L'+(hood?79:76.5)+' 37Q50 32 '+(hood?21:23.5)+' 37Z',B)+'<rect x="36" y="21.5" width="28" height="15.5" rx="3" fill="'+(gear&&gear.r>=3?'#F6C343':'#c3ccd6')+'" stroke="'+(gear&&gear.r>=3?'#a87708':'#6d7a89')+'" stroke-width="'+(gear&&gear.r>=3?2:1.2)+'"/><g transform="translate(50 29.2)" fill="#4b5866">'+LOGOS[o.l]+'</g>';
+  if(band)f+=p('M'+(hood?21:23.5)+' 27Q50 22 '+(hood?79:76.5)+' 27L'+(hood?79:76.5)+' 37Q50 32 '+(hood?21:23.5)+' 37Z',B)+'<rect x="36" y="21.5" width="28" height="15.5" rx="3" fill="#c3ccd6" stroke="#6d7a89" stroke-width="1.2"/><g transform="translate(50 29.2)" fill="#4b5866">'+LOGOS[o.l]+'</g>';
   if(o.h==='frange')f+=p('M24 36Q23 58 28 62 32 50 31 37ZM76 36Q77 58 72 62 68 50 69 37Z',H);
   if(o.h==='long')f+=p('M23.5 36Q20 60 25 74 31 54 30 37ZM76.5 36Q80 60 75 74 69 54 70 37Z',H);
-  if(gear&&gear.r>=4)f+=p('M43 88L50 101 57 88 53 86 50 92 47 86Z','#C8282E')+'<circle cx="50" cy="106" r="9" fill="'+MEDALS[(gear.r-4)%MEDALS.length]+'" stroke="#4b3a12" stroke-width="1.5"/><text x="50" y="110" text-anchor="middle" font-family="Andika,sans-serif" font-size="'+(gear.r>11?9:11.5)+'" font-weight="700" fill="#1d1d1f">'+(gear.r-2)+'</text>';
+  if(gear&&gear.d)f+=p('M-7 92L0 104 7 92 3 90 0 96-3 90Z','#C8282E')+'<circle cx="0" cy="108" r="10" fill="'+MEDALS[(gear.d-1)%MEDALS.length]+'" stroke="#4b3a12" stroke-width="1.5"/><text x="0" y="112.5" text-anchor="middle" font-family="Andika,sans-serif" font-size="12" font-weight="700" fill="#1d1d1f">'+gear.d+'</text>';
   return '<svg class="mascot" viewBox="'+(crop||(gear?'-12 -10 124 130':'0 0 100 120'))+'" aria-hidden="true">'+back+f+'</svg>';}
 var CROP={e:'27 36 46 26',l:'32 18 36 22',m:'20 34 60 42'};/* close-ups for the small parts */
-/* ---------- what the ninja has earned: one piece per rank (stars), one weapon per school period ---------- */
-var MEDALS=['#e0a06a','#cfd8e0','#F6C343','#7fd3b5','#a9c4f5','#e0b0ec'];/* from the second dan on, one medal per dan, with its number */
+/* ---------- what the ninja has earned: one piece per rank, one weapon per school period, one medal per finished period ---------- */
+var MEDALS=['#e0a06a','#cfd8e0','#F6C343','#7fd3b5','#a9c4f5'];
+var RANK_GEAR=['la tenue de départ','le bandeau','le grand rouleau','le soleil d’or'];
+function halo(){var h='';for(var i=0;i<16;i++)h+='<path d="M46-9L50-24 54-9Z" transform="rotate('+i*22.5+' 50 48)"/>';return '<g transform="translate(5 5) scale(.9)"><g fill="#F6C343">'+h+'</g><circle cx="50" cy="48" r="57" fill="#ffe9a8" stroke="#F6C343" stroke-width="4"/></g>';}
+function scroll(){return '<g transform="translate(97 78) rotate(16)" stroke="#5a3a1c" stroke-width="1.5"><rect x="-8" y="-24" width="16" height="48" rx="3" fill="#f3e3bd"/><rect x="-10" y="-29" width="20" height="8" rx="3" fill="#a8713c"/><rect x="-10" y="21" width="20" height="8" rx="3" fill="#a8713c"/><path d="M-8 0H8" stroke="#C8282E" stroke-width="5"/></g>';}
 var WEAPONS=['le bâton','le kunai','le grand shuriken','le sabre','les deux sabres'];
-function rankIdx(st){return st>=150?1+Math.floor(st/150):st>=50?1:0;}
-function rankStart(i){return i===0?0:i===1?50:150*(i-1);}
-function rankGear(i){return ['la tenue de départ','la sangle','les épaulières','le bandeau doré'][i]||'la médaille '+(i-2);}
-function gearOf(p){return {r:rankIdx(p.stars),w:p.level};}
+/* the pieces already won stay on when a new period starts */
+function gearOf(p){return {r:bestRank(p),w:p.level,d:dans(p)};}
+function rankLine(p){return 'Rang en '+LEVELS[p.level].label.toLowerCase()+' : <b>'+RANKS[rankIn(p,p.level)]+'</b>, '+etoiles(perStars(p)[p.level])+(dans(p)?'. Périodes terminées : <b>'+dans(p)+'</b> ('+danName(dans(p))+')':'');}
 function weapon(n){function ln(d,c,sw,cap){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+sw+'" stroke-linecap="'+(cap||'round')+'"/>';}
   function sword(gold){return ln('M-3-1L104 118','#2c3440',7)+ln('M-3-1L15 19','#7a2430',7)+ln('M0 5L5 0M5 10.5L10 5.5M10 16L15 11','#f0dcb0',1.6)+ln('M10 26L23 14',gold?'#F6C343':'#8e99a6',5);}
   if(n===1)return ln('M-4-2L106 118','#6b4423',8)+ln('M-4-2L106 118','#a8713c',5)+ln('M4 7L10 13.5M92 103L98 109.5','#f0dcb0',6,'butt');
@@ -988,13 +1027,27 @@ function portrait(p){return robotSvg(p.look,null,gearOf(p));}
 var headOf='';
 function headPortrait(){var k=stable([cleanLook(P().look),gearOf(P())]);if(k===headOf)return;headOf=k;var h=document.getElementById('headMascot'),t=document.createElement('div');
   t.innerHTML=portrait(P());h.setAttribute('viewBox','-12 -10 124 130');h.innerHTML=t.firstChild.innerHTML;}
-/* every step of the ninja: ranks earned with stars, and school periods */
-function renderEvolution(){M=null;CUR='evolution';var p=P(),g=gearOf(p),last=Math.max(g.r+2,5),h='';title('évolution');
-  function card(r,w,state,name,sub,piece){return '<div class="evo '+state+'"'+(state==='now'?' aria-current="step"':'')+'>'+robotSvg(p.look,null,{r:r,w:w})+'<b>'+name+'</b><span>'+piece+'</span><small>'+sub+'</small></div>';}
-  for(var i=0;i<=last;i++)h+=card(i,g.w,i<g.r?'got':i===g.r?'now':'later',rank(rankStart(i)),i===g.r?'Tu es ici':i<g.r?'Gagné':'À '+rankStart(i)+' étoiles',rankGear(i));
-  screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button></div><div class="card enter"><h2 class="hello">Les rangs</h2><p class="per">'+etoiles(p.stars)+'. Encore '+etoiles(nextRank(p.stars)-p.stars)+' pour gagner '+rankGear(g.r+1)+'. Chaque rang ajoute une pièce à la tenue.</p><div class="evos" id="evoRanks">'+h+'</div></div>'+
-    '<div class="card enter" style="margin-top:16px"><h2 class="hello">Les périodes de l’année</h2><p class="per">Chaque période de l’école donne une autre arme.</p><div class="evos" id="evoPer">'+LEVELS.slice(1).map(function(L){return card(g.r,L.id,L.id<g.w?'got':L.id===g.w?'now':'later',L.label,L.id===g.w?'Tu es ici':L.months,WEAPONS[L.id-1]);}).join('')+'</div></div>';
-  headStars();document.getElementById('quit').onclick=renderHome;}
+/* the periods of the school year: each has its own ranks; one is shown in detail and can be practised again */
+function renderEvolution(sel){M=null;CUR='evolution';var p=P(),g=gearOf(p),o=perStars(p);sel=LEVELS[sel]&&sel>=1?sel:p.level;title('évolution');
+  var L=LEVELS[sel],open=sel<=p.level||o[sel]>0,i=rankIn(p,sel),m=mathMastery(sel);
+  var per=LEVELS.slice(1).map(function(x){var l=x.id,k=rankIn(p,l),st=l===p.level?'now':l>p.level&&!o[l]?'later':'got';
+    return '<button class="evo '+st+(l===sel?' sel':'')+'" data-per="'+l+'" aria-pressed="'+(l===sel)+'">'+robotSvg(p.look,null,{r:k,w:l,d:finished(p,l)?dans(p):0})+'<b>'+x.label+'</b><span>'+(st==='later'?'À venir':RANKS[k])+'</span><small>'+(l===p.level?'Tu es ici, ':'')+(st==='later'?x.months:finished(p,l)?'terminée':etoiles(o[l]))+'</small></button>';}).join('');
+  var ranks=RANKS.map(function(n,k){var st=!open||k>i?'later':k===i?'now':'got';
+    return '<div class="evo '+st+'"'+(st==='now'?' aria-current="step"':'')+'>'+robotSvg(p.look,null,{r:k,w:sel,d:0})+'<b>'+n+'</b><span>'+RANK_GEAR[k]+'</span><small>'+(st==='now'?'Tu es ici':st==='got'?'Gagné':k===3?'300 étoiles et tous les calculs maîtrisés':'À '+STEPS[k]+' étoiles')+'</small></div>';}).join('');
+  var calc=mathKeys(sel).map(function(k){var b=Math.max(0,Math.min(MASTER,box(k))),d='';for(var j=0;j<MASTER;j++)d+='<i'+(j<b?' class="on"':'')+'></i>';return '<li><span>'+TYPES[k.slice(3)].label+'</span><span class="dots3" role="img" aria-label="'+(b>=MASTER?'maîtrisé':b+' sur '+MASTER)+'">'+d+'</span></li>';}).join('');
+  screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><button class="ghost" id="ninjasBtn">Les autres ninjas</button></div>'+
+    '<div class="card enter"><h2 class="hello">Les périodes de l’année</h2><p class="per">'+etoiles(p.stars)+' en tout. '+(dans(p)?'Périodes terminées : '+dans(p)+' ('+danName(dans(p))+'). ':'')+'Dans chaque période, les rangs recommencent. Touche une période pour la regarder.</p><div class="evos" id="evoPer">'+per+'</div></div>'+
+    '<div class="card enter" style="margin-top:16px" id="evoOne"><h2 class="hello">'+L.label+' ('+L.months+')</h2><p class="per">'+(open?etoiles(o[sel])+'. '+(i===3?'Période terminée !':toNext(p,sel)):'Cette période n’a pas encore commencé.')+' Son arme : '+WEAPONS[sel-1]+'.</p><div class="evos" id="evoRanks">'+ranks+'</div>'+
+    (open?'<h3 class="evoh">Calculs maîtrisés : '+m.done+' sur '+m.all+'</h3><p class="per" style="margin-top:0">Un calcul est maîtrisé quand il est juste du premier coup, trois jours différents.</p><ul class="evocalc">'+calc+'</ul>'+(sel<=p.level&&m.all?'<div class="actions"><button class="big" id="perGo">S’entraîner sur la '+L.label.toLowerCase()+'</button></div>':''):'')+'</div>';
+  headStars();document.getElementById('quit').onclick=renderHome;document.getElementById('ninjasBtn').onclick=renderNinjas;
+  screen.querySelectorAll('[data-per]').forEach(function(b){b.onclick=function(){var y=window.scrollY,l=+b.dataset.per;renderEvolution(l);window.scrollTo(0,y);screen.querySelector('[data-per="'+l+'"]').focus({preventScroll:true});};});
+  var go=document.getElementById('perGo');if(go)go.onclick=function(){startMission(null,false,sel);};}
+/* the ninjas of the exercises: grey until the child has answered one of their questions */
+var MEET={};NINJAS.forEach(function(n){MEET[n[0]]=n;});
+function renderNinjas(){M=null;CUR='ninjas';title('les ninjas');var seen=P().ninjas||[],n=NINJAS.filter(function(x){return seen.indexOf(x[0])>=0;}).length;
+  screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button><button class="ghost" id="evoBtn">Mon évolution</button></div><div class="card enter"><h2 class="hello">Les autres ninjas</h2><p class="per">Ninjas rencontrés : '+n+' sur '+NINJAS.length+'. Tu les rencontres en répondant aux questions. Les plus expérimentés arrivent plus tard dans l’année.</p>'+
+    LEVELS.slice(1).map(function(L){return '<h3 class="evoh">À partir de la '+L.label.toLowerCase()+'</h3><div class="evos gal">'+NINJAS.filter(function(x){return x[3]===L.id;}).map(function(x){var ok=seen.indexOf(x[0])>=0;return '<div class="evo '+(ok?'got':'later')+'" data-ninja="'+esc(x[0])+'">'+ninjaSvg(x)+'<b>'+esc(x[0])+'</b><small>'+(ok?'Déjà vu':'Pas encore vu')+'</small></div>';}).join('')+'</div>';}).join('')+'</div>';
+  headStars();document.getElementById('quit').onclick=renderHome;document.getElementById('evoBtn').onclick=function(){renderEvolution();};window.scrollTo(0,0);}
 /* ---------- who plays: a profile may have a 4-digit code, against wrong choices (not a real protection) ---------- */
 var UN=null,WHO={sel:null,code:'',bad:false};/* UN: the profile opened with its code */
 function locked(p){return !!p.pin&&UN!==p;}
@@ -1016,8 +1069,8 @@ function renderRobot(){M=null;CUR='robot';title('mon ninja');var o=cleanLook(P()
   screen.innerHTML='<div class="qtop"><button class="ghost" id="quit">Accueil</button></div><div class="robot"><div class="card me"><div id="me"></div><div class="actions"><button class="big" id="meOk">C’est moi !</button><button class="big alt" id="meRnd">Surprise</button></div></div><div class="card" id="parts"></div></div>';
   headStars();document.getElementById('quit').onclick=renderHome;
   function draw(){document.getElementById('me').innerHTML=robotSvg(o,null,gearOf(P()));
-    document.getElementById('parts').innerHTML=ROBOT.filter(function(r){return !(r.k==='hc'&&o.h==='cagoule');}).map(function(r){return '<div class="rowp"><h3>'+r.label+'</h3><div class="picks">'+robotKeys(r).map(function(v){var on=o[r.k]===v,x=cleanLook(o);x[r.k]=v;
-      return '<button data-k="'+r.k+'" data-v="'+v+'" aria-pressed="'+on+'" aria-label="'+r.label+' : '+v+'" class="'+(r.c?'sw ':CROP[r.k]?'zoom ':'')+(on?'on':'')+'"'+(r.c?' style="background:'+r.c[v]+'"':'')+'>'+(r.c?'':robotSvg(x,CROP[r.k]))+'</button>';}).join('')+'</div></div>';}).join('');
+    document.getElementById('parts').innerHTML=ROBOT.filter(function(r){return !(r.k==='hc'&&o.h==='cagoule');}).map(function(r){if(r.k==='l'&&!gearOf(P()).r)return '<div class="rowp"><h3>'+r.label+'</h3><p class="per" style="margin:0">Le bandeau se gagne en devenant Genin, à 50 étoiles.</p></div>';return '<div class="rowp"><h3>'+r.label+'</h3><div class="picks">'+robotKeys(r).map(function(v){var on=o[r.k]===v,x=cleanLook(o);x[r.k]=v;
+      return '<button data-k="'+r.k+'" data-v="'+v+'" aria-pressed="'+on+'" aria-label="'+r.label+' : '+v+'" class="'+(r.c?'sw ':CROP[r.k]?'zoom ':'')+(on?'on':'')+'"'+(r.c?' style="background:'+r.c[v]+'"':'')+'>'+(r.c?'':robotSvg(x,CROP[r.k],null,!gearOf(P()).r))+'</button>';}).join('')+'</div></div>';}).join('');
     screen.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){o[b.dataset.k]=b.dataset.v;draw();};});}
   draw();
   document.getElementById('meRnd').onclick=function(){ROBOT.forEach(function(r){if(r.k!=='g')o[r.k]=pick(robotKeys(r));});draw();};
@@ -1031,14 +1084,14 @@ var POSTER_BTN='<button class="sec" id="posterBtn">Toucher et écouter<small>alp
 /* ---------- home ---------- */
 function renderHome(){if(locked(P())){renderWho();return;}
   M=null;CUR='home';document.getElementById('printzone').classList.remove('show');
-  var p=P(),L=LEVELS[p.level],nr=nextRank(p.stars),pr=prevRank(p.stars),pct=Math.round(100*(p.stars-pr)/(nr-pr));
+  var p=P(),L=LEVELS[p.level],ri=rankIn(p,p.level),e=perStars(p)[p.level],pct=ri===3?100:Math.min(100,Math.round(100*(e-STEPS[ri])/(STEPS[ri+1]-STEPS[ri])));
   var fr=S.subject==='fr',done1=dayCount();title(!FREE?'':fr?'français':'maths');
   screen.innerHTML='<div class="card hero enter"><button class="meBtn" id="meBtn">'+portrait(p)+'<span>Mon ninja</span></button><div style="flex:1">'+
     '<p class="hello">Bonjour, '+esc(p.name)+' !</p>'+
-    '<p class="rank">Rang : <b>'+rank(p.stars)+'</b>, '+etoiles(p.stars)+'</p>'+
+    '<p class="rank">'+rankLine(p)+'</p>'+
     '<div class="rbar"><i style="width:'+pct+'%"></i></div>'+
-    (nr?'<p class="per">Encore '+etoiles(nr-p.stars)+' pour devenir '+rank(nr)+'.</p>':'')+
-    '<p class="per">'+L.label+' ('+L.months+')</p><button class="ghost" id="evoBtn" style="margin-top:10px">Voir mon évolution</button><p class="per syncLine" style="font-size:13px">'+syncLine()+'</p></div></div>'+
+    '<p class="per">'+(ri===3?'Période terminée !':toNext(p,p.level))+'</p>'+
+    '<p class="per">'+L.label+' ('+L.months+')</p><button class="ghost" id="evoBtn" style="margin:10px 8px 0 0">Voir mon évolution</button><button class="ghost" id="ninjasBtn" style="margin-top:10px">Les autres ninjas</button><p class="per syncLine" style="font-size:13px">'+syncLine()+'</p></div></div>'+
     '<div class="profiles">'+S.profiles.map(function(x,i){return '<button class="prof'+(i===S.cur?' on':'')+'" data-p="'+i+'"'+(x.pin?' aria-label="'+esc(x.name)+', avec un code"':'')+'>'+esc(x.name)+(x.pin?LOCK:'')+'</button>';}).join('')+'</div>'+
     (suggestUp()?'<div class="banner"><span>Tous les calculs de cette période sont maîtrisés. La classe est-elle en '+LEVELS[p.level+1].label.toLowerCase()+' ('+LEVELS[p.level+1].months+') ?</span><button id="lvlup">Passer à la '+LEVELS[p.level+1].label.toLowerCase()+'</button></div>':'')+
     '<button class="go" id="day">'+ic('shuriken')+'<span>'+(done1?'Encore une mission !':'Mission du jour')+'<small>'+(done1?dayText(done1):'mots outils et calcul, environ '+DAY+' questions')+'</small></span></button>'+
@@ -1056,7 +1109,7 @@ function renderHome(){if(locked(P())){renderWho();return;}
   document.getElementById('posterBtn').onclick=function(){renderPoster(!FREE||fr?'alphabet':'nombres');};
   var on=function(id,f){var e=document.getElementById(id);if(e)e.onclick=f;};
   on('lvlup',function(){P().level++;note(P(),'periode',P().level);SHEET.level=null;save();renderHome();});
-  on('meBtn',renderRobot);on('evoBtn',renderEvolution);on('go',startMission);on('focusBtn',renderFocus);on('fixBtn',startFix);
+  on('meBtn',renderRobot);on('evoBtn',function(){renderEvolution();});on('ninjasBtn',renderNinjas);on('go',startMission);on('focusBtn',renderFocus);on('fixBtn',startFix);
   on('fullBtn',function(){renderPoster('mots',{after:function(){startMission(null,true);}});});
   on('writeBtn',function(){renderSheet(true);});
   on('learnBtn',function(){openLesson({free:true,op:'+',how:'ligne'});});
@@ -1081,8 +1134,8 @@ var FR_TYPES=Object.keys(TYPES).filter(function(k){return TYPES[k].subj==='fr'&&
 function newRng(){rng=mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0);}
 /* one seed per question, so that a maths question can come back identical in a catch-up mission */
 function seeded(k,L,seed){var keep=rng,n=seed===undefined?Math.floor(rng()*1e9):seed;rng=mulberry32(n);var q=gen(k,L);rng=keep;q.seed=n;q.level=L.id;return q;}
-function ask(k,w,pool){var q=ASK[k](w,pool);q.type=k;return q;}
-function runMission(qs,o){M={qs:qs,i:0,res:[],stars:0,tries:0,level:P().level,fr:!o.day&&S.subject==='fr',steps:o.parts||(o.steps?stepLabels(qs):null),fix:o.fix,catchUp:!!o.catchUp,day:!!o.day,again:o.again,won:[]};
+function ask(k,w,pool){LV=P().level;var q=ASK[k](w,pool);q.type=k;return q;}
+function runMission(qs,o){M={qs:qs,i:0,res:[],stars:0,per:{},met:[],tries:0,level:o.level||P().level,fr:!o.day&&S.subject==='fr',steps:o.parts||(o.steps?stepLabels(qs):null),fix:o.fix,catchUp:!!o.catchUp,day:!!o.day,again:o.again,won:[]};
   M.before=o.before||{};M.slips={};nextStep();}
 /* what comes next: a recap to touch and listen to (planned, or after several mistakes), a question, or the end */
 function nextStep(){if(M.i>=M.qs.length){renderEnd();return;}
@@ -1101,16 +1154,16 @@ function wordRecap(qs){var ws=[],add=function(w){if(w&&ws.indexOf(w)<0&&ws.lengt
 function numberRecap(qs){var a=[];qs.forEach(function(q){var l=q.calc?[q.calc[1],q.calc[0]==='+'?q.calc[1]+q.calc[2]:q.calc[1]-q.calc[2]]:q.blanks||[parseInt(q.key,10)];l.forEach(function(n){if(n>=1&&n<=100&&a.indexOf(n)<0)a.push(n);});});
   return {mark:a,title:a.length?'Petite pause : touche les nombres entourés':'Petite pause : touche des nombres et écoute'};}
 function stepLabels(qs){var n=0,b=qs.map(function(q,i){if(!i||q.type!==qs[i-1].type)n++;return n;});return qs.map(function(q,i){return 'Exercice '+b[i]+' sur '+n+' : '+TYPES[q.type].label.toLowerCase();});}
-function startMission(list,full){/* full: FULL_EACH questions of each exercise, one exercise after another */
-  var L=LEVELS[P().level],fr=S.subject==='fr';list=Array.isArray(list)?list:null;/* list: only these exercises */
-  var ts=list||enabledTypes(L.id,true,S.subject);if(!ts.length){ts=fr?FR_TYPES.slice():['compter','addition'];}
+function startMission(list,full,period){/* full: FULL_EACH questions of each exercise, one exercise after another */
+  var L=LEVELS[period||P().level],fr=S.subject==='fr'&&!period;list=Array.isArray(list)?list:null;/* list: only these exercises */
+  var ts=list||enabledTypes(L.id,true,fr?'fr':'maths');if(!ts.length){ts=fr?FR_TYPES.slice():['compter','addition'];}
   var more=L.id>=2?ts.filter(function(k){return k==='addition'||k==='soustraction';}):[];/* calculation comes up twice as often */
   full=full===true;
   var n=conf().qcount,qs=[],bag=[],usedDraw=false,drawOnly=ts.length===1&&ts[0]==='dessin';/* one drawing per mission, unless nothing else is enabled */
   newRng();
   if(full)ts.forEach(function(k){for(var i=0;i<FULL_EACH;i++)qs.push(seeded(k,L));});
   else while(qs.length<n){if(!bag.length)bag=shuffle(ts.concat(more));var k=bag.pop();if(k==='dessin'&&!drawOnly){if(usedDraw||n<5)continue;usedDraw=true;}qs.push(seeded(k,L));}
-  runMission(qs,{steps:full,again:function(){startMission(list,full);}});}
+  runMission(qs,{steps:full,level:L.id,again:function(){startMission(list,full,period);}});}
 
 /* focus session on words that look alike: listen first (not scored), then practise with these words only */
 function focusWords(ws,n){var out=[];while(out.length<n){var b=shuffle(ws);if(out.length&&b[0]===out[out.length-1])b.push(b.shift());out=out.concat(b);}return out.slice(0,n);}
@@ -1173,12 +1226,12 @@ function cleanSuivi(o){var r={};Object.keys(o).slice(0,600).forEach(function(k){
   if(!(/^[tle]:.{1,30}$/.test(k)||(m&&own(TYPES,m[2])&&GEN[m[2]]))||!Array.isArray(v)||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isInteger(v[1]))return;
   r[k]=[v[0],Math.min(v[1],today()+WAIT[v[0]])];if(isSec(v[2]))r[k].push(v[2]);});return r;}
 function skills(){var on=conf().types;return SKILLS.filter(function(x){return on[x[1]];});}
-function mathKeys(){var l=P().level;return enabledTypes(l,true,'maths').map(function(k){return 'x'+l+':'+k;});}
+function mathKeys(l){l=l||P().level;return enabledTypes(l,true,'maths').map(function(k){return 'x'+l+':'+k;});}
 /* {done, all, pct}: pct also counts the way already covered */
 function mastery(groups){var got=0,all=0,done=0;groups.forEach(function(g){var ok=true;g.forEach(function(k){var b=Math.max(0,Math.min(MASTER,box(k)));got+=b;all+=MASTER;if(b<MASTER)ok=false;});if(ok&&g.length)done++;});
   return {done:done,all:groups.length,pct:all?Math.round(100*got/all):0};}
 function wordMastery(){var sk=skills();return mastery(sk.length?allWords().map(function(w){return sk.map(function(x){return x[0]+':'+w;});}):[]);}
-function mathMastery(){return mastery(mathKeys().map(function(k){return [k];}));}
+function mathMastery(l){return mastery(mathKeys(l).map(function(k){return [k];}));}
 function progressHtml(){var row=function(t,m){return m.all?'<div>'+t+' : <b>'+m.done+' sur '+m.all+'</b><div class="rbar"><i style="width:'+m.pct+'%"></i></div></div>':'';};
   return '<div class="prog2">'+row('Mots maîtrisés',wordMastery())+row('Calculs maîtrisés, '+LEVELS[P().level].label.toLowerCase(),mathMastery())+'</div>';}
 function dayCount(){var d=new Date().toDateString();return P().history.filter(function(h){return h.s==='j'&&new Date(h.d).toDateString()===d;}).length;}
@@ -1236,7 +1289,7 @@ function renderPoster(id,o){o=o||{};M=o.mission||null;title(id==='nombres'?'math
     '<div class="card pshow" id="pshow" aria-live="polite"><p>Touche une case pour l’écouter.</p></div>'+
     '<div class="'+T.cls+(id==='mots'&&items.length<11?' few':'')+'">'+items.map(function(x,i){var c=id==='mots'?'opt '+cardStyle():id==='nombres'?((x%10===0?'ten':'')+(o.mark&&o.mark.indexOf(x)>=0?' mark':'')):'';return '<button class="'+c+'" data-x="'+i+'"'+(id==='mots'?' style="'+tilt()+'"':'')+(id==='alphabet'?' aria-label="Lettre '+x+'"':'')+'>'+T.cell(x)+'</button>';}).join('')+'</div>'+
     '<p class="step" id="pcount" style="margin:14px 0 6px">'+(o.after&&!o.words?'Touches-en quelques-uns, puis continue.':'0 sur '+items.length)+'</p><div class="actions"><button class="big alt" id="pnext">'+(nx?'Suite : '+POSTERS[nx].label.toLowerCase():o.mission&&o.mission.i>0?'Continuer la mission':'Commencer la mission')+'</button></div>';
-  headStars();document.getElementById('quit').onclick=function(){if(M&&M.stars){P().stars+=M.stars;save();}renderHome();};
+  headStars();document.getElementById('quit').onclick=function(){if(M&&M.stars){gain(P());save();}renderHome();};
   var need=o.mark&&o.mark.length?Math.min(3,o.mark.length):Math.min(5,items.length),msg=document.getElementById('pcount'),next=document.getElementById('pnext');
   screen.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){renderPoster(b.dataset.o);};});
   screen.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=items[+b.dataset.x];say(T.say(x),true);
@@ -1265,7 +1318,7 @@ function renderQ(){CUR='q';var q=M.qs[M.i];title(TYPES[q.type].subj==='fr'?'fran
     (q.vis||q.write?'<div class="vis">'+q.vis+'</div>':'')+(q.listen&&!('speechSynthesis' in window)?'<p class="fb bad">La voix n’est pas disponible sur cet appareil.</p>':'')+'<div class="fb" id="fb" aria-live="polite"></div><div class="next" id="next"></div></div>'+
     '<div id="input"></div></div>';
   headStars();
-  document.getElementById('quit').onclick=function(){if(M.stars){P().stars+=M.stars;save();}renderHome();};
+  document.getElementById('quit').onclick=function(){if(M.stars){gain(P());save();}renderHome();};
   document.getElementById('speak').onclick=function(){say(q.speak,true);};
   var ex=document.getElementById('explain');if(ex)ex.onclick=function(){M.t0=null;openLesson({op:q.calc[0],how:q.how||'ligne',not:q.calc,real:M.lock?q.calc:null});};
   var cm=M,ci=M.i;if(S.settings.autoread||q.listen)setTimeout(function(){if(M===cm&&M.i===ci&&!M.lock)say(q.speak);},250);
@@ -1376,7 +1429,8 @@ function setupWrite(q,inp){inp.innerHTML='<div class="actions"><button class="bi
 function wrong(){var m=M;clearTimeout(M.sayT);M.tries++;tone('bad');M.phrase=phrase('retry',RETRY);M.sayT=setTimeout(function(){if(M===m)say(m.phrase);},0);}
 function done(ok,keepFb,quiet){clearTimeout(M.sayT);if(!ok&&!quiet)say(phrase('missed',MISSED));var spoken=false,waiting=false;M.lock=true;M.res[M.i]=ok;var q=M.qs[M.i];var p=P();
   var st=p.stats[q.type]||(p.stats[q.type]={ok:0,tot:0});st.tot++;if(ok)st.ok++;slip(q,ok);trackFix(q,ok&&M.tries===0);track(q,ok&&M.tries===0);clock(q);
-  if(ok&&M.tries===0){M.stars++;}
+  if(ok&&M.tries===0){M.stars++;var pl=q.level||M.level;M.per[pl]=(M.per[pl]||0)+1;}
+  if(own(MEET,q.who[0])){p.ninjas=p.ninjas||[];if(p.ninjas.indexOf(q.who[0])<0){p.ninjas.push(q.who[0]);M.met.push(q.who[0]);}}
   save();headStars();
   if(ok){tone('good');throwShuriken();jumpMascot();var pr=phrase('praise',PRAISE);say(pr,false,function(){spoken=true;if(waiting)go();});fb(pr+(M.tries===0?' +1 étoile':''),'good');}
   else if(!keepFb)fb('La bonne réponse est affichée en '+(q.choices?'vert':'orange')+'.','bad');
@@ -1389,15 +1443,17 @@ function done(ok,keepFb,quiet){clearTimeout(M.sayT);if(!ok&&!quiet)say(phrase('m
   if(ok)M.timer=setTimeout(function(){if(M!==m)return;if(spoken)go();else{waiting=true;M.timer=setTimeout(go,3000);}},PAUSE);}
 
 function renderEnd(){CUR='end';var p=P();var ok=M.res.filter(Boolean).length,n=M.qs.length;
-  var was=rankIdx(p.stars);p.stars+=M.stars;p.missions++;var h={d:Date.now(),level:M.level,ok:ok,n:n};if(M.day)h.s='j';else if(M.fr)h.s='fr';if(M.catchUp)h.r=1;p.history.push(h);if(p.history.length>60)p.history=p.history.slice(-60);save();
+  var was=LEVELS.map(function(L){return L&&L.id?rankIn(p,L.id):0;}),wasBest=bestRank(p),met=M.met;gain(p);p.missions++;finishPeriods(p);var h={d:Date.now(),level:M.level,ok:ok,n:n};if(M.day)h.s='j';else if(M.fr)h.s='fr';if(M.catchUp)h.r=1;p.history.push(h);if(p.history.length>60)p.history=p.history.slice(-60);save();
   var earned=M.stars,again=M.again,wasFix=M.catchUp,day=M.day,won=M.won.filter(function(w,i,a){return a.indexOf(w)===i;}),left=day?0:fixes().length;M=null;headStars();tone('end');petals(ok/n>=0.7?40:15);
+  var up=LEVELS.slice(1).map(function(L){return L.id;}).filter(function(l){return rankIn(p,l)>was[l];}).pop();
   var rows='';for(var i=0;i<earned;i++)rows+='<span style="animation-delay:'+(0.6+i*0.12)+'s;display:inline-block">'+ic('star')+'</span>';
   screen.innerHTML='<div class="card end enter"><div class="scroll-big"><h2>'+(day?'Mission du jour terminée !':'Mission terminée !')+'</h2>'+
     '<p class="score">'+ok+' bonne'+(ok>1?'s':'')+' réponse'+(ok>1?'s':'')+' sur '+n+'</p>'+
     '<div class="starsrow">'+(rows||'<span>Pas d’étoile cette fois : on recommence ?</span>')+'</div></div><br>'+
     '<div class="stamp">'+(ok/n>=0.8?'Mission<br>accomplie':ok/n>=0.5?'Bon<br>travail':'Courage<br>ninja')+'</div>'+
-    '<p class="rank">Rang : <b>'+rank(p.stars)+'</b>, '+etoiles(p.stars)+'</p>'+
-    (rankIdx(p.stars)>was?'<div class="newrank" id="newRank">'+portrait(p)+'<p><b>Nouveau rang : '+rank(p.stars)+' !</b><br>Ton ninja gagne '+rankGear(rankIdx(p.stars))+'.</p></div>':'')+
+    '<p class="rank">'+rankLine(p)+'</p>'+
+    (up?'<div class="newrank" id="newRank">'+portrait(p)+'<p><b>'+LEVELS[up].label+', nouveau rang : '+RANKS[rankIn(p,up)]+' !</b>'+(rankIn(p,up)===3?'<br>Période terminée : '+danName(dans(p))+' !':'')+(bestRank(p)>wasBest?'<br>Ton ninja gagne '+RANK_GEAR[bestRank(p)]+'.':'')+'</p></div>':'')+
+    (met.length?'<div class="met" id="met"><p><b>'+(met.length>1?'Nouveaux ninjas rencontrés':'Nouveau ninja rencontré')+' :</b></p><div>'+met.map(function(n){return '<span class="who">'+ninjaSvg(MEET[n])+esc(n)+'</span>';}).join('')+'</div></div>':'')+
     (day?'<p class="per">'+(won.length?'Nouveaux mots maîtrisés : <b>'+won.map(esc).join(', ')+'</b>':dayText(dayCount()).replace(/^d/,'D')+'.')+'</p>'+progressHtml():'')+
     (left?'<p class="per">'+aRevoir(left)+'</p>':wasFix?'<p class="per">Toutes les erreurs sont corrigées !</p>':'')+
     '<div class="actions">'+(left?'<button class="big" id="fix2">Mission rattrapage</button>':'')+(wasFix?'':'<button class="big'+(left?' alt':'')+'" id="again2">'+(day?'Encore une !':'Nouvelle mission')+'</button>')+'<button class="big alt" id="home2">Accueil</button></div></div>';
@@ -1564,6 +1620,8 @@ function cleanProfile(r){if(!isObj(r)||typeof r.name!=='string'||!r.name.trim())
   if(Array.isArray(r.revoir))p.revoir=r.revoir.map(cleanFix).filter(Boolean).slice(-FIX_MAX);
   if(isObj(r.suivi))p.suivi=cleanSuivi(r.suivi);
   if(isObj(r.look))p.look=cleanLook(r.look);
+  if(isObj(r.periodes)){p.periodes={};LEVELS.slice(1).forEach(function(L){var x=r.periodes[L.id];if(!isObj(x))return;var y={e:count0(x.e)};if(isDay(x.j))y.j=x.j;p.periodes[L.id]=y;});}
+  if(Array.isArray(r.ninjas))p.ninjas=NINJAS.map(function(n){return n[0];}).filter(function(n){return r.ninjas.indexOf(n)>=0;});
   if(isPin(r.pin))p.pin=r.pin;var rg=cleanReglages(r.reglages);if(rg)p.reglages=rg;
   if(isObj(r.temps)){p.temps={};Object.keys(r.temps).forEach(function(k){var a=r.temps[k];if(!own(TYPES,k)||!Array.isArray(a))return;a=a.filter(isSec).slice(-10);if(a.length)p.temps[k]=a;});}
   if(Array.isArray(r.journal))p.journal=r.journal.filter(function(x){return isObj(x)&&isDay(x.d)&&((x.k==='periode'&&isLevel(x.v))||(x.k==='acquis'&&typeof x.v==='string'&&/^([tle]|x[1-5]):.{1,30}$/.test(x.v)));}).map(function(x){return {d:x.d,k:x.k,v:x.v};}).slice(-JOURNAL_MAX);
@@ -1687,7 +1745,7 @@ function renderParent(){var p=P(),st=S.settings,cf=conf();var pan=document.getEl
 document.getElementById('parentModal').addEventListener('click',function(e){if(e.target.id==='parentModal')closeParent();});
 
 /* test hook */
-window.__mn={robot:{ROBOT:ROBOT,svg:robotSvg},save:P,phrases:{praise:PRAISE,retry:RETRY,missed:MISSED},today:today,rank:rank,nextRank:nextRank,ninjas:function(){return NINJAS.map(function(n){return [n[0],ninjaSvg(n)];});},lineSteps:lineSteps,colSteps:colSteps,mots:allWords,suggestUp:suggestUp,gen:function(t,l,seed){rng=mulberry32(seed);return gen(t,LEVELS[l]);},buildSheet:buildSheet,mot:mot,LEVELS:LEVELS,TYPES:TYPES,state:function(){return M;}};
+window.__mn={robot:{ROBOT:ROBOT,svg:robotSvg},save:P,phrases:{praise:PRAISE,retry:RETRY,missed:MISSED},today:today,ranks:function(p){return {par:perStars(p),best:bestRank(p),dans:dans(p),now:RANKS[rankIn(p,p.level)]};},NINJAS:NINJAS,ninjas:function(){return NINJAS.map(function(n){return [n[0],ninjaSvg(n)];});},lineSteps:lineSteps,colSteps:colSteps,mots:allWords,suggestUp:suggestUp,gen:function(t,l,seed){rng=mulberry32(seed);return gen(t,LEVELS[l]);},buildSheet:buildSheet,mot:mot,LEVELS:LEVELS,TYPES:TYPES,state:function(){return M;}};
 
 renderHome();
 startSync();

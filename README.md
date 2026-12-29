@@ -29,7 +29,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Calcul** : additions et soustractions en ligne et en colonnes, doubles et moitiés, nombre qui manque, décomposer un nombre, trois nombres, égal ou pas égal, explications pas à pas (« Apprendre à calculer », « Explique-moi »).
 - **Mission du jour** : 15 questions enchaînées (erreurs à revoir, mots outils, calcul), à refaire autant de fois qu'on veut. Les acquis reviennent après 1, 3, 7, 14 puis 30 jours.
 - **Exercices libres** : accès direct à chaque exercice et aux fiches.
-- **Mon ninja** : chaque enfant compose son portrait. « Voir mon évolution » montre la pièce gagnée à chaque rang et l'arme de chaque période.
+- **Mon ninja** : chaque enfant compose son portrait. « Voir mon évolution » montre les rangs, qui recommencent à chaque période, et les calculs maîtrisés. « Les autres ninjas » montre ceux déjà rencontrés.
 - **Temps de réponse** (espace parent) : par exercice, et mots encore hésitants.
 - **Journal** (espace parent) : dates des nouveaux mots, des acquis et des changements de période.
 - **Toucher et écouter** : alphabet en trois écritures, nombres de 1 à 100, mots outils. Non noté.

@@ -48,21 +48,50 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.click('[data-del="1"]'); await pg.fill('#delName', 'papa'); if (SHOTS) await pg.screenshot({ path: 'parent.png' });
   await pg.click('#delYes'); s = await st(); ok(s.profiles.map(p => p.name).join() === 'Paolo,Luca' && s.gone.papa, 'supprimé'); await pg.click('#pclose'); ok(/Paolo/.test(await text('.hello')), 'le joueur reste');
 
-  // évolution : chaque rang et chaque période change le ninja
+  // évolution : chaque période a ses rangs, chaque rang et chaque période change le ninja
   const look = sel => pg.$$eval(sel, e => e.map(x => x.innerHTML));
   await pg.click('#evoBtn');
-  for (const id of ['#evoRanks', '#evoPer']) { const l = await look(id + ' .mascot'); ok(new Set(l).size === l.length && l.length >= 5, id + ' : chaque étape est différente'); }
-  ok(await pg.$$eval('#evoRanks .now', e => e.length) === 1 && /Genin/.test(await text('#evoRanks .now')) && /Période 2/.test(await text('#evoPer .now')), 'étape actuelle');
+  for (const [id, n] of [['#evoRanks', 4], ['#evoPer', 5]]) { const l = await look(id + ' .mascot'); ok(new Set(l).size === l.length && l.length === n, id + ' : chaque étape est différente'); }
+  ok(await pg.$$eval('#evoRanks .now', e => e.length) === 1 && /Genin/.test(await text('#evoRanks .now')) && /Période 2.*Genin.*147 étoiles/.test(await text('#evoPer .now')), 'étape actuelle');
+  ok(/Apprenti.*0 étoile/.test(await text('[data-per="1"]')) && !/terminée/i.test(await text('[data-per="1"]')), 'période passée : seulement ce qui a été fait');
   if (SHOTS) await pg.screenshot({ path: 'evolution.png', fullPage: true });
-  await pg.click('#quit'); await pg.click('.prof[data-p="1"]'); await pg.click('#evoBtn'); ok(/4e dan/.test(await text('#evoRanks .now')), 'rang : ' + await text('#evoRanks .now')); if (SHOTS) await pg.screenshot({ path: 'evolution2.png', fullPage: true });
-  await pg.setViewportSize({ width: 375, height: 700 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'téléphone'); await pg.click('#quit'); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'téléphone, accueil'); if (SHOTS) await pg.screenshot({ path: 'tel.png' });
+  await pg.click('[data-per="3"]'); ok(/pas encore commencé/.test(await text('#evoOne')) && !(await pg.$('#perGo')), 'période à venir');
+  await pg.click('[data-per="1"]'); ok(/Période 1/.test(await text('#evoOne')) && await pg.$$eval('.evocalc li', e => e.length) > 10, 'détail d’une période passée');
+  await pg.setViewportSize({ width: 375, height: 700 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'téléphone'); if (SHOTS) await pg.screenshot({ path: 'evolution-tel.png', fullPage: true });
   await pg.setViewportSize({ width: 1180, height: 820 });
+  await pg.click('#perGo'); ok(await pg.evaluate(() => window.__mn.state().qs.every(q => q.level === 1)), 's’entraîner sur une période passée'); await pg.click('#quit');
+
+  // rang par période, ancien total gardé, Jônin seulement avec tous les calculs maîtrisés
+  const r = await pg.evaluate(() => { const f = window.__mn.ranks, h = (level, ok) => ({ d: 1, level, ok, n: 10 }), P = (level, stars, x) => ({ level, stars, history: [], ...x });
+    return { a: f(P(2, 93)), b: f(P(2, 90, { history: [h(1, 10), h(2, 5)] })), c: f(P(3, 800)), d: f(P(3, 500, { periodes: { 1: { e: 310, j: '2026-11-01' }, 2: { e: 100 } } })), e: f(P(2, 5, { periodes: { 2: { e: 90 } } })) }; });
+  ok(r.a.par[2] === 93 && r.a.now === 'Genin' && r.b.par[1] === 60 && r.b.par[2] === 30, 'étoiles d’avant réparties'); ok(r.c.now === 'Chûnin' && r.c.dans === 0, '300 étoiles ne suffisent pas pour Jônin');
+  ok(r.d.now === 'Genin' && r.d.par[3] === 90 && r.d.best === 3 && r.d.dans === 1, 'nouvelle période : le rang recommence, les pièces restent'); ok(Object.values(r.e.par).reduce((x, y) => x + y) === 5, 'jamais plus que le total');
 
   // nouveau rang en fin de mission : 147 + 5 étoiles
-  await pg.click('.prof[data-p="0"]'); await parent(); await pg.click('[data-q="5"]'); await pg.click('#pclose');
+  await parent(); await pg.click('[data-q="5"]'); await pg.click('#pclose');
   await pg.click('#freeBtn'); await pg.click('[data-s="fr"]'); await pg.click('[data-only="fr-montrer"]');
   for (let i = 0; i < 5; i++) { await pg.click('#pyes'); await pg.click('#go2'); }
-  ok(/Chûnin/.test(await text('#newRank')) && /épaulières/.test(await text('#newRank')), 'nouvelle pièce annoncée'); if (SHOTS) await pg.screenshot({ path: 'rang.png' });
+  ok(/Période 2.*Chûnin/.test(await text('#newRank')) && /rouleau/.test(await text('#newRank')), 'nouvelle pièce annoncée'); if (SHOTS) await pg.screenshot({ path: 'rang.png', fullPage: true });
+  s = await st(); ok(s.profiles[0].stars === 152 && s.profiles[0].periodes[2].e === 152, 'étoiles comptées dans la période'); const met = s.profiles[0].ninjas; ok(met.length > 0 && /rencontré/.test(await text('#met')), 'ninjas rencontrés');
+
+  // les autres ninjas : gris tant qu'ils ne sont pas vus
+  await pg.click('#home2'); await pg.click('#ninjasBtn'); const g = await pg.$$eval('[data-ninja]', e => e.map(x => [x.dataset.ninja, x.classList.contains('later')]));
+  ok(g.length >= 24 && g.every(([n, grey]) => grey !== met.includes(n)), 'galerie'); if (SHOTS) await pg.screenshot({ path: 'ninjas.png', fullPage: true });
+  await pg.setViewportSize({ width: 375, height: 700 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'galerie, téléphone'); await pg.setViewportSize({ width: 1180, height: 820 }); await pg.click('#quit');
+  ok(await pg.evaluate(() => { const T = window.__mn, lv = Object.fromEntries(T.NINJAS.map(n => [n[0], n[3]])); return [1, 2, 3, 4, 5].every(l => { let top = 0; for (let i = 0; i < 300; i++) { const w = T.gen('addition', l, i).who[0]; if (lv[w] > l) return false; if (lv[w] === l) top++; } return top > 120; }); }), 'personnages expérimentés dans les périodes avancées');
+
+  // Jônin : période 1 terminée grâce au dernier calcul, premier dan ; jamais perdu ensuite
+  await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')), p = s.profiles[0]; p.level = 1; p.stars = 452; p.periodes = { 1: { e: 298 }, 2: { e: 154 } }; p.reglages.types = Object.fromEntries(Object.keys(window.__mn.TYPES).map(k => [k, k === 'fr-montrer' || k === 'addition'])); p.suivi['x1:addition'] = [3, 99999]; localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); });
+  await reload(); ok(/Chûnin/.test(await text('.rank')), 'pas encore Jônin'); await pg.click('#freeBtn'); await pg.click('[data-only="fr-montrer"]');
+  for (let i = 0; i < 5; i++) { await pg.click('#pyes'); await pg.click('#go2'); }
+  ok(/Période 1.*Jônin/.test(await text('#newRank')) && /1er dan/.test(await text('#newRank')) && /soleil/.test(await text('#newRank')), 'Jônin'); if (SHOTS) await pg.screenshot({ path: 'jonin.png' });
+  await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')), p = s.profiles[0]; p.level = 2; p.suivi['x1:addition'] = [0, 1]; localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); });
+  await reload(); await pg.click('#evoBtn'); ok(/Jônin/.test(await text('[data-per="1"]')) && /terminée/.test(await text('[data-per="1"]')) && /Chûnin/.test(await text('[data-per="2"]')), 'Jônin gardé'); if (SHOTS) await pg.screenshot({ path: 'evolution2.png', fullPage: true }); await pg.click('#quit');
+
+  // le bandeau vient avec Genin ; les pièces des rangs ne remplacent rien de ce que l'enfant a choisi
+  await pg.click('.prof[data-p="1"]'); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1')); s.profiles[1].stars = 0; localStorage.setItem('mathsNinja.v1', JSON.stringify(s)); }); await reload();
+  await pg.click('#meBtn'); ok(!(await pg.$('[data-k="l"]')) && /devenant Genin/.test(await text('#parts')), 'pas de bandeau pour un apprenti'); if (SHOTS) await pg.screenshot({ path: 'apprenti.png', fullPage: true }); await pg.click('#quit');
+  ok(await pg.evaluate(() => { const { ROBOT, svg } = window.__mn.robot, inner = x => x.replace(/^<svg[^>]*>|<\/svg>$/g, ''); return ROBOT.every(r => (r.v || Object.keys(r.c)).every(v => { const o = { h: 'courts', [r.k]: v }, plain = inner(svg(o)); return svg(o, null, { r: 3, w: 2, d: 0 }).includes(plain) && svg(o, null, { r: 1, w: 5, d: 0 }).includes(plain); })); }), 'choix de l’enfant intacts sous les pièces des rangs');
   ok(!errs.length, 'erreurs de page ' + errs);
   await b.close();
   console.log('profils et évolution: ' + (failed ? failed + ' échec(s)' : 'OK'));

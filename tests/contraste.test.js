@@ -24,7 +24,7 @@ const scan = () => {
     const see = async name => { const r = await pg.evaluate(scan); for (const k in r) { failed++; console.error('FAIL ' + mode + ', ' + name + ' : ' + k + ' contraste ' + r[k]); } };
     await pg.goto(URL_APP); await see('accueil');
     await pg.click('#meBtn'); await see('mon ninja'); await pg.click('#quit');
-    await pg.click('#evoBtn'); await see('évolution'); await pg.click('#quit');
+    await pg.click('#evoBtn'); await see('évolution'); await pg.click('#ninjasBtn'); await see('les ninjas'); await pg.click('#quit');
     await pg.click('#freeBtn'); await see('exercices libres, maths');
     await pg.click('[data-s="fr"]'); await see('exercices libres, français');
     await pg.click('[data-only="fr-montrer"]'); await see('question de français'); await pg.click('#quit');

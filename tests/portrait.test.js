@@ -8,7 +8,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => { if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: ['Paolo', 'Luca'].map(name => ({ name, level: 2, stars: 5, missions: 1, stats: {}, history: [] })), cur: 0, settings: { qcount: 5, sound: false, autoread: false, types: {} } })); });
+  await ctx.addInitScript(() => { if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: ['Paolo', 'Luca'].map(name => ({ name, level: 2, stars: 55, missions: 1, stats: {}, history: [] })), cur: 0, settings: { qcount: 5, sound: false, autoread: false, types: {} } })); });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(5000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL_APP);

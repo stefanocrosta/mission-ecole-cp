@@ -27,7 +27,7 @@
 ## Données
 - Local : `localStorage['mathsNinja.v1']` = `{profiles[], cur, settings{qcount, sound, autoread, types, updated}}`. Ne pas casser ce format (données existantes sur les tablettes) : ajouter des champs, ne pas renommer.
 - Base de l'artifact (synchronisation, dernier écrit gagne) :
-  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, look, temps, reglages, pin, updated}` (champs listés dans `PFIELDS`).
+  - `profiles/<slugify(prénom)>` : `{name, level, stars, missions, stats, history, revoir, suivi, journal, look, temps, reglages, pin, periodes, ninjas, updated}` (champs listés dans `PFIELDS`).
     Profil supprimé ou renommé : le document devient `{supprime: date, updated}` (jamais effacé), pour qu'un appareil éteint ne le renvoie pas. À ignorer dans les sauvegardes manuelles. `S.gone` : suppressions pas encore confirmées par la base.
   - `settings/famille` : `{qcount, types, mots, motsLe, ecriture, updated}` : anciens réglages communs, plus modifiés par l'appli, valeurs de départ de chaque enfant. Son et voix restent par appareil.
 - Réglages par enfant : `p.reglages` = seulement ce qu'un parent a changé (`qcount`, `types`, `mots`, `motsLe`, `ecriture`) ; toujours lire avec `conf()` et écrire avec `setConf()`, jamais `S.settings` directement.
@@ -51,7 +51,8 @@
 - `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Mission du jour et acquis
-- Trois notions séparées : **étoiles et rang** (effort, sans fin : un « dan » tous les 150 après Jônin), **acquis** (`p.suivi`), **période** (programme scolaire, décidée par le parent).
+- **Étoiles** : effort, total `p.stars` jamais diminué. **Rang** : recommence à chaque période (`RANKS`, `STEPS` : 0, 50, 150, 300 étoiles de la période). **Acquis** : `p.suivi`. **Période** : programme scolaire, décidée par le parent.
+- `p.periodes` = `{période: {e: étoiles, j: jour où elle a été terminée}}`. Une étoile va à la période de sa question (`gain`). Toujours lire avec `perStars(p)`, qui répartit les étoiles sans période selon `history`. Jônin = 300 étoiles **et** tous les calculs de la période maîtrisés ; jamais perdu ensuite (`j`). Un « dan » par période terminée.
 - `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
 - `startDay()` : 15 questions = 3 erreurs au plus, 7 mots (`pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
 - Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
@@ -59,7 +60,9 @@
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `conf().motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
-- « Voir mon évolution » (`renderEvolution`) : une pièce par rang (`rankGear` : sangle, épaulières, bandeau doré, puis une médaille par dan) et une arme par période (`WEAPONS`), dessinées par `robotSvg(look, null, {r, w})`. Chaque étape doit rester visiblement différente.
+- « Voir mon évolution » (`renderEvolution(période)`) : les périodes, puis le détail de celle choisie (rangs, calculs maîtrisés, bouton pour s'y entraîner). Pièces par rang (`RANK_GEAR`) : bandeau à partir de Genin, grand rouleau, soleil d'or ; une médaille par dan ; une arme par période (`WEAPONS`). Le portrait garde les pièces du meilleur rang (`bestRank`). Ces pièces sont dessinées derrière ou à côté du ninja : ne jamais cacher ni recolorer ce que l'enfant a choisi (vérifié par un test). Chaque étape doit rester visiblement différente.
+- « Les autres ninjas » (`renderNinjas`) : gris tant que l'enfant n'a pas répondu à une de leurs questions (`p.ninjas`). `NINJAS[i][3]` = première période ; les personnages plus âgés et plus expérimentés viennent avec les périodes avancées (`ninja()`, `LV`). Nouveau personnage : l'ajouter à `NINJAS` **et** à `LOOKS`, au même rang.
+- Prévu : exercices pour le deuxième enfant ; garder rangs, périodes et ninjas indépendants d'un niveau précis (boucles sur `LEVELS`).
 - Temps de réponse (`clock`) : `p.temps = {type: 10 derniers temps en s}` et `p.suivi[clé][2]`. Montrés dans l'espace parent seulement, jamais à l'enfant ; sans effet sur les acquis.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
 

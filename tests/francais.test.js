@@ -133,7 +133,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.click('#again2'); ok(await pg.$('.step') && await pg.evaluate(() => window.__mn.state().qs.length) === 12, 'on peut recommencer le complet'); await pg.click('#quit');
 
   // un ninja différent par prénom
-  ok(await pg.evaluate(() => { const n = window.__mn.ninjas(); return n.length === 12 && new Set(n.map(x => x[1].replace(/#\w{6}/g, ''))).size === 12; }), '12 silhouettes différentes');
+  ok(await pg.evaluate(() => { const n = window.__mn.ninjas(); return n.length >= 24 && new Set(n.map(x => x[1].replace(/#\w{6}/g, ''))).size === n.length && new Set(n.map(x => x[0])).size === n.length; }), 'silhouettes différentes');
 
   // mission mélangée : seulement du français
   await pg.click('#go');
