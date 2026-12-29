@@ -616,7 +616,7 @@ var OBJ=[{id:'shuriken',s:'shuriken',p:'shurikens'},{id:'kunai',s:'kunai',p:'kun
    Build: leg length, body height, half width of the body, head half width, head half height. */
 var LOOKS=[[20,30,15,20,18,'scarf ramen'],[33,34,11,15,17,'sword'],[27,27,11,17,17,'gloves sash'],[36,36,13,15,17,'patch book'],[19,28,13,19,18,'glow'],[38,30,9,16,17,'brows wraps'],
  [18,28,14,19,17,'gourd sand'],[33,35,10,14,17,'shadow cloud'],[25,38,24,22,19,'scarf onigiri'],[30,29,10,18,18,'sash flower'],[30,38,13,16,16,'robe glow'],[26,34,15,17,17,'vest book'],
- [31,28,11,17,17,'buns scroll'],[26,31,14,18,16,'dog'],[34,33,12,16,18,'collar glasses bugs'],[34,30,11,17,16,'fan sash'],[27,36,16,17,17,'ears puppet'],
+ [31,28,11,17,17,'buns scroll'],[26,31,14,18,16,'dog'],[34,33,12,16,18,'collar glasses bugs'],[34,30,11,17,16,'fan sash'],[27,36,16,17,17,'ears paint puppet'],
  [37,37,16,16,16,'brows wraps vest'],[33,38,17,17,17,'chin vest blades'],[34,34,11,16,17,'robe petals'],[32,40,19,19,18,'scroll frog'],[31,36,14,17,18,'robe gem slug'],[37,36,12,15,17,'cape kunai'],[35,38,11,15,18,'cape collar crow']];
 /* Heads, same order: [hair, its colour, mouth, skin]; null: hooded. Length and colour may recall the character, never its exact hairstyle or face marks. */
 var HEADS=[['mess','#f0c24a','grin'],['side','#262a36','flat'],['bob','#e59ab8','smile'],null,['long','#343a5e','smile'],['bowl','#22201f','grin'],
@@ -661,7 +661,8 @@ function ninjaSvg(who){var k=LOOKS[NINJAS.indexOf(who)]||LOOKS[0],c=who[2],l=k[0
   if(hd){var hl=hs.bowl||hs.bob?hy+7:hs.long||hs.mane?hy+9:hy+1;f+=dot(X-rx+1,hy+4,3.2,SK)+dot(X+rx-1,hy+4,3.2,SK)+oval(X,hy+1,rx-1,ry-1,SK);
     f+=path('M'+(X-rx-1)+' '+hl+'Q'+(X-rx-3)+' '+(hy-ry-3)+' '+X+' '+(hy-ry-3)+'Q'+(X+rx+3)+' '+(hy-ry-3)+' '+(X+rx+1)+' '+hl+'L'+(X+rx-3)+' '+(hy-4)+'Q'+X+' '+(hy-9)+' '+(X-rx+3)+' '+(hy-4)+'Z',HC);
     if(hs.mess)f+=path('M'+(X-rx-1)+' '+(hy-4)+'L'+(X-rx-5)+' '+(hy-11)+'L'+(X-rx+1)+' '+(hy-10)+'L'+(X-rx+1)+' '+(hy-ry-2)+'L'+(X-6)+' '+(hy-ry+1)+'L'+(X-1)+' '+(hy-ry-8)+'L'+(X+5)+' '+(hy-ry+1)+'L'+(X+rx-1)+' '+(hy-ry-3)+'L'+(X+rx-1)+' '+(hy-10)+'L'+(X+rx+5)+' '+(hy-12)+'L'+(X+rx+1)+' '+(hy-4)+'Z',HC);}
-  else f+=oval(X,hy,rx,ry,c)+'<rect x="'+(X-rx*.8)+'" y="'+(hy-2)+'" width="'+rx*1.6+'" height="11" rx="5.5" fill="'+SK+'"/>';
+  else f+=oval(X,hy,rx,ry,c)+'<rect x="'+(X-rx*.8)+'" y="'+(hy-2)+'" width="'+rx*1.6+'" height="'+(on.paint?18:11)+'" rx="'+(on.paint?8:5.5)+'" fill="'+SK+'"/>';
+  if(on.paint)f+=[-1,1].map(function(m){return line('M'+(X+m*rx*.68)+' '+(hy+6.5)+'L'+(X+m*rx*.36)+' '+(hy+9)+'M'+(X+m*rx*.6)+' '+(hy+11)+'L'+(X+m*rx*.36)+' '+(hy+12.5),'#7a3fa0',2.4);}).join('')+line('M'+X+' '+(hy-1)+'V'+(hy+5),'#7a3fa0',2.4)+line('M'+(X-3)+' '+(hy+11)+'h6','#7a3b2e',1.6);/* own pattern, not the one of the series */
   var ex=rx*.38;if(on.glasses)f+=dot(X-ex,hy+3.5,5,'#1d1d1f')+dot(X+ex,hy+3.5,5,'#1d1d1f')+line('M'+(X-ex)+' '+(hy+2.5)+'H'+(X+ex),'#1d1d1f',2);else f+=(on.patch?'':dot(X-ex,hy+3.5,2.7,'#1d1d1f'))+dot(X+ex,hy+3.5,2.7,'#1d1d1f');
   if(on.brows)f+=line('M'+(X-ex-4)+' '+(hy-.5)+'h7M'+(X+ex-3)+' '+(hy-.5)+'h7','#1d1d1f',3.4);
   f+=on.patch?path('M'+(X-rx+.5)+' '+(hy-4)+'Q'+X+' '+(hy-14)+' '+(X+rx-1)+' '+(hy-9)+'L'+(X+rx-.5)+' '+(hy-3)+'Q'+(X+3)+' '+(hy-4)+' '+(X-1)+' '+(hy+9)+'L'+(X-rx+1)+' '+(hy+8)+'Z',D):'<path d="M'+(X-rx+1.5)+' '+(hy-6)+'Q'+X+' '+(hy-11)+' '+(X+rx-1.5)+' '+(hy-6)+'" fill="none" stroke="'+D+'" stroke-width="'+(on.brows?4:6)+'"/>';
