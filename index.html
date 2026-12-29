@@ -890,7 +890,7 @@ function qCard(n,how,o){return {v:n,al:'Carte : '+mot(n),h:how==='de'?die(n):how
 GEN['ps-combien']=function(L){var n=R(1,L.q),o=pick(PSOBJ),hows=['obj','de','main'],how=pick(hows),mix=L.n>=3&&rng()<.5,ns=near(n,L,L.n===1?1:2);
   var t=mix?'Touche la carte où il y en a '+mot(n)+'.':how==='de'?'Touche la carte avec '+mot(n)+' point'+(n>1?'s':'')+'.':how==='main'?'Touche la main qui montre '+mot(n)+' doigt'+(n>1?'s':'')+'.':'Touche la carte avec '+nb(n,o)+'.';
   return psQ(t,'',ns.map(function(k){return qCard(k,mix?pick(hows):how,o);}),n,'Il y en a '+mot(n)+'.',n+how);};
-GEN['ps-donne']=function(L){var n=R(1,L.q),o=pick(PSOBJ);return psQ('Mets '+nb(n,o)+' dans la boîte.','<div class="bigbox" aria-label="La boîte"></div>',null,null,'Voilà '+nb(n,o)+' dans la boîte.',n+o.id,{give:{n:n,o:o,stock:L.q+2}});};
+GEN['ps-donne']=function(L){var n=R(1,L.q),o=pick(PSOBJ);return psQ('Touche '+nb(n,o)+' pour '+(n>1?'les':o.id==='fleur'?'la':'le')+' mettre dans la boîte. Puis touche le bouton vert.','<div class="bigbox" aria-label="La boîte"></div>',null,null,'Voilà '+nb(n,o)+' dans la boîte.',n+o.id,{give:{n:n,o:o,stock:L.q+2}});};
 GEN['ps-encore']=function(L){var a=R(1,L.q-1),n=a+1,o=pick(PSOBJ),how=L.n>=3?pick(['obj','de','main']):'obj',un=o.id==='fleur'?'une':'un';
   return psQ(cap(nb(a,o))+', et encore '+un+'. Combien en tout ?','<div class="bigbox">'+new Array(a+1).join(ic(o.id))+'<span class="come">'+ic(o.id)+'</span></div>',near(n,L,L.n===1?1:2).map(function(k){return qCard(k,how,o);}),n,cap(mot(a))+' et un, ça fait '+mot(n)+'.',a+o.id);};
 GEN['ps-plus']=function(L){var s=R(1,L.n<3?2:3),b=R(Math.max(s*2,s+2),Math.min(8,s*3+1)),o=pick(PSOBJ),less=L.n>=3&&rng()<.4,trap=L.n>=3;/* trap: few big objects against many small ones */

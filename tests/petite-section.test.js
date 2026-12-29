@@ -30,7 +30,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
           for (let s = 1; s <= 250; s++) { const q = T.gen(t, l, s), no = w => bad.push([t, l, s, w]); (seen[t] = seen[t] || new Set()).add(q.key);
             if (/\d/.test(q.text + q.sol)) no('chiffre'); if (/undefined|NaN/.test(q.text + q.speak + q.vis + q.sol + JSON.stringify(q.choices || ''))) no('texte');
             if (!q.soft || !q.speak) no('consigne parlée');
-            if (q.give) { if (q.give.n > max[l] || q.give.n < 1 || q.give.stock <= q.give.n) no('quantité'); continue; }
+            if (q.give) { if (!/^Touche .* pour (le|la|les) mettre dans la boîte\. Puis touche le bouton vert\.$/.test(q.text) || /pour les/.test(q.text) !== q.give.n > 1) no(q.text); if (q.give.n > max[l] || q.give.n < 1 || q.give.stock <= q.give.n) no('quantité'); continue; }
             const v = q.choices.map(c => c.v); if (v.filter(x => x === q.ans).length !== 1 || new Set(v).size !== v.length || v.length < 2 || v.length > 4) no('choix ' + v);
             if (/combien|encore/.test(t) && (q.ans > max[l] || q.ans < 1)) no('quantité ' + q.ans);
             if (t === 'ps-plus') { const k = q.choices.map(c => (c.h.match(/#/g) || []).length), i = v.indexOf(q.ans), o = k[1 - i], m = /moins/.test(q.text); if (m ? k[i] * 2 > o : k[i] < o * 2) no('écart ' + k); }

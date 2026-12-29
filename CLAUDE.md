@@ -70,7 +70,7 @@
 
 ## Petite Section (Luca)
 - Référence : programme de l'école maternelle (Éduscol, « À aborder avant 4 ans »). Quantités 2, puis 3, puis 4, par objets, points et doigts ; chiffre écrit seulement à partir de la période 3 et seulement dans « Toucher et écouter ». Pas de zéro, pas d'écriture de lettres, pas de clavier.
-- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes et images), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif.
+- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes et images), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
 - `startPS` : 5 questions (2 quantités, 1 prénom, 2 formes ou images). Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
 - Rangs : `PS_STEPS` (0, 10, 40, 100 étoiles) ; Jônin sans calculs à maîtriser. Toujours lire les seuils avec `steps(niveau)`.
 - Prénom et lettres viennent du nom du profil (premier mot, en majuscules).
