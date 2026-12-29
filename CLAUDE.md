@@ -13,7 +13,7 @@
 - Nombres en lettres : orthographe rectifiée (traits d'union partout), fonction `mot()`.
 - Titres et libellés simples et descriptifs, sans formules décoratives.
 
-- Ninjas des exercices (`LOOKS`, `ninjaSvg`) : silhouettes originales et simples. L'utilisateur accepte un clin d'œil au personnage (corpulence, accessoire, compagnon : un chien pour Kiba, une gourde pour Gaara, un œil couvert pour Kakashi). Ne jamais reproduire la coiffure, les marques du visage, la tenue exacte ou les emblèmes de la série.
+- Ninjas des exercices (`LOOKS`, `ninjaSvg`) : silhouettes originales et simples. L'utilisateur accepte un clin d'œil au personnage (corpulence, accessoire, compagnon : un chien pour Kiba, une gourde pour Gaara, un œil couvert pour Kakashi). Têtes dans `HEADS` (même rang que `NINJAS`) : longueur et couleur des cheveux inspirées du personnage, visage visible pour la plupart, quelques capuches (`null`). Ne jamais reproduire la coiffure exacte, les marques du visage, la tenue exacte ou les emblèmes de la série.
 
 ## Architecture de `index.html`
 - `<style id="sheetcss">` : composants visuels partagés par l'appli et la fiche imprimable (la fiche téléchargée embarque ce CSS).
@@ -63,7 +63,7 @@
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `conf().motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
 - « Voir mon évolution » (`renderEvolution(période)`) : les périodes, puis le détail de celle choisie (rangs, calculs maîtrisés, bouton pour s'y entraîner). Pièces par rang (`RANK_GEAR`) : bandeau à partir de Genin, grand rouleau, soleil d'or ; une médaille par dan ; une arme par période (`WEAPONS`). Le portrait garde les pièces du meilleur rang (`bestRank`). Ces pièces sont dessinées derrière ou à côté du ninja : ne jamais cacher ni recolorer ce que l'enfant a choisi (vérifié par un test). Chaque étape doit rester visiblement différente.
-- « Les autres ninjas » (`renderNinjas`) : gris tant que l'enfant n'a pas répondu à une de leurs questions (`p.ninjas`). `NINJAS[i][3]` = première période ; les personnages plus âgés et plus expérimentés viennent avec les périodes avancées (`ninja()`, `LV`). Nouveau personnage : l'ajouter à `NINJAS` **et** à `LOOKS`, au même rang.
+- « Les autres ninjas » (`renderNinjas`) : gris tant que l'enfant n'a pas répondu à une de leurs questions (`p.ninjas`). `NINJAS[i][3]` = première période ; les personnages plus âgés et plus expérimentés viennent avec les périodes avancées (`ninja()`, `LV`). Nouveau personnage : l'ajouter à `NINJAS`, `LOOKS` **et** `HEADS`, au même rang.
 - Garder rangs, périodes et ninjas indépendants d'un niveau précis (boucles sur `LEVELS`).
 - Temps de réponse (`clock`) : `p.temps = {type: 10 derniers temps en s}` et `p.suivi[clé][2]`. Montrés dans l'espace parent seulement, jamais à l'enfant ; sans effet sur les acquis.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
