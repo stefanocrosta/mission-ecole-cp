@@ -69,9 +69,12 @@
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
 
 ## Petite Section (Luca)
-- Référence : programme de l'école maternelle (Éduscol, « À aborder avant 4 ans »). Quantités 2, puis 3, puis 4, par objets, points et doigts ; chiffre écrit seulement à partir de la période 3 et seulement dans « Toucher et écouter ». Pas de zéro, pas d'écriture de lettres, pas de clavier.
-- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes et images), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
-- `startPS` : 5 questions (2 quantités, 1 prénom, 2 formes ou images). Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
+- Référence : programme de l'école maternelle (Éduscol, « À aborder avant 4 ans »). Quantités 2, puis 3, puis 4, par objets, points et doigts ; le chiffre accompagne toujours une quantité dite ou dessinée (demande de l'utilisateur) : dans la consigne quand le nombre est donné, sur les cartes seulement après la réponse, pour qu'il ne remplace pas le comptage. Pas de zéro, pas d'écriture de lettres, pas de clavier.
+- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes, images et jeux, `a` avec un adulte), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
+- `startPS` : 5 questions (2 quantités, 2 jeux ou prénom, puis une activité avec un adulte : bouger, chercher, tracer). `PS_LAST` évite de reprendre les exercices de la mission précédente.
+- Modes propres : `give` (boîte), `pop` (ballons), `hide` (mémoire), `adult` (validé par un parent, « Une autre fois » sans reproche) ; `drum` : coups joués après la consigne (`sayQ`), le tambour bouge aussi.
+- Images : emojis (`PICS`, `CRIES`, `PSOBJ`), pas de fichiers.
+- Données : Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
 - Rangs : `PS_STEPS` (0, 10, 40, 100 étoiles) ; Jônin sans calculs à maîtriser. Toujours lire les seuils avec `steps(niveau)`.
 - Prénom et lettres viennent du nom du profil (premier mot, en majuscules).
 - Écran court et accompagné : `IDEAS` propose une activité sans écran à la fin de chaque mission et dans l'espace parent.

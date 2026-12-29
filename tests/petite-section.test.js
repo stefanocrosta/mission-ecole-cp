@@ -15,9 +15,12 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     await pg.waitForTimeout(100); await pg.reload(); return pg;
   };
   const text = (pg, s) => pg.$eval(s, e => e.textContent);
-  const st = pg => pg.evaluate(() => { const M = window.__mn.state(); if (!M) return null; const q = M.qs[M.i]; return { i: M.i, n: M.qs.length, lock: M.lock, res: M.res, stars: M.stars, type: q.type, ans: q.ans, sol: q.sol, give: q.give && q.give.n, choices: q.choices && q.choices.map(c => c.v), types: M.qs.map(x => x.type), lv: M.qs.map(x => x.level) }; });
+  const st = pg => pg.evaluate(() => { const M = window.__mn.state(); if (!M) return null; const q = M.qs[M.i]; return { i: M.i, n: M.qs.length, lock: M.lock, res: M.res, stars: M.stars, type: q.type, ans: q.ans, sol: q.sol, give: q.give && q.give.n, pop: q.pop, hide: q.hide !== undefined, adult: !!(q.adult || q.draw), choices: q.choices && q.choices.map(c => c.v), types: M.qs.map(x => x.type), lv: M.qs.map(x => x.level) }; });
   const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')));
   const answer = async (pg, good) => { const s = await st(pg);
+    if (s.adult) { if (await pg.$('canvas')) await pg.click('#fin'); await pg.click(good ? '#pyes' : '#pno'); return s; }
+    if (s.pop) { if (!good) await pg.click(`[data-b="${s.pop.l.findIndex(c => c !== s.pop.c)}"]`); for (let i = 0; i < s.pop.l.length; i++) if (s.pop.l[i] === s.pop.c) await pg.click(`[data-b="${i}"]`); return s; }
+    if (s.hide) { await pg.click('#hide'); await pg.waitForSelector('.pics'); }
     if (s.give) { const n = good ? s.give : s.give + 1; for (let i = 0; i < n; i++) await pg.click('.stock button'); await pg.click('#gok'); }
     else await pg.click(`.opt[data-i="${s.choices.findIndex(v => (v === s.ans) === good)}"]`); return s; };
 
@@ -29,11 +32,14 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
         for (const t of Object.keys(T.TYPES).filter(k => T.TYPES[k].cls === 'PS')) for (let l = 11; l <= 15; l++) { if (T.LEVELS[l].n < T.TYPES[t].min) continue;
           for (let s = 1; s <= 250; s++) { const q = T.gen(t, l, s), no = w => bad.push([t, l, s, w]); (seen[t] = seen[t] || new Set()).add(q.key);
             if (/\d/.test(q.text + q.sol)) no('chiffre'); if (/undefined|NaN/.test(q.text + q.speak + q.vis + q.sol + JSON.stringify(q.choices || ''))) no('texte');
-            if (!q.soft || !q.speak) no('consigne parlée');
+            if (!q.soft || !q.speak) no('consigne parlée'); if (/ (une) (ballon|chat)|un (fleur|fraise)/.test(q.text)) no(q.text);
+            if (q.adult || q.draw) continue;
+            if (q.pop) { if (q.pop.l.filter(c => c === q.pop.c).length !== q.pop.n || new Set(q.pop.l).size < 2) no('ballons'); continue; }
+            if (/combien|donne/.test(t) && !q.vis.includes('>' + (q.give ? q.give.n : q.ans) + '<')) no('chiffre absent'); if (/encore|tambour/.test(t) && /bignum/.test(q.vis)) no('réponse donnée'); if (t === 'ps-tambour' && q.drum !== q.ans) no('tambour');
             if (q.give) { if (!/^Touche .* pour (le|la|les) mettre dans la boîte\. Puis touche le bouton vert\.$/.test(q.text) || /pour les/.test(q.text) !== (q.give.n > 1)) no(q.text); if (q.give.n > max[l] || q.give.n < 1 || q.give.stock <= q.give.n) no('quantité'); continue; }
             const v = q.choices.map(c => c.v); if (v.filter(x => x === q.ans).length !== 1 || new Set(v).size !== v.length || v.length < 2 || v.length > 4) no('choix ' + v);
-            if (/combien|encore/.test(t) && (q.ans > max[l] || q.ans < 1)) no('quantité ' + q.ans);
-            if (t === 'ps-plus') { const k = q.choices.map(c => (c.h.match(/#/g) || []).length), i = v.indexOf(q.ans), o = k[1 - i], m = /moins/.test(q.text); if (m ? k[i] * 2 > o : k[i] < o * 2) no('écart ' + k); }
+            if (/combien|encore|tambour/.test(t) && (q.ans > max[l] || q.ans < 1)) no('quantité ' + q.ans);
+            if (t === 'ps-plus') { const k = q.choices.map(c => (c.h.match(/<span style/g) || []).length), i = v.indexOf(q.ans), o = k[1 - i], m = /moins/.test(q.text); if (m ? k[i] * 2 > o : k[i] < o * 2) no('écart ' + k); }
             if (t === 'ps-prenom' && q.ans !== 'LÉA') no(q.ans); if (t === 'ps-lettre' && !'LEA'.includes(q.ans)) no(q.ans);
             if (t === 'ps-lettre' && l < 14 && q.choices.some(c => c.v !== q.ans && 'LEA'.includes(c.v))) no('deux lettres du prénom');
             if (t === 'ps-suite') { const bits = q.vis.split(/<svg class="shp"|<span class="gapbox"/).slice(1), g = bits.findIndex(x => /data-sign/.test(x)), c = q.choices.find(c => c.v === q.ans).h, same = bits[(g + 2) % 6 === g ? g - 2 : g >= 2 ? g - 2 : g + 2]; if (!same.includes(c.slice(c.indexOf(' viewBox'), c.indexOf('</svg>')))) no('suite'); } } }
@@ -42,12 +48,12 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     })(),
     // une mission : cinq questions, une erreur montre la réponse sans la répéter en boucle, bandeau à 10 étoiles
     (async () => {
-      const pg = await open([prof('Léa', 12, { stars: 8 }), prof('Tom', 2)]);
+      const pg = await open([prof('Léa', 12, { stars: 8, reglages: { types: { 'ps-ballons': false } } }), prof('Tom', 2)]);
       ok(!(await pg.$('.prog2, [data-s], #sheetBtn, #learnBtn')) && /5 questions/.test(await text(pg, '#day')), 'accueil simple');
       ok(/PS · Période 2/.test(await text(pg, '.prof[data-p="0"]')) && /CP · Période 2/.test(await text(pg, '.prof[data-p="1"]')) && /Petite Section, période 2/.test(await text(pg, '.hero')), 'classe et période');
       if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-accueil.png' });
       await pg.click('#day'); let s = await st(pg); const T = s.types;
-      ok(s.n === 5 && new Set(T).size === 5 && s.lv.every(l => l === 12) && T.filter(t => /combien|donne|encore|plus/.test(t)).length === 2 && T.filter(t => /prenom|lettre/.test(t)).length === 1, 'mission variée ' + T);
+      ok(s.n === 5 && new Set(T).size === 5 && s.lv.every(l => l === 12) && T.filter(t => /combien|donne|encore|plus|tambour/.test(t)).length === 2 && /defi|chasse|trace/.test(T[4]) && !T.slice(0, 4).some(t => /defi|chasse|trace/.test(t)), 'mission variée ' + T);
       ok(await pg.waitForFunction(() => window.__dit.length > 0), 'consigne lue');
       await answer(pg, false); s = await st(pg); ok(s.lock && s.res[0] === false && s.stars === 0 && /Regarde/.test(await text(pg, '#fb')), 'réponse montrée'); ok(await pg.evaluate(t => window.__dit.some(x => /Regarde/.test(x)), s.sol), 'réponse dite');
       await pg.waitForFunction(() => window.__mn.state().i === 1, null, { timeout: 8000 }); // la mission continue seule
@@ -59,9 +65,9 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     })(),
     // chaque exercice, juste puis faux, sur téléphone ; le clavier numérique n’apparaît jamais
     (async () => {
-      const pg = await open([prof('Luca-Test', 14)], { width: 375, height: 700 }); await pg.click('#freeBtn'); const all = await pg.$$eval('[data-only]', e => e.map(x => x.dataset.only)); ok(all.length === 9, 'neuf exercices');
+      const pg = await open([prof('Luca-Test', 14)], { width: 375, height: 700 }); await pg.click('#freeBtn'); const all = await pg.$$eval('[data-only]', e => e.map(x => x.dataset.only)); ok(all.length === 18, 'dix-huit exercices');
       for (const t of all) { await pg.click(`[data-only="${t}"]`); ok(!(await pg.$('.pad')) && await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'largeur ' + t); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${t}.png` });
-        await answer(pg, true); ok((await st(pg)).res[0] === true, 'juste ' + t); await pg.click('#go2'); await answer(pg, false); ok((await st(pg)).res[1] === false, 'faux ' + t); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${t}-faux.png` }); await pg.click('#quit'); }
+        await answer(pg, true); ok((await st(pg)).res[0] === true, 'juste ' + t); await pg.click('#go2'); await answer(pg, false); { const z = await st(pg); ok(t === 'ps-ballons' ? z.res[1] && z.stars === 1 : z.res[1] === false, 'faux ' + t); } if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${t}-faux.png` }); await pg.click('#quit'); }
       await pg.click('#posterBtn'); ok(await pg.$$eval('.pgrid button', e => e.map(x => x.textContent).join()) === 'LUCA-TEST,L,U,C,A,T,E,S', 'prénom et lettres'); await pg.click('[data-x="1"]'); ok(await pg.evaluate(() => window.__dit.includes('elle')), 'lettre dite');
       await pg.click('[data-o="quantites"]'); await pg.click('[data-x="2"]'); ok(await pg.evaluate(() => window.__dit.includes('trois')), 'quantité dite'); if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-affiche.png' }); await pg.close();
     })(),
@@ -70,7 +76,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
       const pg = await open([prof('Tom', 2, { stars: 60, pin: '1234' }), prof('Léa', 3)]);
       ok(/CP · Période 2/.test(await text(pg, '[data-who="0"]')) && /CP · Période 3/.test(await text(pg, '[data-who="1"]')), 'qui joue'); await pg.click('[data-who="1"]');
       await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); ok(await pg.$('#mots') && /CP · Période 3/.test(await text(pg, '.prow + .prow')), 'espace parent CP');
-      await pg.click('[data-c="PS"]'); ok((await saved(pg)).profiles[1].level === 13 && !(await pg.$('#mots')) && await pg.$$eval('.lvl', e => e.length) === 5 && await pg.$$eval('[data-t]', e => e.length) === 9 && /PS · Période 3/.test(await text(pg, '[data-pp="1"]')) && /Petite Section, période 3/.test(await text(pg, '#journal')), 'passage en Petite Section');
+      await pg.click('[data-c="PS"]'); ok((await saved(pg)).profiles[1].level === 13 && !(await pg.$('#mots')) && await pg.$$eval('.lvl', e => e.length) === 5 && await pg.$$eval('[data-t]', e => e.length) === 18 && /PS · Période 3/.test(await text(pg, '[data-pp="1"]')) && /Petite Section, période 3/.test(await text(pg, '#journal')), 'passage en Petite Section');
       if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-parent.png', fullPage: true });
       await pg.click('#reset'); await pg.click('#reset'); ok((await saved(pg)).profiles[1].level > 10, 'remise à zéro : la classe reste');
       const file = await pg.evaluate(() => new Promise(r => { const o = URL.createObjectURL; URL.createObjectURL = x => { x.text().then(r); return o.call(URL, x); }; document.getElementById('bkSave').click(); }));

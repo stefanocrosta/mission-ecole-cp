@@ -38,7 +38,7 @@ Version en ligne (artifact claude.ai privé) : https://claude.ai/artifact/UAFLD1
 - **Français** : trouver le mot entendu, lire le mot montré, retourner une carte et la lire, écrire le mot entendu ; ou « Entraînement complet » (3 questions de chaque). Séances « Mots à ne pas confondre » (p et q ; le, la, les, des ; etc.). 33 mots outils, à compléter dans l'espace parent. Cartes en script ou en attaché, fiche d'écriture à imprimer.
 - **Fiche à imprimer** : valeurs tirées au hasard, numéro de fiche reproductible, corrigé à la fin.
 - **5 niveaux** calés sur les 5 périodes du CP.
-- **Petite Section** : missions de 5 questions sans rien à lire (quantités, prénom et lettres, formes, suites, images). La classe se choisit dans l'espace parent ; elle est affichée avec la période à côté de chaque prénom.
+- **Petite Section** : missions de 5 questions sans rien à lire (quantités, prénom et lettres, formes, suites, images, sons, mémoire, ballons), dont une activité avec un adulte (bouger, chercher, tracer). La classe se choisit dans l'espace parent ; elle est affichée avec la période à côté de chaque prénom.
 - **Espace parent** (appui long) : profils (ajout, code facultatif, suppression), réglages propres à chaque enfant, résultats.
 - **Sauvegarde** (espace parent) : export et import d'un fichier JSON, avec un résumé avant remplacement.
 - **Synchronisation** entre appareils par prénom, via la base de l'artifact claude.ai.
