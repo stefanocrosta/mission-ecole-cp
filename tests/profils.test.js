@@ -23,7 +23,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   ok(/Français :/.test(await text('.lvl')) && /Maths :/.test(await text('.lvl')), 'français et maths dans les périodes');
   await pg.click('[data-q="15"]'); await pg.uncheck('[data-t="fr-ecrire"]'); await pg.fill('#mots', 'toujours, chat'); await pg.dispatchEvent('#mots', 'change'); await pg.click('[data-e="attache"]');
   await pg.click('[data-pp="1"]');
-  ok(await text('.seg .on') === '5' && await pg.isChecked('[data-t="fr-ecrire"]') && await pg.inputValue('#mots') === 'toujours', 'réglages propres à chaque enfant');
+  ok(await text('[data-q].on') === '5' && await pg.isChecked('[data-t="fr-ecrire"]') && await pg.inputValue('#mots') === 'toujours', 'réglages propres à chaque enfant');
   await pg.click('[data-q="10"]'); await pg.click('#pclose');
   let s = await st(); ok(s.cur === 0 && s.profiles[0].reglages.qcount === 15 && s.profiles[1].reglages.qcount === 10 && s.settings.qcount === 5, 'régler un autre enfant ne change pas le joueur');
   ok((await pg.evaluate(() => window.__mn.mots())).includes('chat'), 'mots de Paolo'); await pg.click('.prof[data-p="1"]'); ok(!(await pg.evaluate(() => window.__mn.mots())).includes('chat'), 'mots de Papa');

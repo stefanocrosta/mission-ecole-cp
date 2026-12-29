@@ -33,6 +33,8 @@ const scan = () => {
       await pg.click('#go'); if (await pg.evaluate(() => window.__mn.state().qs.length && !!document.getElementById('explain'))) break; await pg.click('#quit'); }
     await see('question de maths'); await pg.click('#explain'); await see('explication');
     await pg.waitForTimeout(400); await pg.reload(); await pg.click('#day'); await see('mission du jour'); await pg.waitForTimeout(400); await pg.reload(); await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); await see('espace parent');
+    await pg.click('[data-c="PS"]'); await see('espace parent, Petite Section'); await pg.click('#pclose'); await see('accueil, Petite Section'); await pg.click('#posterBtn'); await see('toucher et écouter, Petite Section'); await pg.click('#quit');
+    await pg.click('#day'); await see('question, Petite Section'); await pg.click('#quit'); await pg.focus('#parentBtn'); await pg.keyboard.press('Enter');
     await pg.click('[data-del="1"]'); await see('suppression'); await pg.fill('[data-pin="0"]', '1234'); await pg.dispatchEvent('[data-pin="0"]', 'change'); await pg.waitForTimeout(400); await pg.reload(); await see('qui joue');
     await pg.click('[data-who="0"]'); await see('code');
   }));

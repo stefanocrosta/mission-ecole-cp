@@ -1,7 +1,7 @@
 # Mission école CP — notes pour Claude
 
 ## En bref
-- Application d'exercices de CP pour deux enfants (thème ninja, inspiré de Naruto). Interface en français.
+- Application d'exercices de CP et de Petite Section pour deux enfants (thème ninja, inspiré de Naruto). Interface en français.
 - Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution). Garder ce format.
 - Déployée comme artifact claude.ai privé : slug `dbf14507-1ddb-4407-9849-c1ab715cfce4`, https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 - Capacités déclarées sur l'artifact : `db` (synchronisation) et `downloads` (téléchargement de fiche). Toute republication doit les garder.
@@ -18,8 +18,10 @@
 ## Architecture de `index.html`
 - `<style id="sheetcss">` : composants visuels partagés par l'appli et la fiche imprimable (la fiche téléchargée embarque ce CSS).
 - `<svg id="defs">` : symboles (ninja, shuriken, kunai, onigiri, ramen, fleur, étoile, haut-parleur).
-- `LEVELS` : 5 périodes du CP (P1 sept–oct … P5 mai–juin), avec `max`, `read`, `steps`.
-- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `split` | `draw`), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
+- `LEVELS` : 5 périodes par classe (P1 sept–oct … P5 mai–juin). Numéro = `CLASSES[classe].base` + période : CP 1 à 5 (`max`, `read`, `steps`), Petite Section 11 à 15 (`q` : plus grande quantité). `L.cls` = classe, `L.n` = période. Tableau à trous : parcourir `ALL` (tout) ou `yearOf(niveau)` (une classe), jamais `LEVELS.slice(1)`.
+- `badge(p)` (« PS · Période 2 ») accompagne le prénom partout où un profil est montré (accueil, qui joue, code, évolution, espace parent, import).
+- Nouvelle classe (MS, GS…) : une entrée dans `CLASSES` et dans `LEVELS` (base 20, 30…), et des `TYPES` avec `cls`. La classe est choisie dans l'espace parent.
+- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `split` | `give` | `draw`), `cls` (absent = CP), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
 - `GEN[type](L)` renvoie une question : `{who, text, speak, vis, blanks | choices+ans | place | draw, key, ptext?}`. `vis` contient des `.blank` avec `data-i` dans l'ordre de `blanks`.
 - Aléatoire à graine (`mulberry32`) : une fiche est reproductible par son numéro (`buildSheet(level, seed)`).
 - Hook de test : `window.__mn` (`gen`, `buildSheet`, `mot`, `LEVELS`, `TYPES`, `state`).
@@ -62,9 +64,17 @@
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
 - « Voir mon évolution » (`renderEvolution(période)`) : les périodes, puis le détail de celle choisie (rangs, calculs maîtrisés, bouton pour s'y entraîner). Pièces par rang (`RANK_GEAR`) : bandeau à partir de Genin, grand rouleau, soleil d'or ; une médaille par dan ; une arme par période (`WEAPONS`). Le portrait garde les pièces du meilleur rang (`bestRank`). Ces pièces sont dessinées derrière ou à côté du ninja : ne jamais cacher ni recolorer ce que l'enfant a choisi (vérifié par un test). Chaque étape doit rester visiblement différente.
 - « Les autres ninjas » (`renderNinjas`) : gris tant que l'enfant n'a pas répondu à une de leurs questions (`p.ninjas`). `NINJAS[i][3]` = première période ; les personnages plus âgés et plus expérimentés viennent avec les périodes avancées (`ninja()`, `LV`). Nouveau personnage : l'ajouter à `NINJAS` **et** à `LOOKS`, au même rang.
-- Prévu : exercices pour le deuxième enfant ; garder rangs, périodes et ninjas indépendants d'un niveau précis (boucles sur `LEVELS`).
+- Garder rangs, périodes et ninjas indépendants d'un niveau précis (boucles sur `LEVELS`).
 - Temps de réponse (`clock`) : `p.temps = {type: 10 derniers temps en s}` et `p.suivi[clé][2]`. Montrés dans l'espace parent seulement, jamais à l'enfant ; sans effet sur les acquis.
 - À venir : dictée complète (séries de 10 mots, puis phrases), poésie (texte collé par un parent).
+
+## Petite Section (Luca)
+- Référence : programme de l'école maternelle (Éduscol, « À aborder avant 4 ans »). Quantités 2, puis 3, puis 4, par objets, points et doigts ; chiffre écrit seulement à partir de la période 3 et seulement dans « Toucher et écouter ». Pas de zéro, pas d'écriture de lettres, pas de clavier.
+- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes et images), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif.
+- `startPS` : 5 questions (2 quantités, 1 prénom, 2 formes ou images). Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
+- Rangs : `PS_STEPS` (0, 10, 40, 100 étoiles) ; Jônin sans calculs à maîtriser. Toujours lire les seuils avec `steps(niveau)`.
+- Prénom et lettres viennent du nom du profil (premier mot, en majuscules).
+- Écran court et accompagné : `IDEAS` propose une activité sans écran à la fin de chaque mission et dans l'espace parent.
 
 ## Français
 - Choix Maths / Français dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.

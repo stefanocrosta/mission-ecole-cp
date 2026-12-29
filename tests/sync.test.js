@@ -45,7 +45,7 @@ async function device(b, ls, withDb=true) {
 const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','manque', 'decomposer', 'trois', 'egal', 'addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer'&&k!=='egal'&&k!=='decomposer');
 const ok = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.textContent));
+const names = pg => pg.$$eval('#screen .prof', b => b.map(x => x.firstChild.textContent));
 (async () => {
   const b = await chromium.launch();
   const d1 = await device(b, { profiles: [{ name: 'Paolo', level: 2, stars: 37, missions: 5, stats: {addition:{ok:9,tot:10}}, history: [{d:1,level:2,ok:9,n:10}] }, { name: 'Luca', level: 1, stars: 3, missions: 1, stats: {}, history: [] }], cur: 0, settings: { qcount: 5, sound: false, autoread: false, types: ty } });

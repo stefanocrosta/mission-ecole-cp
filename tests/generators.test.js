@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await pg.waitForTimeout(500);
   const report = await pg.evaluate(() => {
     const T = window.__mn; const out = []; const bad = [];
-    const types = Object.keys(T.TYPES).filter(k => !T.TYPES[k].print);
+    const types = Object.keys(T.TYPES).filter(k => !T.TYPES[k].print && !T.TYPES[k].cls);
     let calc2 = 0, small2 = 0, add2 = 0, over2 = 0; const eg = { '=': 0, '≠': 0 }, seen2 = {}, forms = { 'n + n': 0, 'double de': 0, trou: 0 };
     for (let l = 1; l <= 5; l++) for (const t of types) {
       if (l < T.TYPES[t].min) continue;
