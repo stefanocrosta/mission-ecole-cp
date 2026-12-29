@@ -8,12 +8,12 @@
 - Republication : depuis claude.ai, ou depuis Claude Code si le serveur MCP `claude-artifacts` est disponible (`publish_files` avec le `slug` et la `base_version` en ligne ; ne jamais créer un nouvel artifact). Demander l'accord de l'utilisateur avant : les enfants utilisent la version en ligne.
 
 ## Règles de contenu
-- Ne jamais dessiner ni intégrer d'images des personnages de Naruto (droit d'auteur). Le ninja mascotte (`<symbol id="ninja">`) est un personnage original ; les noms des personnages dans les énoncés sont acceptés.
+- Ne jamais intégrer d'images de Naruto ni redessiner fidèlement ses personnages (droit d'auteur). Le ninja mascotte (`<symbol id="ninja">`) est un personnage original ; les noms des personnages dans les énoncés sont acceptés.
 - Prévu plus tard : l'utilisateur pourra choisir ses propres images, qui resteront sur l'appareil (jamais envoyées dans l'artifact ni dans la base).
 - Nombres en lettres : orthographe rectifiée (traits d'union partout), fonction `mot()`.
 - Titres et libellés simples et descriptifs, sans formules décoratives.
 
-- Ninjas des exercices (`LOOKS`, `ninjaSvg`) : silhouettes originales, une corpulence et un accessoire par prénom. Ne jamais reprendre la coiffure, les marques ou la tenue des personnages de la série.
+- Ninjas des exercices (`LOOKS`, `ninjaSvg`) : silhouettes originales et simples. L'utilisateur accepte un clin d'œil au personnage (corpulence, accessoire, compagnon : un chien pour Kiba, une gourde pour Gaara, un œil couvert pour Kakashi). Ne jamais reproduire la coiffure, les marques du visage, la tenue exacte ou les emblèmes de la série.
 
 ## Architecture de `index.html`
 - `<style id="sheetcss">` : composants visuels partagés par l'appli et la fiche imprimable (la fiche téléchargée embarque ce CSS).
