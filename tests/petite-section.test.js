@@ -15,7 +15,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     await pg.waitForTimeout(100); await pg.reload(); return pg;
   };
   const text = (pg, s) => pg.$eval(s, e => e.textContent);
-  const st = pg => pg.evaluate(() => { const M = window.__mn.state(); if (!M) return null; const q = M.qs[M.i]; return { i: M.i, n: M.qs.length, lock: M.lock, res: M.res, stars: M.stars, type: q.type, ans: q.ans, sol: q.sol, give: q.give && q.give.n, pop: q.pop, hide: q.hide !== undefined, adult: !!(q.adult || q.draw), choices: q.choices && q.choices.map(c => c.v), types: M.qs.map(x => x.type), lv: M.qs.map(x => x.level) }; });
+  const st = pg => pg.evaluate(() => { const M = window.__mn.state(); if (!M) return null; const q = M.qs[M.i]; return { i: M.i, n: M.qs.length, lock: M.lock, res: M.res, stars: M.stars, type: q.type, ans: q.ans, sol: q.sol, give: q.give && q.give.n, pop: q.pop, hide: q.hide !== undefined, adult: !!(q.adult || q.draw || q.tell), choices: q.choices && q.choices.map(c => c.v), types: M.qs.map(x => x.type), lv: M.qs.map(x => x.level) }; });
   const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('mathsNinja.v1')));
   const answer = async (pg, good) => { const s = await st(pg);
     if (s.adult) { if (await pg.$('canvas')) await pg.click('#fin'); await pg.click(good ? '#pyes' : '#pno'); return s; }
@@ -33,7 +33,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
           for (let s = 1; s <= 250; s++) { const q = T.gen(t, l, s), no = w => bad.push([t, l, s, w]); (seen[t] = seen[t] || new Set()).add(q.key);
             if (/\d/.test(q.text + q.sol)) no('chiffre'); if (/undefined|NaN/.test(q.text + q.speak + q.vis + q.sol + JSON.stringify(q.choices || ''))) no('texte');
             if (!q.soft || !q.speak) no('consigne parlée'); if (/ (une) (ballon|chat)|un (fleur|fraise)/.test(q.text)) no(q.text);
-            if (q.adult || q.draw) continue;
+            if (q.tell) { if (!q.tell.a || !q.vis) no('réponse pour le parent'); continue; } if (q.adult || q.draw) continue;
             if (q.pop) { if (q.pop.l.filter(c => c === q.pop.c).length !== q.pop.n || new Set(q.pop.l).size < 2) no('ballons'); continue; }
             if (/combien|donne/.test(t) && !q.vis.includes('>' + (q.give ? q.give.n : q.ans) + '<')) no('chiffre absent'); if (/encore|tambour/.test(t) && /bignum/.test(q.vis)) no('réponse donnée'); if (t === 'ps-tambour' && q.drum !== q.ans) no('tambour');
             if (q.give) { if (!/^Touche .* pour (le|la|les) mettre dans la boîte\. Puis touche le bouton vert\.$/.test(q.text) || /pour les/.test(q.text) !== (q.give.n > 1)) no(q.text); if (q.give.n > max[l] || q.give.n < 1 || q.give.stock <= q.give.n) no('quantité'); continue; }
@@ -53,9 +53,9 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
       ok(/PS · Période 2/.test(await text(pg, '.prof[data-p="0"]')) && /CP · Période 2/.test(await text(pg, '.prof[data-p="1"]')) && /Petite Section, période 2/.test(await text(pg, '.hero')), 'classe et période');
       if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-accueil.png' });
       await pg.click('#day'); let s = await st(pg); const T = s.types;
-      ok(s.n === 5 && new Set(T).size === 5 && s.lv.every(l => l === 12) && T.filter(t => /combien|donne|encore|plus|tambour/.test(t)).length === 2 && /defi|chasse|trace/.test(T[4]) && !T.slice(0, 4).some(t => /defi|chasse|trace/.test(t)), 'mission variée ' + T);
+      ok(s.n === 5 && new Set(T).size === 5 && s.lv.every(l => l === 12) && T.filter(t => /combien|donne|encore|plus|tambour/.test(t)).length >= 1 && T.filter(t => /^ps-(mot|dire)$/.test(t)).length === 1 && T.filter(t => /^ps-en/.test(t)).length === 1 && /defi|chasse|trace/.test(T[4]) && !T.slice(0, 4).some(t => /defi|chasse|trace/.test(t)), 'mission variée ' + T);
       ok(await pg.waitForFunction(() => window.__dit.length > 0), 'consigne lue');
-      await answer(pg, false); s = await st(pg); ok(s.lock && s.res[0] === false && s.stars === 0 && /Regarde/.test(await text(pg, '#fb')), 'réponse montrée'); ok(await pg.evaluate(t => window.__dit.some(x => /Regarde/.test(x)), s.sol), 'réponse dite');
+      await answer(pg, false); s = await st(pg); ok(s.lock && s.res[0] === false && s.stars === 0 && /Regarde|Écoute/.test(await text(pg, '#fb')), 'réponse montrée'); ok(await pg.evaluate(() => window.__dit.some(x => /Regarde|Écoute\./.test(x))), 'réponse dite');
       await pg.waitForFunction(() => window.__mn.state().i === 1, null, { timeout: 8000 }); // la mission continue seule
       for (let i = 1; i < 5; i++) { await answer(pg, true); s = await st(pg); ok(s.res[i] === true, 'juste ' + s.type); await pg.click('#go2'); }
       ok(/Genin/.test(await text(pg, '#newRank')) && /sans écran/.test(await text(pg, '#idea')) && !(await pg.$('#fix2')), 'fin de mission'); if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-fin.png' });
@@ -65,7 +65,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     })(),
     // chaque exercice, juste puis faux, sur téléphone ; le clavier numérique n’apparaît jamais
     (async () => {
-      const pg = await open([prof('Luca-Test', 14)], { width: 375, height: 700 }); await pg.click('#freeBtn'); const all = await pg.$$eval('[data-only]', e => e.map(x => x.dataset.only)); ok(all.length === 18, 'dix-huit exercices');
+      const pg = await open([prof('Luca-Test', 14)], { width: 375, height: 700 }); await pg.click('#freeBtn'); const all = await pg.$$eval('[data-only]', e => e.map(x => x.dataset.only)); ok(all.length === 22, 'vingt-deux exercices');
       for (const t of all) { await pg.click(`[data-only="${t}"]`); ok(!(await pg.$('.pad')) && await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'largeur ' + t); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${t}.png` });
         await answer(pg, true); ok((await st(pg)).res[0] === true, 'juste ' + t); await pg.click('#go2'); await answer(pg, false); { const z = await st(pg); ok(t === 'ps-ballons' ? z.res[1] && z.stars === 1 : z.res[1] === false, 'faux ' + t); } if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${t}-faux.png` }); await pg.click('#quit'); }
       await pg.click('#posterBtn'); ok(await pg.$$eval('.pgrid button', e => e.map(x => x.textContent).join()) === 'LUCA-TEST,L,U,C,A,T,E,S', 'prénom et lettres'); await pg.click('[data-x="1"]'); ok(await pg.evaluate(() => window.__dit.includes('elle')), 'lettre dite');
@@ -76,7 +76,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
       const pg = await open([prof('Tom', 2, { stars: 60, pin: '1234' }), prof('Léa', 3)]);
       ok(/CP · Période 2/.test(await text(pg, '[data-who="0"]')) && /CP · Période 3/.test(await text(pg, '[data-who="1"]')), 'qui joue'); await pg.click('[data-who="1"]');
       await pg.focus('#parentBtn'); await pg.keyboard.press('Enter'); ok(await pg.$('#mots') && /CP · Période 3/.test(await text(pg, '.prow + .prow')), 'espace parent CP');
-      await pg.click('[data-c="PS"]'); ok((await saved(pg)).profiles[1].level === 13 && !(await pg.$('#mots')) && await pg.$$eval('.lvl', e => e.length) === 5 && await pg.$$eval('[data-t]', e => e.length) === 18 && /PS · Période 3/.test(await text(pg, '[data-pp="1"]')) && /Petite Section, période 3/.test(await text(pg, '#journal')), 'passage en Petite Section');
+      await pg.click('[data-c="PS"]'); ok((await saved(pg)).profiles[1].level === 13 && !(await pg.$('#mots')) && await pg.$$eval('.lvl', e => e.length) === 5 && await pg.$$eval('[data-t]', e => e.length) === 22 && /PS · Période 3/.test(await text(pg, '[data-pp="1"]')) && /Petite Section, période 3/.test(await text(pg, '#journal')), 'passage en Petite Section');
       if (SHOTS) await pg.screenshot({ path: SHOTS + '/ps-parent.png', fullPage: true });
       await pg.click('#reset'); await pg.click('#reset'); ok((await saved(pg)).profiles[1].level > 10, 'remise à zéro : la classe reste');
       const file = await pg.evaluate(() => new Promise(r => { const o = URL.createObjectURL; URL.createObjectURL = x => { x.text().then(r); return o.call(URL, x); }; document.getElementById('bkSave').click(); }));

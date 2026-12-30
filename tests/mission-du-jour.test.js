@@ -17,10 +17,11 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
     window.__play = good => {
       const M = window.__mn.state(), q = M.qs[M.i];
       if (q.choices) { const at = v => q.choices.findIndex(c => (c.v === q.ans) === v); if (good) all('.opt')[at(true)].click(); else q.choices.forEach((c, i) => { if (c.v !== q.ans && !M.lock) all('.opt')[i].click(); }); }
+      else if (q.tell) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.write) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.show) { if (good) el('#pyes').click(); else { el('#pno').click(); el('#pno').click(); } }
       else if (q.draw) { el('#fin').click(); el('#pyes').click(); }
-      else if (q.split) { if (!good) { el('#stuck').click(); el('#stuck').click(); } else for (let k = 0; k < q.split.goal; k++) { el('.part button').click(); el('#sok').click(); } }
+      else if (q.split) { if (!good) for (const v of [1, 1, 1]) { el('.pad [data-d="' + v + '"]').click(); el('.okb').click(); } else for (let k = 1; k <= q.split.goal; k++) [k, q.split.n - k].forEach(v => { String(v).split('').forEach(d => el('.pad [data-d="' + d + '"]').click()); el('.okb').click(); }); }
       else if (q.place && !good) { el('#pok').click(); el('#pok').click(); }
       else if (q.blanks && !good) for (let k = 0; k < 2; k++) { String(q.blanks[0] === 1 ? 2 : 1).split('').forEach(d => el('.pad [data-d="' + d + '"]').click()); el('.okb').click(); }
       else if (q.place) { const c = all('.pgrid20 .cell'); for (let i = q.place.pre; i < q.place.n; i++) c[i].click(); el('#pok').click(); }
@@ -47,8 +48,8 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.click('#day'); await shot('j-ecoute');
   await pg.evaluate(() => window.__warm()); await shot('j-question');
   const first = await pg.evaluate(() => { const M = window.__mn.state(); return { types: M.qs.map(q => q.type), steps: M.steps, lv: M.qs.filter(q => q.level).map(q => q.level) }; });
-  ok(first.types.length === 15 && first.types.slice(0, 7).every(t => t === 'fr-trouver') && first.types.slice(7).every(t => !t.startsWith('fr-')), 'première mission ' + first.types);
-  ok(first.steps[0] === 'Étape 1 sur 2 : mots outils' && first.steps[14] === 'Étape 2 sur 2 : calcul', 'étapes');
+  ok(first.types.length === 15 && first.types.slice(0, 6).every(t => t === 'fr-trouver') && first.types.slice(6, 8).every(t => t.startsWith('en-')) && first.types.slice(8).every(t => !/^(fr|en)-/.test(t)), 'première mission ' + first.types);
+  ok(first.steps[0] === 'Étape 1 sur 3 : mots outils' && first.steps[7] === 'Étape 2 sur 3 : anglais' && first.steps[14] === 'Étape 3 sur 3 : calcul', 'étapes');
   ok(first.types.some(t => ['addition', 'soustraction', 'manque'].includes(t)) && first.lv.includes(1) && first.lv.filter(l => l === 2).length >= 5 && Math.max(...first.lv) === 2, 'période en cours surtout, un peu de la précédente');
   // une erreur : phrase dite, question à revoir dans la mission suivante
   const bad = await pg.evaluate(() => window.__play(false)); await pg.waitForTimeout(50);
@@ -66,7 +67,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   for (; n < 30; n++) { await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length === 15 && r.qs.filter(q => q.type === 'fr-ecrire').length <= 3, 'mission ' + n); await pg.click('#home2');
     const s = (await prof()).suivi; Object.keys(s).forEach(k => seen[k[0]] && seen[k[0]].add(k.slice(2))); if (seen.e.size === 32) break; }
   ok(seen.t.size === 33 && seen.l.size === 32 && seen.e.size === 32, 'tous les mots travaillés en ' + n + ' missions'); console.log('mots épuisés en', n + 1, 'missions');
-  await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length === 15 && !r.words.length && r.qs.slice(0, 7).every(q => q.type.startsWith('fr-')), 'on peut continuer'); await pg.click('#home2');
+  await pg.click('#day'); r = await pg.evaluate(() => window.__round()); ok(r.qs.length === 15 && !r.words.length && r.qs.slice(0, 6).every(q => q.type.startsWith('fr-')), 'on peut continuer'); await pg.click('#home2');
   ok(/0 sur 33/.test(await text('.prog2')), 'rien n’est maîtrisé en un seul jour');
 
   // jours suivants : les mots reviennent, et sont maîtrisés au troisième jour réussi
