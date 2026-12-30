@@ -26,7 +26,8 @@ let failed = 0; const check = (ok, what) => { if (!ok) { failed++; console.error
             await type(pg, 2); await pg.click('[data-k="back"]'); await type(pg, 3); await type(pg, n - 3); check((await st(pg)).eqs[0] === `${n}=3+${n - 3}`, 'premier nombre corrigé'); }
           else if (free === 2) { await type(pg, 4); await type(pg, n - 3); s = await st(pg); check(!s.lock && s.fb.includes(`4 + ${n - 3} = ${n + 1}`), 'erreur expliquée ' + s.fb); await type(pg, n - 4); s = await st(pg); check(s.lock && s.res[i] === true, 'juste au deuxième essai'); }
           else { await type(pg, 4); await type(pg, n - 3); await type(pg, n - 3); s = await st(pg); check(s.lock && s.res[i] === false && right(s.eqs[0]) && s.eqs[0].includes('=4+'), 'réponse montrée ' + s.eqs); } }
-        s = await st(pg); check(s.lock && right(s.eqs[0]), 'égalité juste ' + s.eqs); await pg.click('#go2'); }
+        s = await st(pg); check(s.lock && right(s.eqs[0]), 'égalité juste ' + s.eqs); await pg.click('#go2');
+        while (await pg.$('#pnext')) await pg.click('#pnext'); } // petite pause après plusieurs erreurs
       check(free > 2 && given > 0, 'les deux formes'); check((await pg.evaluate(() => window.__mn.save().revoir)).some(x => x.t === 'decomposer'), 'à revoir'); await pg.close(); })(),
     (async () => { const pg = await open(3); let s = await st(pg), n = s.split.n; check(s.eqs.length === 3, 'trois façons');
       await pg.click('.pad [data-d="5"]'); await pg.click('[data-k="ok"]'); await type(pg, n - 5); await type(pg, 5); check(/déjà trouvé/.test((await st(pg)).fb), 'répétition'); await type(pg, n - 5); s = await st(pg); check(/autre sens/.test(s.fb) && s.tries === 0, 'autre sens');
