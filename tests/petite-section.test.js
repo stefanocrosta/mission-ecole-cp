@@ -1,7 +1,7 @@
 // Petite Section : générateurs, mission de 5 questions sans rien à lire, classe et période affichées avec chaque prénom.
 const path = require('path');
 const { chromium } = require('playwright');
-const URL_APP = 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
+const URL_APP = process.env.APP_URL || 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
 let failed = 0; const ok = (c, what) => { if (!c) { failed++; console.error('FAIL', what); } };
 const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {}, history: [], ...x });
 (async () => {
@@ -10,7 +10,7 @@ const prof = (name, level, x) => ({ name, level, stars: 0, missions: 0, stats: {
     const pg = await b.newPage({ viewport: viewport || { width: 820, height: 1180 }, reducedMotion: 'reduce' }); pg.setDefaultTimeout(5000);
     pg.on('pageerror', e => ok(false, 'erreur : ' + e.message));
     await pg.addInitScript(() => { window.__dit = []; const s = window.speechSynthesis; if (s) s.speak = u => { window.__dit.push(u.text); setTimeout(() => u.onend && u.onend(), 5); }; });
-    if (SHOTS) pg.setDefaultTimeout(20000); else await pg.route(/^https?:/, r => r.abort()); // les polices ne servent qu’aux captures
+    if (SHOTS) pg.setDefaultTimeout(20000); else await pg.route(/^https:/, r => r.abort()); // les polices ne servent qu’aux captures
     await pg.goto(URL_APP); await pg.evaluate(p => { const s = JSON.parse(localStorage.getItem('mathsNinja.v1') || 'null') || {}; localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: p, cur: 0, settings: s.settings || { qcount: 10, sound: true, autoread: false, types: {} } })); }, profiles);
     await pg.waitForTimeout(100); await pg.reload(); return pg;
   };

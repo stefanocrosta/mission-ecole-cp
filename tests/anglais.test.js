@@ -1,7 +1,7 @@
 // Anglais (CP et Petite Section) et mots de la classe : images, voix anglaise, réponse écrite pour le parent, rattrapage, mission du jour.
 const path = require('path');
 const { chromium } = require('playwright');
-const URL_APP = 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
+const URL_APP = process.env.APP_URL || 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
 let failed = 0; const ok = (c, what) => { if (!c) { failed++; console.error('FAIL', what); } };
 const prof = (name, level) => ({ name, level, stars: 0, missions: 0, stats: {}, history: [] });
 (async () => {
@@ -9,7 +9,7 @@ const prof = (name, level) => ({ name, level, stars: 0, missions: 0, stats: {}, 
   const open = async (p, noEn) => { const pg = await b.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: 'reduce' }); pg.setDefaultTimeout(5000); pg.on('pageerror', e => ok(false, e.message));
     await pg.addInitScript(noEn => { window.__dit = []; const s = window.speechSynthesis; s.speak = u => { window.__dit.push([u.lang, u.text]); setTimeout(() => u.onend && u.onend(), 5); }; if (noEn) s.getVoices = () => [{ name: 'Marie', lang: 'fr-FR', voiceURI: 'm' }]; }, noEn);
     await pg.addInitScript(() => { Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {}, get() { return null; } }); });
-    if (!SHOTS) await pg.route(/^https?:/, r => r.abort());
+    if (!SHOTS) await pg.route(/^https:/, r => r.abort());
     await pg.goto(URL_APP); await pg.evaluate(p => localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: [p], cur: 0, settings: { qcount: 5, sound: true, autoread: false, types: {} } })), p); await pg.waitForTimeout(100); await pg.reload(); return pg; };
   const st = pg => pg.evaluate(() => { const M = window.__mn.state(), q = M.qs[M.i]; return { i: M.i, lock: M.lock, res: M.res, type: q.type, key: q.key, ans: q.ans, tell: q.tell, choices: q.choices && q.choices.map(c => c.v), types: M.qs.map(x => x.type), steps: M.steps, fb: document.getElementById('fb') && document.getElementById('fb').textContent }; });
   const text = (pg, s) => pg.$eval(s, e => e.textContent), shot = (pg, n, f) => SHOTS && pg.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: !!f });

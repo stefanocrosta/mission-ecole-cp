@@ -39,7 +39,7 @@ async function device(b, ls, withDb=true) {
   if (ls) await ctx.addInitScript((s) => { if (!localStorage.getItem('mathsNinja.v1')) localStorage.setItem('mathsNinja.v1', s); }, JSON.stringify(ls));
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
+  await pg.goto(process.env.APP_URL||''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   pg.errs = errs; return pg;
 }
 const ty={};['compter','placer','lire','ecouter','mot','suite','avantapres','dizaines','addition','soustraction','manque', 'decomposer', 'trois', 'egal', 'addposee','souposee','doubles','moities','comparer','enigme','dessin','tableau20','tableau100'].forEach(k=>ty[k]=k!=='dessin'&&k!=='placer'&&k!=='ecouter'&&k!=='mot'&&k!=='comparer'&&k!=='egal'&&k!=='decomposer');

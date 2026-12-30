@@ -1,13 +1,13 @@
 // Exercice « Décomposer un nombre » : nombres écrits, une façon à la fois, puis plusieurs à partir de la période 3 ; shurikens en aide.
 const path = require('path');
 const { chromium } = require('playwright');
-const URL_APP = 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
+const URL_APP = process.env.APP_URL || 'file://' + path.resolve(__dirname, '..', 'index.html'), SHOTS = process.env.SHOTS;
 let failed = 0; const check = (ok, what) => { if (!ok) { failed++; console.error('FAIL', what); } };
 (async () => {
   const b = await chromium.launch();
   const open = async level => {
     const pg = await b.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: 'reduce' }); pg.setDefaultTimeout(5000);
-    pg.on('pageerror', e => check(false, e.message)); if (!SHOTS) await pg.route(/^https?:/, r => r.abort()); await pg.goto(URL_APP);
+    pg.on('pageerror', e => check(false, e.message)); if (!SHOTS) await pg.route(/^https:/, r => r.abort()); await pg.goto(URL_APP);
     await pg.evaluate(level => { const types = Object.fromEntries(Object.keys(window.__mn.TYPES).map(k => [k, k === 'decomposer']));
       localStorage.setItem('mathsNinja.v1', JSON.stringify({ profiles: [{ name: 'Test', level, stars: 0, missions: 0, stats: {}, history: [] }], cur: 0, settings: { qcount: 15, sound: false, autoread: false, types } })); }, level);
     await pg.waitForTimeout(400); await pg.reload(); await pg.click('#freeBtn'); await pg.click('#go'); return pg; };

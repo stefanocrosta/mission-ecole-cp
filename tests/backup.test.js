@@ -1,7 +1,7 @@
 // Export et import du fichier de sauvegarde.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const URL_APP = require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const URL_APP = process.env.APP_URL || require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const V1 = fs.readFileSync(path.join(__dirname, 'fixtures', 'sauvegarde-v1.json'), 'utf8');
 let failed = 0;
 const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };

@@ -50,7 +50,7 @@
 - Polices : Google Fonts (Andika, Bangers, Playwrite FR Trad) seulement.
 
 ## Tests
-- `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
+- `npm test` doit passer avant chaque livraison. Un seul fichier : `node tests/run.js anglais`. `run.js` sert la page en HTTP local (`APP_URL`) : en `file://`, Chromium perd souvent `localStorage` au rechargement et les tests échouent au hasard. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Mission du jour et acquis
 - **Étoiles** : effort, total `p.stars` jamais diminué. **Rang** : recommence à chaque période (`RANKS`, `STEPS` : 0, 50, 150, 300 étoiles de la période). **Acquis** : `p.suivi`. **Période** : programme scolaire, décidée par le parent.

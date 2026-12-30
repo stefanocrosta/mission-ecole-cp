@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errs = [];
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
+  await pg.goto(process.env.APP_URL||''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   await pg.waitForTimeout(500);
   const report = await pg.evaluate(() => {
     const T = window.__mn; const out = []; const bad = [];
