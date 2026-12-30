@@ -80,7 +80,7 @@
 - Écran court et accompagné : `IDEAS` propose une activité sans écran à la fin de chaque mission et dans l'espace parent.
 
 ## Mots de la classe et anglais
-- `THEMES` : mots des fiches de Luca (décembre 2026 : la préhistoire, les vêtements), avec `p` = première période. Nouvelle fiche : un thème dans `THEMES` et ses images dans `ART` ; l'affiche « Toucher et écouter » se crée seule. `f` (famille) : mots qui se ressemblent, jamais proposés ensemble (basket / chaussure).
+- `THEMES` : mots des fiches de Luca (décembre 2026 : la préhistoire, les vêtements), avec `p` = première période (1 : visibles quelle que soit la période réglée). Nouvelle fiche : un thème dans `THEMES` et ses images dans `ART` ; l'affiche « Toucher et écouter » se crée seule. `f` (famille) : mots qui se ressemblent, jamais proposés ensemble (basket / chaussure).
 - `ART` : dessins originaux en SVG, 100 × 100. Ne pas reprendre les images des fiches (éditeur).
 - `EN` : mots anglais. `ps: true` = fiche de Luca ; le reste (couleurs, 11 à 20, salutations, autres animaux) est un choix pour le CP, sans liste de la classe : à remplacer ou compléter quand elle arrivera.
 - Deux formes : écouter et toucher l'image, ou dire le mot et un parent valide (`tell`, `setupTell`). La réponse est toujours **écrite pour le parent** : tout de suite en Petite Section, après « J'ai répondu » au CP (il sait lire).

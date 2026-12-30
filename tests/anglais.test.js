@@ -39,7 +39,8 @@ const prof = (name, level) => ({ name, level, stars: 0, missions: 0, stats: {}, 
       await pg.click('[data-only="ps-en-dire"]'); ok((await text(pg, '.tella')).length > 1, 'réponse anglaise écrite'); await shot(pg, 'ps-en-dire'); await pg.click('#quit');
       await pg.click('#posterBtn'); for (const o of ['prehistoire', 'vetements', 'ps-anglais']) { await pg.click(`[data-o="${o}"]`); await pg.click('.pix [data-x="1"]'); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 375, 'largeur ' + o); await shot(pg, 'affiche-' + o, true); }
       ok(await pg.evaluate(() => window.__dit.some(x => x[1] === 'le mammouth') && window.__dit.some(x => x[0] === 'en-GB' && x[1] === 'dog')), 'affiches dites'); await pg.close();
-      const p1 = await open(prof('Léa', 11)); await p1.click('#freeBtn'); ok(!(await p1.$('[data-only="ps-mot"], [data-only="ps-en-mot"]')), 'à partir de la période 2'); await p1.click('#posterBtn'); ok(!(await p1.$('[data-o="prehistoire"]')), 'affiches de la période'); await p1.click('#quit'); await p1.click('#day'); ok((await st(p1)).types.length === 5, 'mission en période 1'); await p1.close();
+const p1 = await open(prof('Léa', 11)); await p1.click('#day'); s = await st(p1); ok(s.types.length === 5 && s.types.some(x => /^ps-(mot|dire)$/.test(x)) && s.types.some(x => /^ps-en/.test(x)), 'dès la période 1 ' + s.types);
+      ok(await p1.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8].every(i => ['ps-mot', 'ps-en-mot'].every(t => window.__mn.gen(t, 11, i).choices.length === 2))), 'deux images en période 1'); await p1.close();
     })(),
     (async () => { // CP
       const pg = await open(prof('Tom', 2), true); await pg.click('#freeBtn'); await pg.click('[data-s="en"]'); await shot(pg, 'en-accueil', true);

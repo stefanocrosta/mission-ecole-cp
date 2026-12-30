@@ -580,10 +580,10 @@ var TYPES={
  'ps-ombre':{label:'Les ombres',cls:'PS',kind:'o',mode:'choice',min:1,hint:'à qui est cette ombre ?'},
  'ps-taille':{label:'Grand ou petit',cls:'PS',kind:'o',mode:'choice',min:1,hint:'comparer des tailles'},
  'ps-cri':{label:'Cris des animaux',cls:'PS',kind:'o',mode:'choice',min:1,hint:'qui fait ce bruit ?'},
- 'ps-mot':{label:'Mots de la classe : toucher',cls:'PS',kind:'v',mode:'choice',min:2,hint:'écouter et toucher l’image'},
- 'ps-dire':{label:'Mots de la classe : dire',cls:'PS',kind:'v',mode:'tell',min:2,hint:'un parent valide'},
- 'ps-en-mot':{label:'Anglais : toucher',cls:'PS',kind:'e',mode:'choice',min:2,hint:'écouter et toucher l’image'},
- 'ps-en-dire':{label:'Anglais : dire',cls:'PS',kind:'e',mode:'tell',min:2,hint:'un parent valide'},
+ 'ps-mot':{label:'Mots de la classe : toucher',cls:'PS',kind:'v',mode:'choice',min:1,hint:'écouter et toucher l’image'},
+ 'ps-dire':{label:'Mots de la classe : dire',cls:'PS',kind:'v',mode:'tell',min:1,hint:'un parent valide'},
+ 'ps-en-mot':{label:'Anglais : toucher',cls:'PS',kind:'e',mode:'choice',min:1,hint:'écouter et toucher l’image'},
+ 'ps-en-dire':{label:'Anglais : dire',cls:'PS',kind:'e',mode:'tell',min:1,hint:'un parent valide'},
  /* kind a: away from the screen, an adult says when it is done; at most one, at the end of a mission */
  'ps-defi':{label:'Défi pour bouger',cls:'PS',kind:'a',mode:'adult',min:1,hint:'avec un adulte'},
  'ps-chasse':{label:'Chasse au trésor',cls:'PS',kind:'a',mode:'adult',min:1,hint:'avec un adulte'},
@@ -1039,11 +1039,11 @@ var ART=(function(){
   return A;})();
 function art(k){return '<svg class="art" viewBox="0 0 100 100" fill="none" stroke="#1E2F5C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+ART[k]+'</svg>';}
 
-/* Words of the class (Petite Section), sheets of period 2. p: first period. Each word: picture, word, then
+/* Words of the class (Petite Section), sheets of December 2026. p: first period (1: whatever the period of the child). Each word: picture, word, then
    n: a noun (f: words that look alike or include one another, never shown together); v: a verb, with « on … »; a: an adjective. */
-var THEMES=[{id:'prehistoire',label:'Préhistoire',p:2,words:[['cro','les Cro-Magnon'],['mammouth','le mammouth'],['grotte','la grotte'],['feu','le feu'],['hutte','la hutte'],['peinture','la peinture rupestre'],['empreintes','les empreintes'],['fourrures','les fourrures'],
+var THEMES=[{id:'prehistoire',label:'Préhistoire',p:1,words:[['cro','les Cro-Magnon'],['mammouth','le mammouth'],['grotte','la grotte'],['feu','le feu'],['hutte','la hutte'],['peinture','la peinture rupestre'],['empreintes','les empreintes'],['fourrures','les fourrures'],
   ['auroch','l’auroch'],['silex','le silex','n','arme'],['sagaie','la sagaie','n','arme'],['chasser','chasser','v','on chasse'],['pecher','pêcher','v','on pêche'],['cueillir','cueillir','v','on cueille']]},
- {id:'vetements',label:'Vêtements',p:2,words:[['pantalon','le pantalon','n','jambes'],['chemisier','le chemisier','n','haut'],['pyjama','le pyjama','n','haut'],['pull','le pull-over','n','haut'],['manteau','le manteau','n','haut'],['polo','le polo','n','haut'],['casquette','la casquette','n','tete'],['echarpe','l’écharpe'],
+ {id:'vetements',label:'Vêtements',p:1,words:[['pantalon','le pantalon','n','jambes'],['chemisier','le chemisier','n','haut'],['pyjama','le pyjama','n','haut'],['pull','le pull-over','n','haut'],['manteau','le manteau','n','haut'],['polo','le polo','n','haut'],['casquette','la casquette','n','tete'],['echarpe','l’écharpe'],
   ['chaussure','la chaussure','n','pied'],['bonnet','le bonnet','n','tete'],['gant','le gant','n','main'],['jupe','la jupe'],['bermuda','le bermuda','n','jambes'],['basket','la basket','n','pied'],['botte','la botte','n','pied'],['chausson','le chausson','n','pied'],['collant','le collant','n','jambes'],
   ['moufle','la moufle','n','main'],['chapeau','le chapeau','n','tete'],['gilet','le gilet','n','haut'],['nuit','la chemise de nuit','n','haut'],['chaussette','la chaussette','n','pied'],
   ['boutonner','boutonner','v','on boutonne'],['shabiller','s’habiller','v','on s’habille'],['coudre','coudre','v','on coud'],['repasser','repasser','v','on repasse'],
@@ -1056,7 +1056,7 @@ function capt(t){return '<span class="cap">'+esc(t.toLocaleUpperCase('fr'))+'</s
 function wordSol(x){return x.k==='v'?'Ici, '+x.f+'.':x.k==='a'?'Ce vêtement est '+x.n+'.':cap(x.n)+' !';}
 function psWord(id,L){return bagged(id,themes(L).reduce(function(a,T){return a.concat(T.words);},[]));}
 GEN['ps-mot']=function(L){var x=psWord('ps-mot',L),l=[];themes(L).forEach(function(T){if(x.k==='v'||T.id===x.th)l=l.concat(T.words);});
-  l=shuffle(l.filter(function(y){return y!==x&&y.k===x.k&&!(x.f&&y.f===x.f);})).slice(0,2);
+  l=shuffle(l.filter(function(y){return y!==x&&y.k===x.k&&!(x.f&&y.f===x.f);})).slice(0,L.n===1?1:2);
   return psQ(x.k==='v'?'Touche l’image où '+x.f+'.':x.k==='a'?'Touche le vêtement '+x.n+'.':'Touche '+x.n+'.','',[x].concat(l).map(function(y){return {v:y.n,al:y.n,h:'<span>'+art(y.a)+capt(y.n)+'</span>'};}),x.n,wordSol(x),x.n);};
 GEN['ps-dire']=function(L){var x=psWord('ps-dire',L);return psQ(x.k==='v'?'Que fait-on ici ?':x.k==='a'?'Comment est ce vêtement ?':x.a==='cro'?'Qui est-ce ?':'Qu’est-ce que c’est ?','<div class="bigpic">'+art(x.a)+'</div>',null,null,wordSol(x),x.n,{tell:{a:x.n,s:x.k==='v'?x.f:''}});};
 
@@ -1082,7 +1082,7 @@ function enCard(x){return {v:x.en,al:x.fr,h:'<span>'+enPic(x)+'<span class="cap"
 function tellOf(x){return {a:x.en,s:x.s,fr:x.fr,en:true};}
 /* Petite Section: numbers go with a quantity, up to the largest one of the period; up to ten by counting with an adult */
 function psEn(L){return EN.filter(function(x){return x.ps&&(typeof x.pic!=='number'||x.pic<=L.q);});}
-GEN['ps-en-mot']=function(L){var l=psEn(L),x=bagged('ps-en-mot',l),n=x.pic,o=pick(PSOBJ),num=typeof n==='number',cs=num?near(n,L,2).map(function(k){return qCard(k,'obj',o);}):[x].concat(enOthers(x,l.filter(function(y){return typeof y.pic!=='number';})).slice(0,2)).map(enCard);
+GEN['ps-en-mot']=function(L){var l=psEn(L),x=bagged('ps-en-mot',l),n=x.pic,o=pick(PSOBJ),num=typeof n==='number',cs=num?near(n,L,L.n===1?1:2).map(function(k){return qCard(k,'obj',o);}):[x].concat(enOthers(x,l.filter(function(y){return typeof y.pic!=='number';})).slice(0,L.n===1?1:2)).map(enCard);
   return psQ('Touche l’image : '+x.en+'.','',cs,num?n:x.en,'',x.en,Object.assign({speak:['Touche l’image :',{en:x.en}],en:x.en},enSol(x)));};
 GEN['ps-en-dire']=function(L){var x=bagged('ps-en-dire',psEn(L).concat({count:true})),num=typeof x.pic==='number',ask=num?'How many?':x.ask;
   if(x.count){var all=EN.filter(function(y){return y.g==='nombres';}).map(function(y){return y.en;}).join(', ');return psQ('Compte en anglais jusqu’à dix, avec un adulte.','<div class="bigpic">'+hand(10)+'</div>',null,null,'Bien compté !','count',{solSay:[{en:all}],tell:{a:all,s:'',en:true}});}
@@ -1639,7 +1639,7 @@ var POSTERS={
 THEMES.forEach(function(T){var by={};T.words.forEach(function(x){by[x.n]=x;});
   POSTERS[T.id]={label:T.label,ps:true,min:T.p,pics:true,items:function(){return Object.keys(by);},say:function(n){return n;},cls:'pgrid pix',cell:function(n){return art(by[n].a)+capt(n);},show:function(n){return art(by[n].a)+'<div class="bigword small">'+esc(n)+'</div>';}};});
 ['anglais','ps-anglais'].forEach(function(id){var ps=id!=='anglais',pc=function(w){var x=EN_BY[w];return ps&&typeof x.pic==='number'?'<span class="hands">'+hand(x.pic)+'</span><span class="gloss">'+x.pic+'</span>':enPic(x);};
-  POSTERS[id]={label:'Anglais',ps:ps,min:ps?2:1,items:function(){return EN.filter(function(x){return !ps||x.ps;}).map(function(x){return x.en;});},say:function(w){return [{en:w}];},cls:'pgrid pix',
+  POSTERS[id]={label:'Anglais',ps:ps,min:1,items:function(){return EN.filter(function(x){return !ps||x.ps;}).map(function(x){return x.en;});},say:function(w){return [{en:w}];},cls:'pgrid pix',
     cell:function(w){return pc(w)+'<span class="cap">'+esc(w)+'</span>';},show:function(w){return '<div>'+pc(w)+'</div><div><div class="bigword small">'+esc(w)+'</div>'+(EN_BY[w].g==='politesse'?'':'<p>'+EN_BY[w].fr+'</p>')+'</div>';}};});
 function renderPoster(id,o){o=o||{};M=o.mission||null;var ps=!!POSTERS[id].ps;title(ps?'':id==='nombres'?'maths':id==='anglais'?'anglais':'français');CUR='poster';var T=POSTERS[id],items=o.words||T.items(),seen={},count=0,asked=false;
   var order=ps?['prenom','quantites']:FREE&&subject()==='en'?['anglais']:!FREE||S.subject==='fr'?['alphabet','mots']:['nombres'],nx=o.after?null:order[order.indexOf(id)+1];if(order.indexOf(id)<0)nx=null;
@@ -2105,7 +2105,7 @@ function renderParent(){var ps=isPS(),p=P(),st=S.settings,cf=conf();var pan=docu
     '<p class="note" style="color:var(--muted);margin:6px 0 0">La période change les exercices de maths. En français, c’est un repère général : les exercices suivent la liste des mots outils ci-dessous.</p>'+
     '<h3>Questions par mission (exercices libres)</h3><div class="seg">'+[5,10,15].map(function(n){return '<button data-q="'+n+'" class="'+(cf.qcount===n?'on':'')+'">'+n+'</button>';}).join('')+'</div>')+
     (ps?[['maths','Exercices de Petite Section']]:[['maths','Exercices de maths'],['fr','Exercices de français'],['en','Exercices d’anglais']]).map(function(g){return '<h3>'+g[1]+'</h3><div class="types">'+Object.keys(TYPES).filter(function(k){return !TYPES[k].focus&&(TYPES[k].cls||'CP')===LEVELS[p.level].cls&&(TYPES[k].subj||'maths')===g[0];}).map(function(k){var t=TYPES[k];return '<label><input type="checkbox" data-t="'+k+'"'+(cf.types[k]?' checked':'')+'>'+t.label+(t.print?' (fiche seulement)':'')+(t.min>1?' (dès la période '+t.min+')':'')+'</label>';}).join('')+'</div>';}).join('')+
-    (ps?themes(LEVELS[p.level]).map(function(T){return '<h3>Mots de la classe : '+T.label.toLowerCase()+'</h3><p class="note" style="color:var(--ink);margin:0">'+T.words.map(function(x){return x.n;}).join(', ')+'.</p>';}).join('')+(LEVELS[p.level].n<2?'':'<h3>Anglais</h3><p class="note" style="color:var(--ink);margin:0">'+EN.filter(function(x){return x.ps;}).map(function(x){return esc(x.en);}).join(', ')+'.</p>'):
+    (ps?themes(LEVELS[p.level]).map(function(T){return '<h3>Mots de la classe : '+T.label.toLowerCase()+'</h3><p class="note" style="color:var(--ink);margin:0">'+T.words.map(function(x){return x.n;}).join(', ')+'.</p>';}).join('')+('<h3>Anglais</h3><p class="note" style="color:var(--ink);margin:0">'+EN.filter(function(x){return x.ps;}).map(function(x){return esc(x.en);}).join(', ')+'.</p>'):
     '<p class="note" style="color:var(--muted);margin:6px 0 0">Anglais : dans la mission du jour, deux questions sur le groupe de mots de la semaine ('+enWeek().map(function(x){return esc(x.en);}).join(', ')+') et parfois de la semaine d’avant.</p><h3>Mots outils</h3><p class="note" style="color:var(--muted);margin:0 0 6px">'+MOTS.length+' mots de la classe sont déjà là. Pour en ajouter, séparez-les par des virgules.</p><div class="names"><input id="mots" style="flex:1" aria-label="Mots ajoutés" placeholder="toujours, il était, parce que" value="'+esc(cleanWords(cf.mots).join(', '))+'"></div>'+
     '<p class="note" style="color:var(--muted);margin:10px 0 6px">Écriture des cartes :</p><div class="seg">'+[['script','Script'],['attache','Attaché'],['mixte','Les deux mélangés']].map(function(e){return '<button data-e="'+e[0]+'" class="'+(cf.ecriture===e[0]?'on':'')+(e[0]==='attache'?' att':'')+'">'+e[1]+'</button>';}).join('')+'</div>')+
     '<h2 style="margin-top:26px">Cet appareil</h2><h3>Son</h3><div class="toggles"><label><input type="checkbox" id="snd"'+(st.sound?' checked':'')+'>Sons et voix</label><label><input type="checkbox" id="ar"'+(st.autoread?' checked':'')+'>Lire chaque consigne à voix haute</label></div>'+
