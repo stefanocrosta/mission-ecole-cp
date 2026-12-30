@@ -87,6 +87,9 @@
 - Types `en-*` (`subj:'en'`, CP), faits à partir d'un mot par `ASK` ; dans `p.revoir` comme `{t, w}` ; pas de `suivi`. Missions marquées `s:'en'`. Mission du jour : groupe de la semaine (`EN_WEEKS`, `enWeek`), mots toujours écoutés avant.
 - Voix : `say()` accepte une liste, où `{en: '…'}` est lu par une voix anglaise (`enVoices`). Sans voix anglaise sur l'appareil (`noEnglish`), le mot est écrit pour le parent.
 
+- Affiches par thème : mots groupés en noms, verbes, adjectifs (`KINDS`, `group`) ; le bouton lance une séance sur ce seul thème (`startPS(…, theme)`, `ONLY`).
+- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
+
 ## Français
 - Choix Maths / Français / Anglais dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `conf().mots` (par enfant, synchronisés) ; `allWords()` réunit les deux.
