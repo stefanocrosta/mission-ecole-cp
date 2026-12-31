@@ -1,7 +1,7 @@
 // « Toucher et écouter », mots à ne pas confondre, missions rattrapage : joués dans l'interface.
 const { chromium } = require('playwright');
 const path = require('path');
-const URL_APP = require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const URL_APP = process.env.APP_URL || require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const SHOTS = process.env.SHOTS;
 let failed = 0;
 const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };

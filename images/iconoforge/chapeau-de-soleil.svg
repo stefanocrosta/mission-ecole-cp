@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" rx="24" fill="#FBF3E6"/>
+<ellipse cx="200" cy="196" rx="160" ry="50" fill="#C0AA6E"/>
+<ellipse cx="200" cy="190" rx="160" ry="48" fill="#F0D48A"/>
+<ellipse cx="200" cy="190" rx="146" ry="41" fill="none" stroke="#CAB274" stroke-width="2"/><ellipse cx="200" cy="189" rx="131" ry="34" fill="none" stroke="#CAB274" stroke-width="2"/><ellipse cx="200" cy="188" rx="116" ry="27" fill="none" stroke="#CAB274" stroke-width="2"/>
+<path d="M46 200 C90 246 310 246 354 200" fill="none" stroke="#A89461" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<ellipse cx="212" cy="194" rx="104" ry="23" fill="#AD9963"/>
+<clipPath id="chapeau-calotte"><path d="M104 186 C104 100 136 62 200 62 C264 62 296 100 296 186 C270 206 130 206 104 186Z"/></clipPath><g clip-path="url(#chapeau-calotte)"><rect x="90" y="50" width="220" height="170" fill="#F3DDA1"/><path d="M236 60 C262 90 270 150 262 210 L310 210 L310 60Z" fill="#D3BB79"/><path d="M96 82 C150 96 250 96 304 82" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 96 C150 110 250 110 304 96" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 110 C150 124 250 124 304 110" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 124 C150 138 250 138 304 124" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 138 C150 152 250 152 304 138" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 152 C150 166 250 166 304 152" fill="none" stroke="#CAB274" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 148 C140 170 260 170 304 148 L304 184 C260 208 140 208 96 184Z" fill="#5E88AF"/><path d="M262 162 C276 159 292 154 304 148 L304 184 C292 191 276 196 262 198Z" fill="#4B6D8C"/></g>
+<path d="M262 166 C276 156 290 152 296 158 C298 170 286 182 268 184Z M262 184 C278 188 296 200 298 214 L284 212 L278 220 C270 208 262 196 258 188Z" fill="#405C77"/>
+<rect x="256" y="162" width="12" height="26" rx="5" fill="#2D4263"/>
+</svg>

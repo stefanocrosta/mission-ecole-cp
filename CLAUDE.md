@@ -2,7 +2,7 @@
 
 ## En bref
 - Application d'exercices de CP et de Petite Section pour deux enfants (thème ninja, inspiré de Naruto). Interface en français.
-- Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution). Garder ce format.
+- Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution ; seules les images y sont écrites par un script, voir « Images »). Garder ce format.
 - Déployée comme artifact claude.ai privé : slug `dbf14507-1ddb-4407-9849-c1ab715cfce4`, https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 - Capacités déclarées sur l'artifact : `db` (synchronisation) et `downloads` (téléchargement de fiche). Toute republication doit les garder.
 - Republication : depuis claude.ai, ou depuis Claude Code si le serveur MCP `claude-artifacts` est disponible (`publish_files` avec le `slug` et la `base_version` en ligne ; ne jamais créer un nouvel artifact). Demander l'accord de l'utilisateur avant : les enfants utilisent la version en ligne.
@@ -21,7 +21,7 @@
 - `LEVELS` : 5 périodes par classe (P1 sept–oct … P5 mai–juin). Numéro = `CLASSES[classe].base` + période : CP 1 à 5 (`max`, `read`, `steps`), Petite Section 11 à 15 (`q` : plus grande quantité). `L.cls` = classe, `L.n` = période. Tableau à trous : parcourir `ALL` (tout) ou `yearOf(niveau)` (une classe), jamais `LEVELS.slice(1)`.
 - `badge(p)` (« PS · Période 2 ») accompagne le prénom partout où un profil est montré (accueil, qui joue, code, évolution, espace parent, import).
 - Nouvelle classe (MS, GS…) : une entrée dans `CLASSES` et dans `LEVELS` (base 20, 30…), et des `TYPES` avec `cls`. La classe est choisie dans l'espace parent.
-- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `split` | `give` | `draw`), `cls` (absent = CP), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
+- `TYPES` : un type d'exercice = `label`, `mode` (`pad` | `choice` | `place` | `split` | `give` | `tell` | `draw`), `cls` (absent = CP), niveau minimum, consigne et colonnes pour la fiche. `print: true` = fiche seulement (tableaux 1–20 et 10–100).
 - `GEN[type](L)` renvoie une question : `{who, text, speak, vis, blanks | choices+ans | place | draw, key, ptext?}`. `vis` contient des `.blank` avec `data-i` dans l'ordre de `blanks`.
 - Aléatoire à graine (`mulberry32`) : une fiche est reproductible par son numéro (`buildSheet(level, seed)`).
 - Hook de test : `window.__mn` (`gen`, `buildSheet`, `mot`, `LEVELS`, `TYPES`, `state`).
@@ -50,13 +50,13 @@
 - Polices : Google Fonts (Andika, Bangers, Playwrite FR Trad) seulement.
 
 ## Tests
-- `npm test` doit passer avant chaque livraison. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
+- `npm test` doit passer avant chaque livraison. Un seul fichier : `node tests/run.js anglais`. `run.js` sert la page en HTTP local (`APP_URL`) : en `file://`, Chromium perd souvent `localStorage` au rechargement et les tests échouent au hasard. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Mission du jour et acquis
 - **Étoiles** : effort, total `p.stars` jamais diminué. **Rang** : recommence à chaque période (`RANKS`, `STEPS` : 0, 50, 150, 300 étoiles de la période). **Acquis** : `p.suivi`. **Période** : programme scolaire, décidée par le parent.
 - `p.periodes` = `{période: {e: étoiles, j: jour où elle a été terminée}}`. Une étoile va à la période de sa question (`gain`). Toujours lire avec `perStars(p)`, qui répartit les étoiles sans période selon `history`. Jônin = 300 étoiles **et** tous les calculs de la période maîtrisés ; jamais perdu ensuite (`j`). Un « dan » par période terminée.
 - `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
-- `startDay()` : 15 questions = 3 erreurs au plus, 7 mots (`pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
+- `startDay()` : 15 questions = 3 erreurs au plus, 6 mots (7 si l'anglais est décoché ; `pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), 2 questions d'anglais (`pickEn`), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
 - Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
 - Titre : « Mission École » + matière (`title()`).
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
@@ -70,17 +70,46 @@
 
 ## Petite Section (Luca)
 - Référence : programme de l'école maternelle (Éduscol, « À aborder avant 4 ans »). Quantités 2, puis 3, puis 4, par objets, points et doigts ; le chiffre accompagne toujours une quantité dite ou dessinée (demande de l'utilisateur) : dans la consigne quand le nombre est donné, sur les cartes seulement après la réponse, pour qu'il ne remplace pas le comptage. Pas de zéro, pas d'écriture de lettres, pas de clavier.
-- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes, images et jeux, `a` avec un adulte), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
-- `startPS` : 5 questions (2 quantités, 2 jeux ou prénom, puis une activité avec un adulte : bouger, chercher, tracer). `PS_LAST` évite de reprendre les exercices de la mission précédente.
+- Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes, images et jeux, `v` mots de la classe, `e` anglais, `a` avec un adulte), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
+- `startPS` : 5 questions (une quantité, un mot de la classe, un mot anglais, une question au choix parmi quantités, jeux et prénom, puis une activité avec un adulte : bouger, chercher, tracer). `PS_LAST` évite de reprendre les exercices de la mission précédente.
 - Modes propres : `give` (boîte), `pop` (ballons), `hide` (mémoire), `adult` (validé par un parent, « Une autre fois » sans reproche) ; `drum` : coups joués après la consigne (`sayQ`), le tambour bouge aussi.
-- Images : emojis (`PICS`, `CRIES`, `PSOBJ`), pas de fichiers.
+- Images : emojis (`PICS`, `CRIES`, `PSOBJ`) pour les quantités, intrus, cris et mémoire ; pour le reste, voir « Images ».
 - Données : Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
 - Rangs : `PS_STEPS` (0, 10, 40, 100 étoiles) ; Jônin sans calculs à maîtriser. Toujours lire les seuils avec `steps(niveau)`.
 - Prénom et lettres viennent du nom du profil (premier mot, en majuscules).
 - Écran court et accompagné : `IDEAS` propose une activité sans écran à la fin de chaque mission et dans l'espace parent.
 
+## Images
+- **Iconoforge**, https://iconoforge.forge.apps.education.fr/ : 6 079 dessins SVG (31 décembre 2026), tous CC0 (aucune condition ; crédit apprécié), faits avec une IA et relus par l'auteur et des collègues. Plateforme du ministère de l'Éducation nationale. **À consulter d'abord** pour tout nouveau thème.
+- Chercher : `catalogue/index.json` (`t.fr` titre, `m.fr` mots-clés, `l` licence, `p` ce qui se règle), puis `catalogue/fiches/<id>.json` (`licence`, `fichiers.svg`). Chercher aussi par synonyme : « chausson » s'y appelle `pantoufles`. Mode d'emploi du site : `llms.txt`.
+- Les images sont **copiées** dans l'appli : l'artifact ne peut rien charger d'un autre site. Le site demande de compter les usages (`compter.js`) : non fait, pour ne rien envoyer depuis les tablettes des enfants.
+- `images/images.json` = correspondance clé de l'appli → image, avec les retouches ; `images/iconoforge/` = originaux ; `images/maison/` = nos dessins dans le même style. `node outils/images.js` enlève le fond, retouche, cadre en carré, allège et écrit `IMG` dans `<script id="images">` de `index.html` (ne jamais modifier ce bloc à la main ; ne pas le lire en entier, environ 870 Ko). `--prendre` télécharge les originaux manquants, `--structure <id>` donne les numéros d'éléments pour `sans` et `garde`. Demande `svgo` (`npm install`).
+- **Images composées** (`calques` dans `images.json`) : quand la banque n'a pas le mot seul, on assemble des parties d'originaux et nos dessins. Options décrites en tête de `outils/images.js` : `prends` (numéros d'éléments), `t` (placement), `teinte`, `couleurs`, `trou`, `coupe`, `dessus`, `cadre`.
+- **Nos dessins** (`images/maison/`) : même style que le site. Règles : `consignes-dessin.txt` sur Iconoforge. Aplats et dégradés doux, pas de contour sombre, lumière en haut à gauche, palette du site (marine #2D4263, bleu #5E88AF, ciel #A9C6DA, sarcelle #1F6660, sauge #8FAA8C, terre cuite #C2583B, ocre #DDA23A, paille #F0D48A, bois #A87849 / #7E5635, blanc #FAF8F4), les mains tiennent vraiment les objets.
+- `art(clé)` montre `IMG[clé]`. Les anciens dessins au trait bleu (`ART`) sont supprimés : toutes les images de mots ont le même style.
+- Choix : un seul objet, sans décor, au singulier si le mot l'est (une moufle, pas la paire). Un paysage ou une scène ne convient pas à un enfant de 3 ans : on ne sait pas quelle partie est le mot. Garder un seul style, sinon l'image différente se remarque.
+- Correspondances à retenir (clé = image) : chaussure = `chaussures-de-ville`, bermuda = `short`, chausson = `pantoufles`, silex = sept `biface` teintés sur fond noir (demande de l'utilisateur : comme la collection de silex taillés de la fiche de Luca), sagaie = `propulseur-et-sagaie`, auroch = `taureau` sans son anneau, robe brun-noir et ligne claire sur le dos (l'aurochs en est l'ancêtre ; pas d'aurochs dans la banque ; la photo de la fiche montre en fait un bison d'Europe, `bison-d-europe` existe), nuage = `pluie` sans les gouttes, polo = `t-shirt` avec un col ajouté. Chemise de nuit : dessin à nous.
+- Manques de la banque et solution retenue :
+  - dessins à nous : grotte, fourrures, s'habiller (pull enfilé par la tête, comme sur la fiche), chemise de nuit ; `paroi` (rocher) et `buisson` servent de fond ;
+  - tirés d'une scène : feu (`feu-de-camp`), hutte (`campement-paleolithique`), Cro-Magnon (trois personnes de `campement-de-chasseurs-cueilleurs`), peinture rupestre (`grotte-ornee`), empreintes (`peindre-dans-une-grotte`), repasser (`repasser-le-linge`) ;
+  - assemblés : chasser (personne + `mammouth-laineux`), pêcher (personne, harpon et `truite-qui-saute`), cueillir (personne + buisson), coudre (`broder` + tissu rouge), j'ai faim et j'ai soif (`portrait-petit-garcon` + `hamburger` ou `verre-eau`) ;
+  - retouchés : boutonner (`action-s-habiller` cadré sur les mains), troué (`chaussettes` + orteil), taché, déchiré et froissé (`contraire-propre-sale`) ;
+  - le moins réussi : froissé (plis en facettes), à refaire si une meilleure base apparaît.
+- Pistes : remplacer les emojis de `PICS`, `CRIES`, `PSOBJ` ; mot ↔ image au CP ; horloges, fractions, jetons et schémas réglables pour les maths ; `coloriage` (version en contours) pour les fiches à imprimer.
+
+## Mots de la classe et anglais
+- `THEMES` : mots des fiches de Luca (décembre 2026 : la préhistoire, les vêtements), avec `p` = première période (1 : visibles quelle que soit la période réglée). Nouvelle fiche : un thème dans `THEMES` et ses images (voir « Images ») ; l'affiche « Toucher et écouter » se crée seule. `f` (famille) : mots qui se ressemblent, jamais proposés ensemble (basket / chaussure).
+- Ne pas reprendre les images des fiches (éditeur).
+- `EN` : mots anglais. `ps: true` = fiche de Luca ; le reste (couleurs, 11 à 20, salutations, autres animaux) est un choix pour le CP, sans liste de la classe : à remplacer ou compléter quand elle arrivera.
+- Deux formes : écouter et toucher l'image, ou dire le mot et un parent valide (`tell`, `setupTell`). La réponse est toujours **écrite pour le parent** : tout de suite en Petite Section, après « J'ai répondu » au CP (il sait lire).
+- Types `en-*` (`subj:'en'`, CP), faits à partir d'un mot par `ASK` ; dans `p.revoir` comme `{t, w}` ; pas de `suivi`. Missions marquées `s:'en'`. Mission du jour : groupe de la semaine (`EN_WEEKS`, `enWeek`), mots toujours écoutés avant.
+- Voix : `say()` accepte une liste, où `{en: '…'}` est lu par une voix anglaise (`enVoices`). Sans voix anglaise sur l'appareil (`noEnglish`), le mot est écrit pour le parent.
+
+- Affiches par thème : mots groupés en noms, verbes, adjectifs (`KINDS`, `group`) ; le bouton lance une séance sur ce seul thème (`startPS(…, theme)`, `ONLY`).
+- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
+
 ## Français
-- Choix Maths / Français dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
+- Choix Maths / Français / Anglais dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
 - `MOTS` : les 33 mots outils de la classe (photo du 28 décembre 2026). Nouveaux mots de la classe : les ajouter à `MOTS`. Les mots ajoutés par un parent sont dans `conf().mots` (par enfant, synchronisés) ; `allWords()` réunit les deux.
 - Dictée (`fr-ecrire`) : volontairement simple pour l'instant (écouter, écrire sur papier, « J'ai fini », le mot s'affiche, un parent valide). Clavier ou écriture à l'écran : plus tard.
 - Écriture attachée (police Playwrite FR Trad, classe `.att`) : **réservée** aux cartes de mots (`conf().ecriture` : `script`, `attache`, `mixte`), à l'écran « Toucher et écouter », au corrigé de la dictée et à la fiche d'écriture (`writingSheet`). Jamais pour les consignes, les maths ou les menus.
@@ -100,6 +129,6 @@
 - Une question avec `calc:[op,a,b]` a le bouton « Explique-moi » : autre exemple avant la réponse, vrai calcul après une erreur.
 - Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `decomposer`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
 - Écarts connus avec les textes français (Éduscol) : moitiés en période 5 comme dans le PDF (repères 2019 : période 2 au plus tard) ; colonnes dès la période 2 (repères 2019 : additions posées en période 4 au plus tard, soustractions au CE1).
-- `decomposer` (`setupSplit`) : trouver plusieurs façons de couper un nombre en deux parties (toutes, 5 au plus) ; 3 + 5 et 5 + 3 comptent pour une seule façon ; une répétition n'est pas une erreur. « Je ne trouve plus » : une aide d'abord, puis les réponses.
+- `decomposer` : les nombres sont toujours **écrits en chiffres** (demande de l'utilisateur : déplacer des objets est trop facile). Périodes 1 et 2 : une seule décomposition, soit un nombre donné (`blanks`), soit les deux libres (`setupSplit`, toute paire juste sans 0). À partir de la période 3 : trois façons ; 3 + 5 et 5 + 3 comptent pour une seule ; une répétition n'est pas une erreur ; « Je ne trouve plus » : une aide d'abord, puis les réponses. `aid` (`setupAid`) : shurikens à déplacer, fermés au départ, sans jamais afficher les nombres.
 - `doubles` : trois formes à parts égales (6 + 6 = …, double de 6 = …, double de … = 12).
 - Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1, résultats surtout jusqu'à 20 (environ 1 calcul sur 15 au-dessus) ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.

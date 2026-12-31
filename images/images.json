@@ -1,0 +1,727 @@
+{
+ "pantalon": {
+  "id": "pantalon",
+  "sans": [
+   "1.0",
+   "1.1",
+   "1.10",
+   "1.11",
+   "1.12",
+   "1.13",
+   "1.14",
+   "1.15",
+   "1.16",
+   "1.17",
+   "1.26",
+   "1.27",
+   "1.28",
+   "1.29"
+  ]
+ },
+ "chemisier": {
+  "id": "chemisier"
+ },
+ "pyjama": {
+  "id": "pyjama"
+ },
+ "pull": {
+  "id": "pull"
+ },
+ "manteau": {
+  "id": "manteau"
+ },
+ "polo": {
+  "id": "t-shirt",
+  "ajout": "<path d='M166 63L156 74L182 106L200 90Z M234 63L244 74L218 106L200 90Z' fill='#FBF4E6' stroke='#B1822E' stroke-width='2' stroke-linejoin='round'/><path d='M192 92H208V142H192Z' fill='#E4B561' stroke='#B1822E' stroke-width='2'/><circle cx='200' cy='108' r='3.6' fill='#FBF4E6' stroke='#8a6420'/><circle cx='200' cy='128' r='3.6' fill='#FBF4E6' stroke='#8a6420'/>"
+ },
+ "casquette": {
+  "id": "casquette"
+ },
+ "echarpe": {
+  "id": "echarpe",
+  "sans": [
+   "1",
+   "3",
+   "4"
+  ]
+ },
+ "chaussure": {
+  "id": "chaussures-de-ville",
+  "garde": [
+   "2"
+  ]
+ },
+ "bonnet": {
+  "id": "bonnet"
+ },
+ "gant": {
+  "id": "gants",
+  "garde": [
+   "1"
+  ]
+ },
+ "jupe": {
+  "id": "jupe"
+ },
+ "bermuda": {
+  "id": "short"
+ },
+ "basket": {
+  "id": "baskets",
+  "garde": [
+   "2"
+  ]
+ },
+ "botte": {
+  "id": "bottes",
+  "garde": [
+   "2"
+  ]
+ },
+ "chausson": {
+  "id": "pantoufles",
+  "garde": [
+   "1"
+  ]
+ },
+ "collant": {
+  "id": "collant",
+  "sans": [
+   "29",
+   "30"
+  ]
+ },
+ "moufle": {
+  "id": "moufles",
+  "garde": [
+   "3"
+  ]
+ },
+ "chapeau": {
+  "id": "chapeau-de-soleil"
+ },
+ "gilet": {
+  "id": "gilet"
+ },
+ "chemisedenuit": {
+  "maison": "chemise-de-nuit"
+ },
+ "chaussette": {
+  "id": "chaussettes",
+  "garde": [
+   "3"
+  ]
+ },
+ "mammouth": {
+  "id": "mammouth-laineux"
+ },
+ "auroch": {
+  "calques": [
+   {
+    "id": "taureau",
+    "teinte": [
+     -6,
+     0.72,
+     0.56,
+     0.84
+    ]
+   }
+  ],
+  "efface": [
+   "M163.6-83C171.6",
+   "M164.5-107.5C158"
+  ],
+  "ajout": "<path d='M66 104C106 98 150 110 190 104C216 94 234 78 254 78' fill='none' stroke='#C9A877' stroke-width='4' stroke-linecap='round' opacity='.5'/>"
+ },
+ "silex": {
+  "calques": [
+   {
+    "svg": "<rect x='22' y='32' width='356' height='236' rx='22' fill='#2F2B2D'/><rect x='22' y='32' width='356' height='236' rx='22' fill='none' stroke='#1F1C1E' stroke-width='4'/>"
+   },
+   {
+    "id": "biface",
+    "t": "translate(84 92) rotate(-4) scale(0.4) translate(-200 -148)",
+    "teinte": [
+     -6,
+     1.7,
+     0.9
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(162 90) rotate(5) scale(0.36) translate(-200 -148)",
+    "teinte": [
+     0,
+     0.25,
+     1.12
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(238 92) rotate(-3) scale(0.4) translate(-200 -148)",
+    "teinte": [
+     -12,
+     2.1,
+     0.72
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(316 90) rotate(4) scale(0.38) translate(-200 -148)",
+    "teinte": [
+     2,
+     1.5,
+     1.12
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(90 202) rotate(3) scale(0.5) translate(-200 -148)",
+    "teinte": [
+     190,
+     0.35,
+     0.95
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(200 202) rotate(-3) scale(0.54) translate(-200 -148)",
+    "teinte": [
+     -8,
+     2.3,
+     0.95
+    ]
+   },
+   {
+    "id": "biface",
+    "t": "translate(310 202) rotate(4) scale(0.5) translate(-200 -148)",
+    "teinte": [
+     0,
+     0.2,
+     0.78
+    ]
+   }
+  ]
+ },
+ "sagaie": {
+  "id": "propulseur-et-sagaie",
+  "garde": [
+   "0"
+  ]
+ },
+ "chat": {
+  "id": "chat"
+ },
+ "chien": {
+  "id": "chien"
+ },
+ "tigre": {
+  "id": "tigre",
+  "sans": [
+   "2.35",
+   "2.36",
+   "2.37",
+   "2.38"
+  ]
+ },
+ "elephant": {
+  "id": "elephant"
+ },
+ "girafe": {
+  "id": "girafe"
+ },
+ "hippopotame": {
+  "id": "hippopotame"
+ },
+ "crocodile": {
+  "id": "crocodile"
+ },
+ "vache": {
+  "id": "vache"
+ },
+ "cheval": {
+  "id": "cheval"
+ },
+ "oiseau": {
+  "id": "oiseau"
+ },
+ "poisson": {
+  "id": "poisson-rouge"
+ },
+ "lapin": {
+  "id": "lapin",
+  "sans": [
+   "1.0",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.4",
+   "1.5",
+   "1.6",
+   "1.7",
+   "1.8",
+   "1.9",
+   "1.10",
+   "1.11",
+   "1.12",
+   "1.13",
+   "1.14",
+   "1.15",
+   "1.16",
+   "1.17"
+  ]
+ },
+ "canard": {
+  "id": "canard"
+ },
+ "cochon": {
+  "id": "cochon"
+ },
+ "mouton": {
+  "id": "mouton"
+ },
+ "tortue": {
+  "id": "tortue-d-hermann"
+ },
+ "soleil": {
+  "id": "soleil"
+ },
+ "nuage": {
+  "id": "pluie",
+  "sans": [
+   "1.0",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.4",
+   "1.5",
+   "1.6",
+   "1.7",
+   "1.8",
+   "1.9",
+   "1.10",
+   "1.11",
+   "1.12",
+   "1.13"
+  ]
+ },
+ "pluie": {
+  "id": "pluie"
+ },
+ "banane": {
+  "id": "banane",
+  "sans": [
+   "1.0"
+  ]
+ },
+ "fraise": {
+  "id": "fraise",
+  "sans": [
+   "1.0"
+  ]
+ },
+ "poire": {
+  "id": "poire",
+  "garde": [
+   "1",
+   "2",
+   "3"
+  ]
+ },
+ "raisin": {
+  "id": "raisin"
+ },
+ "ananas": {
+  "id": "ananas",
+  "sans": [
+   "0",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19"
+  ]
+ },
+ "voiture": {
+  "id": "voiture"
+ },
+ "velo": {
+  "id": "velo",
+  "sans": [
+   "1.0"
+  ]
+ },
+ "tracteur": {
+  "id": "tracteur",
+  "sans": [
+   "1.0",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.4",
+   "1.5",
+   "1.6",
+   "1.7"
+  ]
+ },
+ "avion": {
+  "id": "avion-en-vol"
+ },
+ "bateau": {
+  "id": "bateau-a-voile",
+  "sans": [
+   "1.0",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.17",
+   "1.18"
+  ]
+ },
+ "feu": {
+  "calques": [
+   {
+    "id": "feu-de-camp",
+    "prends": [
+     "1.155-1.165",
+     "1.167-1.169"
+    ]
+   }
+  ]
+ },
+ "hutte": {
+  "calques": [
+   {
+    "id": "campement-paleolithique",
+    "prends": [
+     "4.40-4.54"
+    ]
+   }
+  ]
+ },
+ "grotte": {
+  "maison": "grotte"
+ },
+ "fourrures": {
+  "maison": "fourrures"
+ },
+ "peinture": {
+  "calques": [
+   {
+    "maison": "paroi"
+   },
+   {
+    "id": "grotte-ornee",
+    "prends": [
+     "1.5-1.8"
+    ],
+    "t": "translate(-118 -44) scale(1.44 1.5)"
+   },
+   {
+    "svg": "<g fill='#8E3B26'><circle cx='112' cy='245' r='5'/><circle cx='128' cy='248' r='5'/><circle cx='144' cy='245' r='5'/><circle cx='160' cy='248' r='5'/><circle cx='176' cy='245' r='5'/></g>"
+   }
+  ]
+ },
+ "empreintes": {
+  "calques": [
+   {
+    "maison": "paroi"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.5"
+    ],
+    "t": "translate(88 92) rotate(-14) scale(2.35) translate(-330 -139)"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.6"
+    ],
+    "t": "translate(200 88) rotate(4) scale(2.4) translate(-363 -156)"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.5"
+    ],
+    "t": "translate(312 92) rotate(12) scale(2.35) translate(-330 -139)"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.6"
+    ],
+    "t": "translate(92 208) rotate(-6) scale(2.4) translate(-363 -156)"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.5"
+    ],
+    "t": "translate(200 206) rotate(-4) scale(2.45) translate(-330 -139)"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.6"
+    ],
+    "t": "translate(308 208) rotate(12) scale(2.4) translate(-363 -156)"
+   }
+  ]
+ },
+ "cro": {
+  "calques": [
+   {
+    "id": "campement-de-chasseurs-cueilleurs",
+    "prends": [
+     "3.0.57"
+    ],
+    "t": "translate(70 0)"
+   },
+   {
+    "id": "campement-de-chasseurs-cueilleurs",
+    "prends": [
+     "3.0.82"
+    ],
+    "t": "translate(-62 -4)"
+   },
+   {
+    "id": "campement-de-chasseurs-cueilleurs",
+    "prends": [
+     "3.0.81"
+    ],
+    "t": "translate(-44 0)"
+   }
+  ]
+ },
+ "chasser": {
+  "calques": [
+   {
+    "id": "mammouth-laineux",
+    "t": "translate(196 104) scale(-.56 .62)"
+   },
+   {
+    "svg": "<path d='M352 92L186 173' stroke='#7E5635' stroke-width='6' stroke-linecap='round'/><path d='M352 91L188 171' stroke='#B98A5A' stroke-width='2' stroke-linecap='round'/><path d='M194 163L166 183L200 176Z' fill='#7C858C'/><path d='M194 163L166 183L197 169Z' fill='#B9C2C8'/>"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.25",
+     "2.0.28"
+    ]
+   }
+  ]
+ },
+ "pecher": {
+  "calques": [
+   {
+    "svg": "<path d='M104 246C120 238 136 238 152 246S184 254 200 246S232 238 248 246S276 252 290 246V292H104Z' fill='#5B9BB5'/>"
+   },
+   {
+    "id": "campement-de-chasseurs-cueilleurs",
+    "prends": [
+     "3.0.81.0-3.0.81.24",
+     "3.0.81.29"
+    ],
+    "t": "translate(-130 0)"
+   },
+   {
+    "svg": "<path d='M205 96L181 246' stroke='#7E5635' stroke-width='5' stroke-linecap='round'/><path d='M204 97L181 244' stroke='#B98A5A' stroke-width='1.600' stroke-linecap='round'/><path d='M184 226L177 258L191 232ZM186 236l8 2M180 234l-6-3' fill='#EFE4CD' stroke='#B8A684' stroke-width='1.500' stroke-linejoin='round'/>"
+   },
+   {
+    "id": "campement-de-chasseurs-cueilleurs",
+    "prends": [
+     "3.0.81.27"
+    ],
+    "t": "translate(-130 0)"
+   },
+   {
+    "svg": "<path d='M104 257C120 249 136 249 152 257S184 265 200 257S232 249 248 257S276 263 290 257V286Q290 294 282 294H112Q104 294 104 286Z' fill='#6FB1CB'/><path d='M112 283q10-5 20 0M254 280q10-5 20 0' fill='none' stroke='#D7EEF5' stroke-width='2.500' stroke-linecap='round'/>"
+   },
+   {
+    "id": "truite-qui-saute",
+    "prends": [
+     "2.0"
+    ],
+    "t": "translate(172 268) rotate(38) scale(.36) translate(-222 -118)"
+   }
+  ]
+ },
+ "cueillir": {
+  "calques": [
+   {
+    "maison": "buisson"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.25"
+    ],
+    "t": "translate(6 0)"
+   },
+   {
+    "svg": "<circle cx='242' cy='143' r='6' fill='#B02A3C'/>"
+   },
+   {
+    "id": "peindre-dans-une-grotte",
+    "prends": [
+     "2.0.28",
+     "2.0.29"
+    ],
+    "t": "translate(6 0)"
+   }
+  ]
+ },
+ "repasser": {
+  "calques": [
+   {
+    "id": "repasser-le-linge",
+    "prends": [
+     "1.41-1.44"
+    ]
+   },
+   {
+    "id": "repasser-le-linge",
+    "prends": [
+     "1.45"
+    ],
+    "couleurs": {
+     "#FFFFFF": "#F0D48A"
+    }
+   },
+   {
+    "id": "repasser-le-linge",
+    "prends": [
+     "1.46-1.53"
+    ]
+   }
+  ]
+ },
+ "boutonner": {
+  "calques": [
+   {
+    "id": "action-s-habiller",
+    "prends": [
+     "8"
+    ]
+   }
+  ],
+  "cadre": [
+   112,
+   70,
+   98
+  ],
+  "dessus": "<g fill='#2D4263'><circle cx='161.6' cy='111' r='2.3'/><circle cx='161.6' cy='143' r='2.3'/><circle cx='161.6' cy='158.500' r='2.3'/></g>"
+ },
+ "shabiller": {
+  "maison": "shabiller"
+ },
+ "coudre": {
+  "calques": [
+   {
+    "id": "broder",
+    "prends": [
+     "1.25-1.27",
+     "1.29.0-1.29.37"
+    ]
+   },
+   {
+    "svg": "<path d='M174 166C188 148 212 146 228 150C244 152 254 162 252 178C256 200 250 224 238 240C218 230 198 238 178 228C168 208 166 184 174 166Z' fill='#C2392F'/><path d='M238 240C250 224 256 200 252 178C250 168 244 158 236 154C240 180 236 214 222 233C228 234 234 237 238 240Z' fill='#8F2620'/><path d='M190 172C196 190 192 208 196 224M212 176C218 194 212 210 216 226' fill='none' stroke='#8F2620' stroke-width='2.5' stroke-linecap='round' opacity='.7'/><path d='M184 160C198 152 214 152 226 157' fill='none' stroke='#FBF4E6' stroke-width='3' stroke-dasharray='6 4'/><path d='M226 157C240 166 262 156 250 128' fill='none' stroke='#FBF4E6' stroke-width='3.4'/><path d='M226 157C240 166 262 156 250 128' fill='none' stroke='#2D4263' stroke-width='1.600'/>"
+   },
+   {
+    "id": "broder",
+    "prends": [
+     "1.29.40",
+     "1.29.41"
+    ]
+   }
+  ],
+  "cadre": [
+   112,
+   52,
+   156
+  ]
+ },
+ "tache": {
+  "id": "contraire-propre-sale",
+  "garde": [
+   "2"
+  ]
+ },
+ "froisse": {
+  "id": "contraire-propre-sale",
+  "garde": [
+   "1"
+  ],
+  "ajout": "<path d='M19.2 85L39.9 77L26.8 100.3Z' fill='#234A6B' opacity='0.30'/><path d='M39.9 77L34.5 96.7L26.8 100.3Z' fill='#234A6B' opacity='0.20'/><path d='M26.8 100.3L34.5 96.7L31.9 117Z' fill='#DDF0FB' opacity='0.39'/><path d='M26.8 100.3L31.9 117L20.1 119Z' fill='#DDF0FB' opacity='0.41'/><path d='M20.1 119L31.9 117L38.5 139.9Z' fill='#234A6B' opacity='0.27'/><path d='M20.1 119L38.5 139.9L15 134.6Z' fill='#234A6B' opacity='0.22'/><path d='M15 134.6L38.5 139.9L39.8 153.4Z' fill='#DDF0FB' opacity='0.29'/><path d='M15 134.6L39.8 153.4L22.1 155.9Z' fill='#234A6B' opacity='0.35'/><path d='M22.1 155.9L39.8 153.4L13.5 164.9Z' fill='#DDF0FB' opacity='0.18'/><path d='M39.8 153.4L39.4 170.6L13.5 164.9Z' fill='#234A6B' opacity='0.36'/><path d='M13.5 164.9L39.4 170.6L38.8 181.3Z' fill='#DDF0FB' opacity='0.31'/><path d='M13.5 164.9L38.8 181.3L13.5 189.8Z' fill='#234A6B' opacity='0.34'/><path d='M13.5 189.8L38.8 181.3L47.4 209.5Z' fill='#234A6B' opacity='0.27'/><path d='M13.5 189.8L47.4 209.5L23.1 194.3Z' fill='#234A6B' opacity='0.35'/><path d='M23.1 194.3L47.4 209.5L44.9 221.7Z' fill='#234A6B' opacity='0.18'/><path d='M23.1 194.3L44.9 221.7L27.7 225.8Z' fill='#DDF0FB' opacity='0.28'/><path d='M27.7 225.8L44.9 221.7L22.5 237Z' fill='#DDF0FB' opacity='0.37'/><path d='M22.5 237L36.5 230.9L14.5 244.2Z' fill='#234A6B' opacity='0.27'/><path d='M36.5 230.9L36.1 245.1L14.5 244.2Z' fill='#234A6B' opacity='0.17'/><path d='M39.9 77L63.1 82.4L64.4 99Z' fill='#DDF0FB' opacity='0.20'/><path d='M39.9 77L64.4 99L34.5 96.7Z' fill='#234A6B' opacity='0.25'/><path d='M34.5 96.7L64.4 99L31.9 117Z' fill='#DDF0FB' opacity='0.33'/><path d='M64.4 99L66.2 123.2L31.9 117Z' fill='#DDF0FB' opacity='0.27'/><path d='M66.2 123.2L50.9 129.8L38.5 139.9Z' fill='#234A6B' opacity='0.37'/><path d='M38.5 139.9L50.9 129.8L39.8 153.4Z' fill='#234A6B' opacity='0.27'/><path d='M50.9 129.8L65.5 150.7L39.8 153.4Z' fill='#DDF0FB' opacity='0.41'/><path d='M39.8 153.4L65.5 150.7L66.6 166.4Z' fill='#DDF0FB' opacity='0.40'/><path d='M39.8 153.4L66.6 166.4L39.4 170.6Z' fill='#DDF0FB' opacity='0.41'/><path d='M39.4 170.6L66.6 166.4L52.1 186.9Z' fill='#DDF0FB' opacity='0.21'/><path d='M39.4 170.6L52.1 186.9L38.8 181.3Z' fill='#DDF0FB' opacity='0.38'/><path d='M38.8 181.3L52.1 186.9L47.4 209.5Z' fill='#DDF0FB' opacity='0.21'/><path d='M63.3 197.9L52.3 215.7L44.9 221.7Z' fill='#DDF0FB' opacity='0.37'/><path d='M36.5 230.9L66.3 239.3L52.8 247.9Z' fill='#234A6B' opacity='0.27'/><path d='M36.5 230.9L52.8 247.9L36.1 245.1Z' fill='#DDF0FB' opacity='0.37'/><path d='M63.1 82.4L72 77L83.1 95.6Z' fill='#234A6B' opacity='0.35'/><path d='M63.1 82.4L83.1 95.6L64.4 99Z' fill='#234A6B' opacity='0.34'/><path d='M64.4 99L83.1 95.6L79.3 116.8Z' fill='#234A6B' opacity='0.34'/><path d='M64.4 99L79.3 116.8L66.2 123.2Z' fill='#234A6B' opacity='0.20'/><path d='M66.2 123.2L79.3 116.8L50.9 129.8Z' fill='#DDF0FB' opacity='0.38'/><path d='M79.3 116.8L73.4 138.1L50.9 129.8Z' fill='#DDF0FB' opacity='0.41'/><path d='M50.9 129.8L72.4 153.5L65.5 150.7Z' fill='#234A6B' opacity='0.22'/><path d='M65.5 150.7L72.4 153.5L66.6 166.4Z' fill='#234A6B' opacity='0.33'/><path d='M72.4 153.5L72.2 166.7L66.6 166.4Z' fill='#DDF0FB' opacity='0.30'/><path d='M66.6 166.4L72.2 166.7L52.1 186.9Z' fill='#DDF0FB' opacity='0.24'/><path d='M72.2 166.7L73.7 181.1L52.1 186.9Z' fill='#234A6B' opacity='0.36'/><path d='M52.1 186.9L73.7 181.1L63.3 197.9Z' fill='#234A6B' opacity='0.36'/><path d='M63.3 197.9L85.9 206.5L52.3 215.7Z' fill='#DDF0FB' opacity='0.21'/><path d='M85.9 206.5L75.2 224.6L52.3 215.7Z' fill='#DDF0FB' opacity='0.30'/><path d='M52.3 215.7L75.2 224.6L66.3 239.3Z' fill='#234A6B' opacity='0.38'/><path d='M75.2 224.6L73.7 233.5L66.3 239.3Z' fill='#DDF0FB' opacity='0.27'/><path d='M66.3 239.3L73.7 233.5L52.8 247.9Z' fill='#DDF0FB' opacity='0.29'/><path d='M73.7 233.5L84 254.3L52.8 247.9Z' fill='#DDF0FB' opacity='0.17'/><path d='M72 77L91.4 91.8L83.1 95.6Z' fill='#234A6B' opacity='0.38'/><path d='M83.1 95.6L93.2 96.9L102.1 114.9Z' fill='#DDF0FB' opacity='0.19'/><path d='M83.1 95.6L102.1 114.9L79.3 116.8Z' fill='#234A6B' opacity='0.35'/><path d='M79.3 116.8L102.1 114.9L73.4 138.1Z' fill='#DDF0FB' opacity='0.24'/><path d='M102.1 114.9L94.5 127.6L73.4 138.1Z' fill='#234A6B' opacity='0.30'/><path d='M73.4 138.1L94.5 127.6L72.4 153.5Z' fill='#234A6B' opacity='0.34'/><path d='M94.5 127.6L91.2 152.5L72.4 153.5Z' fill='#234A6B' opacity='0.21'/><path d='M72.4 153.5L91.2 152.5L93.7 169.6Z' fill='#DDF0FB' opacity='0.24'/><path d='M72.4 153.5L93.7 169.6L72.2 166.7Z' fill='#234A6B' opacity='0.30'/><path d='M72.2 166.7L93.7 169.6L95.7 184.1Z' fill='#DDF0FB' opacity='0.19'/><path d='M72.2 166.7L95.7 184.1L73.7 181.1Z' fill='#DDF0FB' opacity='0.23'/><path d='M73.7 181.1L95.7 184.1L105.1 201.3Z' fill='#DDF0FB' opacity='0.27'/><path d='M73.7 181.1L105.1 201.3L85.9 206.5Z' fill='#234A6B' opacity='0.27'/><path d='M85.9 206.5L105.1 201.3L75.2 224.6Z' fill='#234A6B' opacity='0.22'/><path d='M105.1 201.3L99 224.3L75.2 224.6Z' fill='#DDF0FB' opacity='0.33'/><path d='M99 224.3L92.7 229.7L73.7 233.5Z' fill='#DDF0FB' opacity='0.39'/><path d='M73.7 233.5L92.7 229.7L104.3 257.1Z' fill='#DDF0FB' opacity='0.37'/><path d='M91.4 91.8L113.2 79L121.1 107.8Z' fill='#234A6B' opacity='0.37'/><path d='M91.4 91.8L121.1 107.8L93.2 96.9Z' fill='#234A6B' opacity='0.39'/><path d='M93.2 96.9L121.1 107.8L102.1 114.9Z' fill='#234A6B' opacity='0.23'/><path d='M121.1 107.8L112.4 124.8L102.1 114.9Z' fill='#DDF0FB' opacity='0.23'/><path d='M102.1 114.9L112.4 124.8L123.3 136.1Z' fill='#DDF0FB' opacity='0.27'/><path d='M102.1 114.9L123.3 136.1L94.5 127.6Z' fill='#DDF0FB' opacity='0.19'/><path d='M94.5 127.6L123.3 136.1L116 144.9Z' fill='#DDF0FB' opacity='0.16'/><path d='M94.5 127.6L116 144.9L91.2 152.5Z' fill='#234A6B' opacity='0.32'/><path d='M116 144.9L109.8 175.4L93.7 169.6Z' fill='#234A6B' opacity='0.28'/><path d='M93.7 169.6L109.8 175.4L95.7 184.1Z' fill='#DDF0FB' opacity='0.34'/><path d='M109.8 175.4L113 188.1L95.7 184.1Z' fill='#234A6B' opacity='0.19'/><path d='M95.7 184.1L113 188.1L113.3 206.8Z' fill='#234A6B' opacity='0.29'/><path d='M95.7 184.1L113.3 206.8L105.1 201.3Z' fill='#DDF0FB' opacity='0.31'/><path d='M105.1 201.3L113.3 206.8L118.8 215.1Z' fill='#234A6B' opacity='0.22'/><path d='M105.1 201.3L118.8 215.1L99 224.3Z' fill='#DDF0FB' opacity='0.43'/><path d='M99 224.3L118.8 215.1L92.7 229.7Z' fill='#234A6B' opacity='0.19'/><path d='M92.7 229.7L112 238.7L110.3 247.7Z' fill='#DDF0FB' opacity='0.24'/><path d='M92.7 229.7L110.3 247.7L104.3 257.1Z' fill='#DDF0FB' opacity='0.30'/><path d='M113.2 79L137.6 89.6L138.5 97.3Z' fill='#DDF0FB' opacity='0.16'/><path d='M113.2 79L138.5 97.3L121.1 107.8Z' fill='#DDF0FB' opacity='0.39'/><path d='M121.1 107.8L138.5 97.3L143.3 112.9Z' fill='#DDF0FB' opacity='0.36'/><path d='M121.1 107.8L143.3 112.9L112.4 124.8Z' fill='#234A6B' opacity='0.21'/><path d='M112.4 124.8L143.3 112.9L128.9 130.7Z' fill='#DDF0FB' opacity='0.16'/><path d='M123.3 136.1L128.9 130.7L116 144.9Z' fill='#DDF0FB' opacity='0.39'/><path d='M128.9 130.7L135.8 144.2L116 144.9Z' fill='#DDF0FB' opacity='0.27'/><path d='M116 144.9L135.8 144.2L109.8 175.4Z' fill='#DDF0FB' opacity='0.42'/><path d='M135.8 144.2L131.5 165.9L109.8 175.4Z' fill='#DDF0FB' opacity='0.23'/><path d='M109.8 175.4L131.5 165.9L113 188.1Z' fill='#DDF0FB' opacity='0.37'/><path d='M131.5 165.9L137.8 178.9L113 188.1Z' fill='#DDF0FB' opacity='0.27'/><path d='M137.8 178.9L134.5 207.9L113.3 206.8Z' fill='#DDF0FB' opacity='0.37'/><path d='M113.3 206.8L134.5 207.9L118.8 215.1Z' fill='#234A6B' opacity='0.33'/><path d='M134.5 207.9L144.4 220.9L118.8 215.1Z' fill='#234A6B' opacity='0.25'/><path d='M118.8 215.1L144.4 220.9L139.7 236.6Z' fill='#234A6B' opacity='0.25'/><path d='M118.8 215.1L139.7 236.6L112 238.7Z' fill='#DDF0FB' opacity='0.33'/><path d='M112 238.7L130.9 244.6L110.3 247.7Z' fill='#DDF0FB' opacity='0.25'/><path d='M137.6 89.6L148.4 90.6L138.5 97.3Z' fill='#DDF0FB' opacity='0.30'/><path d='M148.4 90.6L159.3 108.2L138.5 97.3Z' fill='#234A6B' opacity='0.39'/><path d='M138.5 97.3L159.3 108.2L143.3 112.9Z' fill='#DDF0FB' opacity='0.37'/><path d='M143.3 112.9L148.5 119.8L155.8 138.1Z' fill='#DDF0FB' opacity='0.36'/><path d='M143.3 112.9L155.8 138.1L128.9 130.7Z' fill='#234A6B' opacity='0.26'/><path d='M128.9 130.7L155.8 138.1L153.2 159.2Z' fill='#234A6B' opacity='0.26'/><path d='M128.9 130.7L153.2 159.2L135.8 144.2Z' fill='#234A6B' opacity='0.23'/><path d='M135.8 144.2L153.2 159.2L131.5 165.9Z' fill='#DDF0FB' opacity='0.30'/><path d='M149.3 168.7L159.9 191.2L137.8 178.9Z' fill='#DDF0FB' opacity='0.37'/><path d='M137.8 178.9L159.9 191.2L159.9 204.9Z' fill='#DDF0FB' opacity='0.37'/><path d='M137.8 178.9L159.9 204.9L134.5 207.9Z' fill='#234A6B' opacity='0.37'/><path d='M134.5 207.9L159.9 204.9L160.8 225Z' fill='#DDF0FB' opacity='0.20'/><path d='M134.5 207.9L160.8 225L144.4 220.9Z' fill='#DDF0FB' opacity='0.32'/><path d='M144.4 220.9L153.7 238.2L139.7 236.6Z' fill='#234A6B' opacity='0.29'/><path d='M139.7 236.6L153.7 238.2L130.9 244.6Z' fill='#234A6B' opacity='0.23'/><path d='M153.7 238.2L162.5 257.9L130.9 244.6Z' fill='#DDF0FB' opacity='0.31'/><path d='M148.4 90.6L174.2 88.6L181.4 102Z' fill='#DDF0FB' opacity='0.23'/><path d='M148.4 90.6L181.4 102L159.3 108.2Z' fill='#234A6B' opacity='0.23'/><path d='M159.3 108.2L181.4 102L177.6 115.7Z' fill='#234A6B' opacity='0.34'/><path d='M159.3 108.2L177.6 115.7L148.5 119.8Z' fill='#234A6B' opacity='0.37'/><path d='M148.5 119.8L177.6 115.7L155.8 138.1Z' fill='#234A6B' opacity='0.39'/><path d='M155.8 138.1L168.8 153.4L153.2 159.2Z' fill='#234A6B' opacity='0.27'/><path d='M153.2 159.2L168.8 153.4L149.3 168.7Z' fill='#234A6B' opacity='0.29'/><path d='M149.3 168.7L183.4 174.1L159.9 191.2Z' fill='#DDF0FB' opacity='0.42'/><path d='M183.4 174.1L179.2 183L159.9 191.2Z' fill='#DDF0FB' opacity='0.32'/><path d='M159.9 191.2L179.2 183L179.3 202.9Z' fill='#DDF0FB' opacity='0.28'/><path d='M159.9 191.2L179.3 202.9L159.9 204.9Z' fill='#234A6B' opacity='0.18'/><path d='M159.9 204.9L179.3 202.9L160.8 225Z' fill='#234A6B' opacity='0.27'/><path d='M179.3 202.9L174.6 223.8L160.8 225Z' fill='#DDF0FB' opacity='0.28'/><path d='M160.8 225L174.6 223.8L168.9 239.2Z' fill='#DDF0FB' opacity='0.27'/><path d='M160.8 225L168.9 239.2L153.7 238.2Z' fill='#DDF0FB' opacity='0.30'/><path d='M168.9 239.2L168 253.6L162.5 257.9Z' fill='#DDF0FB' opacity='0.22'/><path d='M174.2 88.6L198.2 100.8L181.4 102Z' fill='#DDF0FB' opacity='0.33'/><path d='M181.4 102L198.2 100.8L196.8 124.3Z' fill='#234A6B' opacity='0.32'/><path d='M181.4 102L196.8 124.3L177.6 115.7Z' fill='#DDF0FB' opacity='0.32'/><path d='M177.6 115.7L196.8 124.3L176.9 136.1Z' fill='#DDF0FB' opacity='0.21'/><path d='M196.8 124.3L191.1 126.6L176.9 136.1Z' fill='#234A6B' opacity='0.38'/><path d='M191.1 126.6L191.8 154.1L168.8 153.4Z' fill='#234A6B' opacity='0.19'/><path d='M168.8 153.4L191.8 154.1L190.2 162.7Z' fill='#234A6B' opacity='0.30'/><path d='M168.8 153.4L190.2 162.7L183.4 174.1Z' fill='#234A6B' opacity='0.29'/><path d='M183.4 174.1L190.2 162.7L201.5 187.4Z' fill='#234A6B' opacity='0.32'/><path d='M183.4 174.1L201.5 187.4L179.2 183Z' fill='#DDF0FB' opacity='0.33'/><path d='M179.2 183L201.5 187.4L194.1 207.9Z' fill='#DDF0FB' opacity='0.21'/><path d='M179.2 183L194.1 207.9L179.3 202.9Z' fill='#234A6B' opacity='0.34'/><path d='M179.3 202.9L194.1 207.9L174.6 223.8Z' fill='#234A6B' opacity='0.20'/><path d='M194.1 207.9L192.2 221.1L174.6 223.8Z' fill='#DDF0FB' opacity='0.33'/><path d='M174.6 223.8L192.2 221.1L168.9 239.2Z' fill='#234A6B' opacity='0.27'/><path d='M192.2 221.1L190.2 234.1L168.9 239.2Z' fill='#234A6B' opacity='0.35'/><path d='M168.9 239.2L190.2 234.1L199.9 258.6Z' fill='#DDF0FB' opacity='0.43'/><path d='M168.9 239.2L199.9 258.6L168 253.6Z' fill='#234A6B' opacity='0.29'/>",
+  "coupe": "M86 70 C94 84 122 84 130 70 L154 80 L192 124 L166 148 L150 132 C152 172 152 208 154 242 C128 250 88 250 62 242 C64 208 64 172 66 132 L50 148 L24 124 L62 80Z",
+  "dessus": "<path d='M86 70Q108 92 130 70' fill='none' stroke='#406179' stroke-width='4'/>"
+ },
+ "dechire": {
+  "id": "contraire-propre-sale",
+  "garde": [
+   "1"
+  ],
+  "trou": "M58 256L63 236L71 228L68 214L82 205L80 190L95 186L97 171L112 170L117 153L134 149L146 132L140 153L127 162L130 178L115 186L119 201L105 208L109 224L98 232L104 246L100 258Z",
+  "dessus": "<path d='M61 243L63 236L71 228L68 214L82 205L80 190L95 186L97 171L112 170L117 153L134 149L146 132L140 153L127 162L130 178L115 186L119 201L105 208L109 224L98 232L103 247' fill='none' stroke='#CFE4F2' stroke-width='3' stroke-linejoin='round'/><path d='M71 228q8-3 13 2M82 205q9 0 12 7M95 186q9 0 10 8M119 201q-8-2-12 3M109 224q-9-2-13 3M130 178q-7-4-12 0M112 170q6 2 7 7' fill='none' stroke='#EAF5FB' stroke-width='1.800' stroke-linecap='round'/>"
+ },
+ "troue": {
+  "id": "chaussettes",
+  "garde": [
+   "3"
+  ],
+  "ajout": "<path d='M213 230L217.6 237.9L209 240.9L207.5 249.9L199 246.7L192 252.7L187.5 244.7L178.4 244.8L180 235.8L173 230L180 224.2L178.4 215.2L187.5 215.3L192 207.3L199 213.3L207.5 210.1L209 219.1L217.6 222.1Z' fill='#7A5418'/><path d='M213 230L217.6 237.9L209 240.9L207.5 249.9L199 246.7L192 252.7L187.5 244.7L178.4 244.8L180 235.8L173 230L180 224.2L178.4 215.2L187.5 215.3L192 207.3L199 213.3L207.5 210.1L209 219.1L217.6 222.1Z' fill='none' stroke='#FBE7B4' stroke-width='2.500' stroke-linejoin='round'/><ellipse cx='201' cy='235' rx='17' ry='14.500' transform='rotate(35 201 235)' fill='#EBBF9F'/><path d='M186 240C194 250 206 254 215 245C210 249 196 247 188 236Z' fill='#C98F6B'/><ellipse cx='208' cy='240' rx='7' ry='6' transform='rotate(35 208 240)' fill='#FBE3D4' stroke='#D9A07A' stroke-width='1.200'/><path d='M176 216l-7-5M184 208l-3-8M214 214l7-6' stroke='#FBE7B4' stroke-width='2.500' stroke-linecap='round'/>"
+ },
+ "faim": {
+  "calques": [
+   {
+    "id": "portrait-petit-garcon",
+    "t": "translate(-216 -30) scale(1.55)",
+    "prends": [
+     "2"
+    ]
+   },
+   {
+    "svg": "<path d='M214 36C222 14 252 8 270 20C290 4 324 8 332 28C358 26 374 50 362 70C376 92 358 118 334 114C322 132 292 134 278 120C258 134 226 128 222 106C198 102 194 74 208 64C202 52 206 42 214 36Z' fill='#FFFFFF' stroke='#A9C6DA' stroke-width='4'/><circle cx='206' cy='134' r='10' fill='#fff' stroke='#A9C6DA' stroke-width='4'/><circle cx='188' cy='154' r='6' fill='#fff' stroke='#A9C6DA' stroke-width='3.5'/>"
+   },
+   {
+    "id": "hamburger",
+    "t": "translate(200 -10) scale(.42)"
+   }
+  ],
+  "cadre": [
+   6,
+   4,
+   370
+  ]
+ },
+ "soif": {
+  "calques": [
+   {
+    "id": "portrait-petit-garcon",
+    "t": "translate(-216 -30) scale(1.55)",
+    "prends": [
+     "2"
+    ]
+   },
+   {
+    "svg": "<path d='M214 36C222 14 252 8 270 20C290 4 324 8 332 28C358 26 374 50 362 70C376 92 358 118 334 114C322 132 292 134 278 120C258 134 226 128 222 106C198 102 194 74 208 64C202 52 206 42 214 36Z' fill='#FFFFFF' stroke='#A9C6DA' stroke-width='4'/><circle cx='204' cy='130' r='10' fill='#fff' stroke='#A9C6DA' stroke-width='4'/><circle cx='186' cy='148' r='6' fill='#fff' stroke='#A9C6DA' stroke-width='3.5'/>"
+   },
+   {
+    "id": "verre-eau",
+    "prends": [
+     "1.2-1.20"
+    ],
+    "t": "translate(192 -4) scale(.47)"
+   }
+  ],
+  "cadre": [
+   6,
+   4,
+   370
+  ]
+ }
+}

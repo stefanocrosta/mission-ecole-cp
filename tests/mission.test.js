@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const errs = [];
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   await pg.addInitScript(() => { localStorage.setItem('mathsNinja.v1', JSON.stringify({profiles:[{name:'Paolo',level:2,stars:37,missions:5,stats:{},history:[]},{name:'Luca',level:1,stars:0,missions:0,stats:{},history:[]}],cur:0,settings:{qcount:15,sound:false,autoread:false,types:{compter:true,placer:true,lire:true,ecouter:true,mot:true,suite:true,avantapres:true,dizaines:true,addition:true,soustraction:true,comparer:true,enigme:true,dessin:true,tableau20:true,tableau100:true}}})); });
-  await pg.goto(''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
+  await pg.goto(process.env.APP_URL||''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'');
   await pg.waitForTimeout(400);
   if (process.env.SHOTS) await pg.screenshot({ path: 'home.png' });
   await pg.click('#freeBtn'); await pg.click('#go');
@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
     } else if (q.choices) {
       const idx = q.choices.indexOf(q.ans); await pg.click('.opt[data-i="' + idx + '"]');
     } else if (q.split) {
-      for (let k = 0; k < q.split.goal; k++) { await pg.click('.part button'); await pg.click('#sok'); }
+      for (let k = 1; k <= q.split.goal; k++) for (const v of [k, q.split.n - k]) { for (const d of String(v)) await pg.click(`.pad [data-d="${d}"]`); await pg.click('[data-k="ok"]'); }
     } else if (q.place) {
       const cells = await pg.$$('.pgrid20 .cell');
       for (let c = q.place.pre; c < q.place.n; c++) await cells[c].click();

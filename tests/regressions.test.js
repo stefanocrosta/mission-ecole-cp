@@ -1,7 +1,7 @@
 // Cas particuliers de l'interface qui ont déjà posé problème.
 const { chromium } = require('playwright');
 const path = require('path');
-const URL_APP = require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const URL_APP = process.env.APP_URL || require('url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const TYPES = ['compter', 'placer', 'lire', 'ecouter', 'mot', 'suite', 'avantapres', 'dizaines', 'addition', 'soustraction', 'manque', 'decomposer', 'trois', 'egal', 'addposee', 'souposee', 'doubles', 'moities', 'comparer', 'enigme', 'dessin', 'tableau20', 'tableau100'];
 const only = (...on) => Object.fromEntries(TYPES.map(t => [t, on.includes(t)]));
 const profile = (name, level, stars = 0) => ({ name, level, stars, missions: 1, stats: {}, history: [] });
