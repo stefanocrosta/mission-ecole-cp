@@ -6,6 +6,7 @@
 - Déployée comme artifact claude.ai privé : slug `dbf14507-1ddb-4407-9849-c1ab715cfce4`, https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 - Capacités déclarées sur l'artifact : `db` (synchronisation) et `downloads` (téléchargement de fiche). Toute republication doit les garder.
 - Republication : depuis claude.ai, ou depuis Claude Code si le serveur MCP `claude-artifacts` est disponible (`publish_files` avec le `slug` et la `base_version` en ligne ; ne jamais créer un nouvel artifact). Demander l'accord de l'utilisateur avant : les enfants utilisent la version en ligne.
+- **Réaligner d'abord** (demande de l'utilisateur) : plusieurs sessions Claude travaillent sur ce dépôt. Avant de fusionner ou de mettre en ligne : `git fetch`, regarder `main` et les branches récentes (`git branch -a --no-merged`), et comparer la version en ligne (`list_files` : `sha256` de `index.html`) avec le dépôt. Réunir ce qui diffère, relancer les tests, puis livrer. Après une mise en ligne, `main` doit contenir la même version.
 
 ## Règles de contenu
 - Ne jamais intégrer d'images de Naruto ni redessiner fidèlement ses personnages (droit d'auteur). Le ninja mascotte (`<symbol id="ninja">`) est un personnage original ; les noms des personnages dans les énoncés sont acceptés.
