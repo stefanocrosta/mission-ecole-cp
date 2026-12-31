@@ -107,7 +107,7 @@
 - Voix : `say()` accepte une liste, où `{en: '…'}` est lu par une voix anglaise (`enVoices`). Sans voix anglaise sur l'appareil (`noEnglish`), le mot est écrit pour le parent.
 
 - Affiches par thème : mots groupés en noms, verbes, adjectifs (`KINDS`, `group`) ; le bouton lance une séance sur ce seul thème (`startPS(…, theme)`, `ONLY`).
-- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
+- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre ; un trait de la même couleur que les cadres relie les deux, `linker` : à reprendre pour tout exercice où l'on associe plusieurs éléments). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
 
 ## Français
 - Choix Maths / Français / Anglais dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
@@ -131,5 +131,6 @@
 - Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `decomposer`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
 - Écarts connus avec les textes français (Éduscol) : moitiés en période 5 comme dans le PDF (repères 2019 : période 2 au plus tard) ; colonnes dès la période 2 (repères 2019 : additions posées en période 4 au plus tard, soustractions au CE1).
 - `decomposer` : les nombres sont toujours **écrits en chiffres** (demande de l'utilisateur : déplacer des objets est trop facile). Périodes 1 et 2 : une seule décomposition, soit un nombre donné (`blanks`), soit les deux libres (`setupSplit`, toute paire juste sans 0). À partir de la période 3 : trois façons ; 3 + 5 et 5 + 3 comptent pour une seule ; une répétition n'est pas une erreur ; « Je ne trouve plus » : une aide d'abord, puis les réponses. `aid` (`setupAid`) : shurikens à déplacer, fermés au départ, sans jamais afficher les nombres.
+- Reconnaître un nombre (`ecouter`, `mot`, `distract`) : quatre choix, dont toujours l'inverse dizaines / unités (43 : 34 ; 30 : 13 ou 23 ; 4 : 40), même au-delà des nombres de la période, puis un nombre facile à confondre (40, 30, 14, 13…) et un plus facile. Demande de l'utilisateur.
 - `doubles` : trois formes à parts égales (6 + 6 = …, double de 6 = …, double de … = 12).
 - Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1, résultats surtout jusqu'à 20 (environ 1 calcul sur 15 au-dessus) ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.
