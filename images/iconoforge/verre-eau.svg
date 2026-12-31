@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><linearGradient id="verre-eau-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EEEC"/><stop offset="1" stop-color="#CFE0DF"/></linearGradient><linearGradient id="verre-eau-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C99763"/><stop offset="1" stop-color="#A97644"/></linearGradient><linearGradient id="verre-eau-3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCAE0" stop-opacity="0.92"/><stop offset="1" stop-color="#4B9CC2" stop-opacity="0.95"/></linearGradient><clipPath id="verre-eau-cadre"><rect width="400" height="300" rx="24"/></clipPath></defs>
+<g clip-path="url(#verre-eau-cadre)">
+<g id="decor"><rect x="0" y="0" width="400" height="300" fill="url(#verre-eau-1)"/><path d="M0 22H400M0 66H400M0 110H400M0 154H400M0 198H400M38 -22v44M114 -22v44M190 -22v44M266 -22v44M342 -22v44M418 -22v44M0 22v44M76 22v44M152 22v44M228 22v44M304 22v44M380 22v44M38 66v44M114 66v44M190 66v44M266 66v44M342 66v44M418 66v44M0 110v44M76 110v44M152 110v44M228 110v44M304 110v44M380 110v44M38 154v44M114 154v44M190 154v44M266 154v44M342 154v44M418 154v44" fill="none" stroke="#F6FAF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="198" width="400" height="102" fill="url(#verre-eau-2)"/><rect x="0" y="198" width="400" height="5" fill="#E2B98A"/><path d="M0 222Q120 216 230 222T400 219M0 248Q90 254 200 247T400 251M0 280Q160 272 270 281T400 276M60 234Q100 230 150 235M250 264Q300 260 350 265" fill="none" stroke="#96653A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></g>
+<ellipse cx="226" cy="263" rx="92" ry="14" fill="#1E2A2C" opacity="0.22"/>
+<ellipse cx="236" cy="262" rx="54" ry="7" fill="#E9F6F8" opacity="0.55"/>
+<path d="M136 56L152 250Q154 264 170 265H230Q246 264 248 250L264 56Z" fill="#F4FBFB" opacity="0.55"/>
+<path d="M143.5 124L153.4 244Q155 254 168 255H232Q245 254 246.6 244L256.5 124Z" fill="url(#verre-eau-3)"/>
+<path d="M146 152L153.4 244Q155 254 168 255H190Q170 210 160 124H143.5Z" fill="#C9EAF3" opacity="0.45"/>
+<path d="M256.5 124L246.6 244Q245 254 232 255H222Q238 200 240 124Z" fill="#2F7FA8" opacity="0.35"/>
+<ellipse cx="200" cy="124" rx="56.5" ry="11" fill="#D9F1F6"/>
+<ellipse cx="200" cy="126" rx="52" ry="8.6" fill="#A9DAEA"/>
+<path d="M150 124Q170 116 206 116Q180 122 166 131Q154 128 150 124Z" fill="#F5FCFD"/>
+<path d="M153 246Q155 263 170 265H230Q245 263 247 246Q240 256 228 256H172Q160 256 153 246Z" fill="#EAF6F8" opacity="0.9"/>
+<path d="M166 260H226" fill="none" stroke="#9CC7D6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M136 56L152 250Q154 264 170 265H230Q246 264 248 250L264 56" fill="none" stroke="#9FBCC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="200" cy="56" rx="64" ry="12" fill="none" stroke="#9FBCC5" stroke-width="2.6"/>
+<path d="M139 60Q150 69 200 69T261 60" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 78L160 78L171 232Q164 232 163 226Z" fill="#FFFFFF" opacity="0.8"/>
+<path d="M242 90L247 90L237 214L233 214Z" fill="#FFFFFF" opacity="0.65"/>
+<circle cx="186" cy="176" r="2.4" fill="#E6F6FA" opacity="0.85"/>
+<circle cx="214" cy="160" r="1.8" fill="#E6F6FA" opacity="0.85"/>
+<circle cx="206" cy="214" r="2.2" fill="#E6F6FA" opacity="0.85"/>
+<circle cx="222" cy="196" r="1.5" fill="#E6F6FA" opacity="0.85"/>
+<circle cx="184" cy="146" r="1.6" fill="#E6F6FA" opacity="0.85"/>
+</g>
+</svg>

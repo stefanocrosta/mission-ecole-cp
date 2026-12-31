@@ -18,12 +18,10 @@ const prof = (name, level) => ({ name, level, stars: 0, missions: 0, stats: {}, 
       const pg = await open(prof('Léa', 12));
       const bad = await pg.evaluate(async () => { const T = window.__mn, bad = [], fam = {};
         const W = T.THEMES.flatMap(x => x.words); if (T.THEMES.map(x => x.words.length).join() !== '14,30') bad.push('nombre de mots ' + T.THEMES.map(x => x.words.length));
-        W.forEach(w => { if (!T.ART[w.a] && !T.IMG[w.a]) bad.push('image ' + w.a); fam[w.n] = w; }); if (new Set(W.map(w => w.n)).size !== W.length) bad.push('doublon');
-        T.EN.forEach(x => { if (typeof x.pic === 'string' && x.pic[0] === '=' && !T.ART[x.pic.slice(1)] && !T.IMG[x.pic.slice(1)]) bad.push('image ' + x.en); }); if (new Set(T.EN.map(x => x.en)).size !== T.EN.length || T.EN.filter(x => x.ps).length !== 24) bad.push('mots anglais');
-        for (const k in T.IMG) if (T.ART[k] || /<script|href="[^#]|<image/.test(T.IMG[k])) bad.push('photo ' + k);
+        W.forEach(w => { if (!T.IMG[w.a]) bad.push('image ' + w.a); fam[w.n] = w; }); if (new Set(W.map(w => w.n)).size !== W.length) bad.push('doublon');
+        T.EN.forEach(x => { if (typeof x.pic === 'string' && x.pic[0] === '=' && !T.IMG[x.pic.slice(1)]) bad.push('image ' + x.en); }); if (new Set(T.EN.map(x => x.en)).size !== T.EN.length || T.EN.filter(x => x.ps).length !== 24) bad.push('mots anglais');
+        for (const k in T.IMG) if (/<script|href="[^#]|<image/.test(T.IMG[k])) bad.push('photo ' + k);
         for (const k in T.IMG) { const im = new Image(); im.src = URL.createObjectURL(new Blob([T.IMG[k]], { type: 'image/svg+xml' })); try { await im.decode(); } catch (e) { bad.push('illisible ' + k); } }
-        for (let n = 0; n < 300; n++) { const q = T.gen('ps-mot', 11 + n % 5, n + 1), st = new Set(q.choices.map(c => /<img/.test(c.h))); if (st.size > 1) bad.push('styles mélangés ' + q.key); }
-        for (const h of Object.values(T.ART)) if (/undefined|NaN/.test(h)) bad.push('dessin');
         const seen = {};
         for (let s = 1; s <= 600; s++) { let q = T.gen('ps-mot', 12, s), a = q.ans; (seen.m = seen.m || new Set()).add(a);
           if (q.choices.length !== 3) bad.push('trois images : ' + a); q.choices.forEach(c => { if (c.v !== a && (fam[c.v].k !== fam[a].k || (fam[a].f && fam[c.v].f === fam[a].f))) bad.push(a + ' / ' + c.v); });
