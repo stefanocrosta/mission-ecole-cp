@@ -50,6 +50,7 @@
 - Polices : Google Fonts (Andika, Bangers, Playwrite FR Trad) seulement.
 
 ## Tests
+- Mode sombre : un texte posé directement sur le fond de la page utilise `--text`, `--text-2` ou `--sub`, jamais `--navy` (réservé aux cartes blanches). `tests/contraste.test.js` parcourt tous les exercices et toutes les affiches dans les deux modes : y ajouter tout nouvel écran.
 - `npm test` doit passer avant chaque livraison. Un seul fichier : `node tests/run.js anglais`. `run.js` sert la page en HTTP local (`APP_URL`) : en `file://`, Chromium perd souvent `localStorage` au rechargement et les tests échouent au hasard. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Mission du jour et acquis
@@ -58,7 +59,7 @@
 - `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
 - `startDay()` : 15 questions = 3 erreurs au plus, 6 mots (7 si l'anglais est décoché ; `pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), 2 questions d'anglais (`pickEn`), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
 - Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
-- Titre : « Mission École » + matière (`title()`).
+- Titre, pour les parents (`title(quoi, niveau)`) : « Mission École », puis « CP · Période 2 · Mission du jour » ou « PS · Période 1 · Exercices libres ». Chaque mission donne son `name` à `runMission`. Au-dessus de chaque question (`stepLine`) : l'étape s'il y en a, le nom de l'exercice, et sa période si elle est plus ancienne.
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `conf().motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
