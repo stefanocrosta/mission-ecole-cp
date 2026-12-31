@@ -2,7 +2,7 @@
 
 ## En bref
 - Application d'exercices de CP et de Petite Section pour deux enfants (thème ninja, inspiré de Naruto). Interface en français.
-- Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution). Garder ce format.
+- Un seul fichier : `index.html` (HTML + CSS + JS, vanilla, sans build ni dépendance d'exécution ; seules les images y sont écrites par un script, voir « Images »). Garder ce format.
 - Déployée comme artifact claude.ai privé : slug `dbf14507-1ddb-4407-9849-c1ab715cfce4`, https://claude.ai/artifact/UAFLD1y71Jani36KbQzkw5
 - Capacités déclarées sur l'artifact : `db` (synchronisation) et `downloads` (téléchargement de fiche). Toute republication doit les garder.
 - Republication : depuis claude.ai, ou depuis Claude Code si le serveur MCP `claude-artifacts` est disponible (`publish_files` avec le `slug` et la `base_version` en ligne ; ne jamais créer un nouvel artifact). Demander l'accord de l'utilisateur avant : les enfants utilisent la version en ligne.
@@ -73,22 +73,37 @@
 - Types `ps-*` (`cls:'PS'`, `kind` : `n` quantités, `m` prénom, `o` formes, images et jeux, `v` mots de la classe, `e` anglais, `a` avec un adulte), questions `soft` : consigne toujours dite, un seul essai, puis la réponse est montrée et dite (`sol`, `solSay`) et la mission continue seule. Jamais de ton négatif. La consigne dit le geste (« Touche… ») : rien à faire glisser.
 - `startPS` : 5 questions (une quantité, un mot de la classe, un mot anglais, une question au choix parmi quantités, jeux et prénom, puis une activité avec un adulte : bouger, chercher, tracer). `PS_LAST` évite de reprendre les exercices de la mission précédente.
 - Modes propres : `give` (boîte), `pop` (ballons), `hide` (mémoire), `adult` (validé par un parent, « Une autre fois » sans reproche) ; `drum` : coups joués après la consigne (`sayQ`), le tambour bouge aussi.
-- Images : emojis (`PICS`, `CRIES`, `PSOBJ`), pas de fichiers.
+- Images : emojis (`PICS`, `CRIES`, `PSOBJ`) pour les quantités, intrus, cris et mémoire ; pour le reste, voir « Images ».
 - Données : Pas de `suivi`, `revoir` ni `temps` ; seulement `stats`, étoiles, rangs et ninjas de la période 1.
 - Rangs : `PS_STEPS` (0, 10, 40, 100 étoiles) ; Jônin sans calculs à maîtriser. Toujours lire les seuils avec `steps(niveau)`.
 - Prénom et lettres viennent du nom du profil (premier mot, en majuscules).
 - Écran court et accompagné : `IDEAS` propose une activité sans écran à la fin de chaque mission et dans l'espace parent.
 
+## Images
+- **Iconoforge**, https://iconoforge.forge.apps.education.fr/ : 6 079 dessins SVG (31 décembre 2026), tous CC0 (aucune condition ; crédit apprécié), faits avec une IA et relus par l'auteur et des collègues. Plateforme du ministère de l'Éducation nationale. **À consulter d'abord** pour tout nouveau thème.
+- Chercher : `catalogue/index.json` (`t.fr` titre, `m.fr` mots-clés, `l` licence, `p` ce qui se règle), puis `catalogue/fiches/<id>.json` (`licence`, `fichiers.svg`). Chercher aussi par synonyme : « chausson » s'y appelle `pantoufles`. Mode d'emploi du site : `llms.txt`.
+- Les images sont **copiées** dans l'appli : l'artifact ne peut rien charger d'un autre site. Le site demande de compter les usages (`compter.js`) : non fait, pour ne rien envoyer depuis les tablettes des enfants.
+- `images/images.json` = correspondance clé de l'appli → image, avec les retouches ; `images/iconoforge/` = originaux ; `images/maison/` = nos dessins dans le même style. `node outils/images.js` enlève le fond, retouche, cadre en carré, allège et écrit `IMG` dans `<script id="images">` de `index.html` (ne jamais modifier ce bloc à la main ; ne pas le lire en entier, environ 600 Ko). `--prendre` télécharge les originaux manquants, `--structure <id>` donne les numéros d'éléments pour `sans` et `garde`. Demande `svgo` (`npm install`).
+- `art(clé)` prend `IMG`, sinon `ART` (nos dessins simples, 100 × 100, trait bleu). Une clé est dans l'un ou l'autre, jamais les deux.
+- Choix : un seul objet, sans décor, au singulier si le mot l'est (une moufle, pas la paire). Un paysage ou une scène ne convient pas à un enfant de 3 ans : on ne sait pas quelle partie est le mot. Dans une question, un seul style autant que possible (`styled`), sinon l'image différente se remarque.
+- Correspondances à retenir (clé = image) : chaussure = `chaussures-de-ville`, bermuda = `short`, chausson = `pantoufles`, silex = `biface`, sagaie = `propulseur-et-sagaie`, auroch = `taureau` sans son anneau (l'aurochs en est l'ancêtre ; pas d'aurochs dans la banque), nuage = `pluie` sans les gouttes, polo = `t-shirt` avec un col ajouté. Chemise de nuit : dessin à nous.
+- Manques constatés, gardés en `ART` :
+  - absents : hutte, fourrures, polo, chemise de nuit, aurochs, Cro-Magnon en portrait, cueillir, boutonner, froissé, troué, déchiré ;
+  - seulement en scène ou en paysage : grotte, feu, peinture rupestre, empreintes, chasser, pêcher (`peche` est le fruit) ;
+  - ne montrent pas bien le mot : coudre (machine à coudre), s'habiller (`action-s-habiller`, `enfiler-un-t-shirt`) ; repasser et taché existent (`fer-a-repasser`, `contraire-propre-sale`), gardés en `ART` pour que les verbes et les adjectifs aient un seul style ;
+  - j'ai faim, j'ai soif : seulement manger et boire (`action-manger`, `action-boire`).
+- Pistes : remplacer les emojis de `PICS`, `CRIES`, `PSOBJ` ; mot ↔ image au CP ; horloges, fractions, jetons et schémas réglables pour les maths ; `coloriage` (version en contours) pour les fiches à imprimer.
+
 ## Mots de la classe et anglais
-- `THEMES` : mots des fiches de Luca (décembre 2026 : la préhistoire, les vêtements), avec `p` = première période (1 : visibles quelle que soit la période réglée). Nouvelle fiche : un thème dans `THEMES` et ses images dans `ART` ; l'affiche « Toucher et écouter » se crée seule. `f` (famille) : mots qui se ressemblent, jamais proposés ensemble (basket / chaussure).
-- `ART` : dessins originaux en SVG, 100 × 100. Ne pas reprendre les images des fiches (éditeur).
+- `THEMES` : mots des fiches de Luca (décembre 2026 : la préhistoire, les vêtements), avec `p` = première période (1 : visibles quelle que soit la période réglée). Nouvelle fiche : un thème dans `THEMES` et ses images (voir « Images ») ; l'affiche « Toucher et écouter » se crée seule. `f` (famille) : mots qui se ressemblent, jamais proposés ensemble (basket / chaussure).
+- Ne pas reprendre les images des fiches (éditeur).
 - `EN` : mots anglais. `ps: true` = fiche de Luca ; le reste (couleurs, 11 à 20, salutations, autres animaux) est un choix pour le CP, sans liste de la classe : à remplacer ou compléter quand elle arrivera.
 - Deux formes : écouter et toucher l'image, ou dire le mot et un parent valide (`tell`, `setupTell`). La réponse est toujours **écrite pour le parent** : tout de suite en Petite Section, après « J'ai répondu » au CP (il sait lire).
 - Types `en-*` (`subj:'en'`, CP), faits à partir d'un mot par `ASK` ; dans `p.revoir` comme `{t, w}` ; pas de `suivi`. Missions marquées `s:'en'`. Mission du jour : groupe de la semaine (`EN_WEEKS`, `enWeek`), mots toujours écoutés avant.
 - Voix : `say()` accepte une liste, où `{en: '…'}` est lu par une voix anglaise (`enVoices`). Sans voix anglaise sur l'appareil (`noEnglish`), le mot est écrit pour le parent.
 
 - Affiches par thème : mots groupés en noms, verbes, adjectifs (`KINDS`, `group`) ; le bouton lance une séance sur ce seul thème (`startPS(…, theme)`, `ONLY`).
-- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
+- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
 
 ## Français
 - Choix Maths / Français / Anglais dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.

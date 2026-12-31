@@ -64,3 +64,7 @@ npx playwright install chromium   # la première fois, et après une mise à jou
 npm test
 SHOTS=1 node tests/mission.test.js   # en plus, captures d'écran et PDF de fiche
 ```
+
+## Images
+
+Une partie des images vient d'[Iconoforge](https://iconoforge.forge.apps.education.fr/) (Emmanuel Gaunard, licence CC0 1.0), retouchées. Liste et retouches : `images/images.json` ; préparation : `node outils/images.js`.
