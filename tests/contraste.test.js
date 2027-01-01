@@ -42,7 +42,7 @@ const scan = () => {
     const see = async name => { const r = await pg.evaluate(scan); for (const k in r) { failed++; console.error('FAIL ' + mode + ', ' + cls + ', ' + name + ' : ' + k + ' contraste ' + r[k]); } };
     await pg.addInitScript(l => { if (!localStorage['mathsNinja.v1']) localStorage['mathsNinja.v1'] = JSON.stringify({ profiles: [{ name: 'Léa', level: l, stars: 0, missions: 0, stats: {}, history: [], updated: 1 }], cur: 0, settings: { qcount: 5, types: Object.fromEntries('compter placer lire ecouter mot suite avantapres dizaines addition soustraction manque decomposer trois egal addposee souposee doubles moities comparer enigme dessin'.split(' ').map(k => [k, true])), sound: false } }); }, level);
     await pg.goto(URL_APP); await pg.click('#freeBtn');
-    for (const sj of ps ? [''] : ['maths', 'fr', 'en']) { if (sj) await pg.click('[data-s="' + sj + '"]'); await see('exercices libres ' + sj);
+    for (const sj of ps ? [''] : ['maths', 'fr', 'en', 'tps']) { if (sj) await pg.click('[data-s="' + sj + '"]'); await see('exercices libres ' + sj);
       const ks = await pg.$$eval('[data-only]', l => l.map(e => e.dataset.only));
       for (const k of ks) { await pg.click('[data-only="' + k + '"]'); await see(k); await pg.click('#quit'); }
       if (sj === 'maths') for (let i = 0; i < 8; i++) { await pg.click('#go'); await see('exercices mélangés'); await pg.click('#quit'); }

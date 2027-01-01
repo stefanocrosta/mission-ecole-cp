@@ -17,6 +17,8 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
     window.__play = good => {
       const M = window.__mn.state(), q = M.qs[M.i];
       if (q.choices) { const at = v => q.choices.findIndex(c => (c.v === q.ans) === v); if (good) all('.opt')[at(true)].click(); else q.choices.forEach((c, i) => { if (c.v !== q.ans && !M.lock) all('.opt')[i].click(); }); }
+      else if (q.set) for (let k = 0; k < (good ? 1 : 2); k++) { el('[data-h="' + (good ? q.set : q.set % 12 + 1) + '"]').click(); el('#hok').click(); }
+      else if (q.order) { if (good) q.order.forEach((_, i) => el('[data-k="' + i + '"]').click()); else for (let k = 0; k < 2; k++) el('[data-k="' + (q.order.length - 1) + '"]').click(); }
       else if (q.tell) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.write) { el('#fin').click(); el(good ? '#pyes' : '#pno').click(); }
       else if (q.show) { if (good) el('#pyes').click(); else { el('#pno').click(); el('#pno').click(); } }
@@ -49,7 +51,7 @@ const ok = (c, m) => { if (!c) { failed++; console.error('FAIL ' + m); } };
   await pg.evaluate(() => window.__warm()); await shot('j-question');
   const first = await pg.evaluate(() => { const M = window.__mn.state(); return { types: M.qs.map(q => q.type), steps: M.steps, lv: M.qs.filter(q => q.level).map(q => q.level) }; });
   ok(first.types.length === 15 && first.types.slice(0, 6).every(t => t === 'fr-trouver') && first.types.slice(6, 8).every(t => t.startsWith('en-')) && first.types.slice(8).every(t => !/^(fr|en)-/.test(t)), 'première mission ' + first.types);
-  ok(first.steps[0] === 'Étape 1 sur 3 : mots outils' && first.steps[7] === 'Étape 2 sur 3 : anglais' && first.steps[14] === 'Étape 3 sur 3 : calcul', 'étapes');
+  ok(first.steps[0] === 'Étape 1 sur 4 : mots outils' && first.steps[7] === 'Étape 2 sur 4 : anglais' && first.steps[8] === 'Étape 3 sur 4 : le temps' && first.steps[14] === 'Étape 4 sur 4 : calcul', 'étapes');
   ok(first.types.some(t => ['addition', 'soustraction', 'manque'].includes(t)) && first.lv.includes(1) && first.lv.filter(l => l === 2).length >= 5 && Math.max(...first.lv) === 2, 'période en cours surtout, un peu de la précédente');
   // une erreur : phrase dite, question à revoir dans la mission suivante
   const bad = await pg.evaluate(() => window.__play(false)); await pg.waitForTimeout(50);

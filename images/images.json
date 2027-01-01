@@ -723,5 +723,92 @@
    4,
    370
   ]
+ },
+ "lever": {
+  "id": "se-reveiller"
+ },
+ "petitdej": {
+  "id": "petit-dejeuner"
+ },
+ "ecole": {
+  "id": "ecole-primaire"
+ },
+ "cartable": {
+  "id": "cartable"
+ },
+ "cantine": {
+  "id": "plateau-de-cantine"
+ },
+ "gouter": {
+  "id": "cartable-et-gouter"
+ },
+ "douche": {
+  "id": "douche"
+ },
+ "soupe": {
+  "id": "soupe"
+ },
+ "dodo": {
+  "id": "dormir"
+ },
+ "arbreprintemps": {
+  "id": "arbre-printemps"
+ },
+ "arbreete": {
+  "id": "arbre-ete"
+ },
+ "arbreautomne": {
+  "id": "arbre-automne"
+ },
+ "arbrehiver": {
+  "id": "arbre-hiver"
+ },
+ "bonhomme": {
+  "id": "bonhomme-de-neige"
+ },
+ "jonquille": {
+  "id": "jonquilles"
+ },
+ "muguet": {
+  "id": "muguet"
+ },
+ "nid": {
+  "id": "nid-de-merle"
+ },
+ "glace": {
+  "id": "glace"
+ },
+ "sable": {
+  "id": "seau-pelle-et-chateau-de-sable"
+ },
+ "pasteque": {
+  "id": "pasteque"
+ },
+ "citrouille": {
+  "id": "citrouille-d-halloween"
+ },
+ "champignon": {
+  "id": "trois-champignons"
+ },
+ "sapin": {
+  "id": "sapin-de-noel-decore"
+ },
+ "galette": {
+  "id": "galette-des-rois"
+ },
+ "crepes": {
+  "id": "crepes"
+ },
+ "oeuf": {
+  "id": "oeuf-de-paques"
+ },
+ "farce": {
+  "id": "poisson-d-avril"
+ },
+ "feu14": {
+  "id": "feu-d-artifice"
+ },
+ "guitare": {
+  "id": "guitare"
  }
 }
