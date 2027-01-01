@@ -51,6 +51,7 @@
 - Polices : Google Fonts (Andika, Bangers, Playwrite FR Trad) seulement.
 
 ## Tests
+- Mode sombre : un texte posé directement sur le fond de la page utilise `--text`, `--text-2` ou `--sub`, jamais `--navy` (réservé aux cartes blanches). `tests/contraste.test.js` parcourt tous les exercices et toutes les affiches dans les deux modes : y ajouter tout nouvel écran.
 - `npm test` doit passer avant chaque livraison. Un seul fichier : `node tests/run.js anglais`. `run.js` sert la page en HTTP local (`APP_URL`) : en `file://`, Chromium perd souvent `localStorage` au rechargement et les tests échouent au hasard. Le mock de `tests/sync.test.js` doit rester fidèle au contrat de la capacité `db` (objets gelés, `fromCache`, document absent). Ajouter un test pour chaque nouveau type ou générateur.
 
 ## Mission du jour et acquis
@@ -59,7 +60,7 @@
 - `p.suivi` = `{clé: [boîte, jour dû]}` ; clés `t:mot` (reconnaître), `l:mot` (lire), `e:mot` (écrire), `x2:addition` (calcul de la période 2). Juste du premier coup au jour dû : boîte suivante, retour après 1, 3, 7, 14, 30 jours. Faux : deux boîtes de moins, retour le lendemain. Maîtrisé à partir de la boîte 3 (trois jours différents).
 - `startDay()` : 15 questions = 3 erreurs au plus, 6 mots (7 si l'anglais est décoché ; `pickWords` : dus, étape suivante, nouveaux, puis les plus fragiles ; 3 dictées au plus), 2 questions d'anglais (`pickEn`), le reste en calcul (`pickMaths` : un quart de périodes précédentes). Rejouable sans limite.
 - Pauses « toucher et écouter » dans une mission (`nextStep`, `recap`) : nouveaux mots avant les mots ; à la première mission du jour, tableau des nombres avant le calcul (et alphabet s'il n'y a pas de nouveau mot) ; après plusieurs erreurs (`SLIPS`), les mots ratés ou les nombres concernés.
-- Titre : « Mission École » + matière (`title()`).
+- Titre, pour les parents (`title(quoi, niveau)`) : « Mission École », puis « CP · Période 2 · Mission du jour » ou « PS · Période 1 · Exercices libres ». Chaque mission donne son `name` à `runMission`. Au-dessus de chaque question (`stepLine`) : l'étape s'il y en a, le nom de l'exercice, et sa période si elle est plus ancienne.
 - Changement de période proposé (`suggestUp`) seulement si **tous** les calculs de la période sont maîtrisés et si le calendrier scolaire a avancé. L'enfant a besoin de temps : ne jamais pousser plus tôt.
 - `p.journal` : `{d, k:'periode'|'acquis', v}`. Dates des mots : `MOTS_LE` / `MOTS_DATES` pour la liste de la classe, `conf().motsLe` pour les mots ajoutés par un parent. Nouvelle liste de la classe : ajouter les mots à `MOTS` **et** leur date à `MOTS_DATES`.
 - « Mon ninja » (`ROBOT`, `robotSvg`, `renderRobot`) : portrait par enfant dans `p.look = {partie: choix}`, toujours relu par `cleanLook()`. Pièces originales seulement (pas de coiffure, marque, œil ou emblème de la série).
@@ -107,7 +108,7 @@
 - Voix : `say()` accepte une liste, où `{en: '…'}` est lu par une voix anglaise (`enVoices`). Sans voix anglaise sur l'appareil (`noEnglish`), le mot est écrit pour le parent.
 
 - Affiches par thème : mots groupés en noms, verbes, adjectifs (`KINDS`, `group`) ; le bouton lance une séance sur ce seul thème (`startPS(…, theme)`, `ONLY`).
-- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
+- Ombres (`SHADES`) : seulement des silhouettes faciles à distinguer (la sagaie est trop fine), toutes dans `IMG`. `ps-ombre`, `ps-ombre-inv`, et `ps-paires` (mode `match` : toucher une image, puis son ombre ; un trait de la même couleur que les cadres relie les deux, `linker` : à reprendre pour tout exercice où l'on associe plusieurs éléments). Couleurs : `COLS`, `ps-couleur`, `ps-couleur-dire`.
 
 ## Français
 - Choix Maths / Français / Anglais dans « Exercices libres » (`S.subject`, par appareil) ; mêmes profils et mêmes étoiles. Types préfixés `fr-` avec `subj:'fr'` ; missions de français marquées `s:'fr'` dans `history`.
@@ -131,5 +132,6 @@
 - Référence de progression : « Devoirs de calcul mental » de la classe (PDF, CM1 à CM120, 24 par période). `manque`, `decomposer`, `trois`, `egal`, `addPair`, `subPair` et `doubles` la suivent. Paolo : autour de CM50 fin décembre 2026.
 - Écarts connus avec les textes français (Éduscol) : moitiés en période 5 comme dans le PDF (repères 2019 : période 2 au plus tard) ; colonnes dès la période 2 (repères 2019 : additions posées en période 4 au plus tard, soustractions au CE1).
 - `decomposer` : les nombres sont toujours **écrits en chiffres** (demande de l'utilisateur : déplacer des objets est trop facile). Périodes 1 et 2 : une seule décomposition, soit un nombre donné (`blanks`), soit les deux libres (`setupSplit`, toute paire juste sans 0). À partir de la période 3 : trois façons ; 3 + 5 et 5 + 3 comptent pour une seule ; une répétition n'est pas une erreur ; « Je ne trouve plus » : une aide d'abord, puis les réponses. `aid` (`setupAid`) : shurikens à déplacer, fermés au départ, sans jamais afficher les nombres.
+- Reconnaître un nombre (`ecouter`, `mot`, `distract`) : quatre choix, dont toujours l'inverse dizaines / unités (43 : 34 ; 30 : 13 ou 23 ; 4 : 40), même au-delà des nombres de la période, puis un nombre facile à confondre (40, 30, 14, 13…) et un plus facile. Demande de l'utilisateur.
 - `doubles` : trois formes à parts égales (6 + 6 = …, double de 6 = …, double de … = 12).
 - Période 2 : ajouter ou retirer 2 à 9, sans calcul de ±1, résultats surtout jusqu'à 20 (environ 1 calcul sur 15 au-dessus) ; colonnes sans retenue. Retenue dès la période 3, échange en période 5.

@@ -24,7 +24,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const fbText = () => pg.$eval('#fb', e => e.textContent);
 
   await pg.click('#freeBtn'); await pg.click('[data-s="fr"]');
-  ok(await pg.$eval('#headTitle', e => e.textContent) === 'Mission École français' && !(await pg.$('#sheetBtn')), 'accueil français');
+  ok(await pg.$eval('#headTitle', e => e.textContent) === 'Mission École CP · Période 2 · Exercices libres · Français' && !(await pg.$('#sheetBtn')), 'accueil français');
+  { // titre et nom de l'exercice, pour les parents
+    const head = async want => { const t = await pg.$eval('#headTitle small', e => e.textContent); ok(t === want, 'titre : ' + t); };
+    const named = async () => ok(await pg.evaluate(() => { const M = window.__mn.state(); return document.querySelector('.step').textContent.includes(window.__mn.TYPES[M.qs[M.i].type].label); }), 'nom de l’exercice');
+    await pg.click('[data-only="fr-montrer"]'); await head('CP · Période 2 · Exercices libres · Français'); await named(); await pg.click('#quit');
+    await pg.click('#freeBtn'); await head('CP · Période 2'); await pg.click('#posterBtn'); await head('CP · Période 2 · Toucher et écouter'); await pg.click('#quit');
+    await pg.click('#day'); await head('CP · Période 2 · Mission du jour'); await pg.click('#quit'); await pg.click('#freeBtn');
+  }
   await shot('fr-home');
 
   // voix : la meilleure par défaut, ou celle choisie par le parent

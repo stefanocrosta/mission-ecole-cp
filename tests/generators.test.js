@@ -25,7 +25,9 @@ const { chromium } = require('playwright');
           const vs = q.choices.map(c => c.v);
           if (vs.indexOf(q.ans) < 0) bad.push([t, l, s, 'ans not in choices']);
           if (new Set(vs).size !== vs.length) bad.push([t, l, s, 'dup choices', vs]);
-          vs.forEach(v => { if (typeof v === 'number' && (v < 0 || v > max)) bad.push([t, l, s, 'choice range', v]); });
+          const inv = q.ans > 9 && q.ans < 100 && q.ans % 10 ? +String(q.ans).split('').reverse().join('') : q.ans < 10 ? q.ans * 10 : 0;
+          if (t === 'mot' || t === 'ecouter') { if (vs.length !== 4) bad.push([t, l, s, 'quatre choix', vs]); if (inv && inv !== q.ans && !vs.includes(inv)) bad.push([t, l, s, 'inverse', vs]); if (q.ans > 10 && q.ans < 100 && q.ans % 10 === 0 && !vs.some(v => v === 10 + q.ans / 10 || v === 20 + q.ans / 10)) bad.push([t, l, s, 'inverse de dizaine', vs]); }
+          vs.forEach(v => { if (typeof v === 'number' && (v < 0 || v > max && !(v === inv && (t === 'mot' || t === 'ecouter')))) bad.push([t, l, s, 'choice range', v]); });
         }
         if (t === 'addition') { const m = q.speak.match(/(\d+) plus (\d+)/); if (m && l === 1 && +m[1] + +m[2] > 10) bad.push([t, l, 'sum>10']); }
         if (t === 'soustraction') { q.blanks.forEach(v => { if (v < 0) bad.push([t, l, 'neg']); }); }
